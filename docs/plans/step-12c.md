@@ -135,8 +135,9 @@ exports `rote_screenshot_retries_total`. So:
   transfers through the API (tenants a/b/c round robin), waits until all are terminal, and reads each worker's
   `/metrics` through `docker compose exec`. It writes `rote_screenshot_retries_total` and
   `rote_jobs_completed_total` per worker.
-- It runs once **before** the bump, on today's `rote-fleet:local` (1.62.1, built from 13a's code), and once **after**,
-  on the rebuilt image. The fleet is stopped after each.
+- It runs **twice before** the bump, on today's `rote-fleet:local` (1.62.1, built from 13a's code), and **twice
+  after**, on the rebuilt image. One run of 40 jobs is a small sample: the two before-runs gave 5 and 2. The fleet is
+  stopped after each run.
 - Chaos's workers count too, but a kill resets the counter and chaos tears the stack down, so chaos gives no total.
   Its compose logs are searched for `Unable to capture screenshot`.
 
