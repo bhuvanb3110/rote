@@ -1,0 +1,4005 @@
+[
+  {
+    "id": "6e136169-9579-4ad9-9a93-3837961d067a",
+    "idempotency_key": "chaos-412432443-1796757612164-000",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 2,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 3,
+    "trace_id": "61745547191cb66134eacf532411cac6",
+    "commit_intent_at": "2026-12-08T19:24:11.057Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000031"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-09-125Z-dd93c0c7/run.jsonl"
+    },
+    "memo_key": "rote-6e136169-9579-4ad9-9a93-3837961d067a",
+    "created_at": "2026-12-08T19:23:37.783Z",
+    "updated_at": "2026-12-08T19:24:11.445Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 1,
+    "max_crashes": 5,
+    "lease_crashes": 1,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "d4672fdd-9c61-42e5-92a6-d5f78aa764d9",
+    "idempotency_key": "chaos-412432443-1796757612164-001",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "d415b4a445d4f24c14266699ec2403c0",
+    "commit_intent_at": "2026-12-08T19:23:44.019Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000001"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-38-493Z-1b17ed37/run.jsonl"
+    },
+    "memo_key": "rote-d4672fdd-9c61-42e5-92a6-d5f78aa764d9",
+    "created_at": "2026-12-08T19:23:37.867Z",
+    "updated_at": "2026-12-08T19:23:44.467Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "f2cb7605-e98e-4a10-9930-4a14b086b3b4",
+    "idempotency_key": "chaos-412432443-1796757612164-002",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "9f626a5bc2d58429e8e14c6172f56751",
+    "commit_intent_at": "2026-12-08T19:23:44.147Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000003"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-38-830Z-d553cd55/run.jsonl"
+    },
+    "memo_key": "rote-f2cb7605-e98e-4a10-9930-4a14b086b3b4",
+    "created_at": "2026-12-08T19:23:37.899Z",
+    "updated_at": "2026-12-08T19:23:44.623Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "37217c9d-2bc3-4da2-9a9e-b705aed35cc4",
+    "idempotency_key": "chaos-412432443-1796757612164-003",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "b3883b16cd873b514ed78b090a1c5f51",
+    "commit_intent_at": "2026-12-08T19:23:44.031Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000002"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-39-310Z-f3dc549d/run.jsonl"
+    },
+    "memo_key": "rote-37217c9d-2bc3-4da2-9a9e-b705aed35cc4",
+    "created_at": "2026-12-08T19:23:37.940Z",
+    "updated_at": "2026-12-08T19:23:44.450Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "123a9702-7ce7-4619-ab7d-4e69536c1dd9",
+    "idempotency_key": "chaos-412432443-1796757612164-004",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "7bd6228f1c88d338c3d13f0abfdad647",
+    "commit_intent_at": "2026-12-08T19:23:47.004Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000004"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-44-487Z-200c0b50/run.jsonl"
+    },
+    "memo_key": "rote-123a9702-7ce7-4619-ab7d-4e69536c1dd9",
+    "created_at": "2026-12-08T19:23:38.012Z",
+    "updated_at": "2026-12-08T19:23:47.616Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "4fd8b02d-5578-46ae-a3a5-66aaae393518",
+    "idempotency_key": "chaos-412432443-1796757612164-005",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "a0f2143b864f9b45a14c1e783e973c1b",
+    "commit_intent_at": "2026-12-08T19:23:48.860Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000006"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-44-499Z-1944f691/run.jsonl"
+    },
+    "memo_key": "rote-4fd8b02d-5578-46ae-a3a5-66aaae393518",
+    "created_at": "2026-12-08T19:23:38.075Z",
+    "updated_at": "2026-12-08T19:23:49.524Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "b7261772-4db7-47f7-bda6-afc9c6fa7c35",
+    "idempotency_key": "chaos-412432443-1796757612164-006",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "13f6ca84c18838fabb35dfbc33df0ca9",
+    "commit_intent_at": "2026-12-08T19:23:48.806Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000005"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-44-646Z-66066609/run.jsonl"
+    },
+    "memo_key": "rote-b7261772-4db7-47f7-bda6-afc9c6fa7c35",
+    "created_at": "2026-12-08T19:23:38.102Z",
+    "updated_at": "2026-12-08T19:23:49.509Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "a0d6429d-92c1-44b5-b3f5-4fbcddbf9e9c",
+    "idempotency_key": "chaos-412432443-1796757612164-007",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "4d931dd74711bf91a98b09f47f3c0a64",
+    "commit_intent_at": "2026-12-08T19:23:49.839Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000007"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-47-110Z-fd5b4c38/run.jsonl"
+    },
+    "memo_key": "rote-a0d6429d-92c1-44b5-b3f5-4fbcddbf9e9c",
+    "created_at": "2026-12-08T19:23:38.160Z",
+    "updated_at": "2026-12-08T19:23:50.538Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "3cee8814-c80e-466b-9856-f5c992d55891",
+    "idempotency_key": "chaos-412432443-1796757612164-008",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "6c337eafae3b9d965930fa1c6ce3f59f",
+    "commit_intent_at": "2026-12-08T19:23:50.487Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000008"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-47-646Z-9a180ff2/run.jsonl"
+    },
+    "memo_key": "rote-3cee8814-c80e-466b-9856-f5c992d55891",
+    "created_at": "2026-12-08T19:23:38.194Z",
+    "updated_at": "2026-12-08T19:23:50.956Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "8f5ffa19-b468-4dd2-bc75-cf128ea3f4af",
+    "idempotency_key": "chaos-412432443-1796757612164-009",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 2,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 3,
+    "trace_id": "649ab4505fb0fca6ff54a0d7c5c306de",
+    "commit_intent_at": "2026-12-08T19:24:22.219Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000046"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-19-961Z-fe844832/run.jsonl"
+    },
+    "memo_key": "rote-8f5ffa19-b468-4dd2-bc75-cf128ea3f4af",
+    "created_at": "2026-12-08T19:23:38.226Z",
+    "updated_at": "2026-12-08T19:24:22.725Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 1,
+    "max_crashes": 5,
+    "lease_crashes": 1,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "430ef8eb-8a6a-4a89-bea0-a980735f244b",
+    "idempotency_key": "chaos-412432443-1796757612164-010",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "73a44c0ca5aa39d75359dd642536b019",
+    "commit_intent_at": "2026-12-08T19:23:52.249Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000009"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-49-596Z-acd5aa0c/run.jsonl"
+    },
+    "memo_key": "rote-430ef8eb-8a6a-4a89-bea0-a980735f244b",
+    "created_at": "2026-12-08T19:23:38.273Z",
+    "updated_at": "2026-12-08T19:23:52.693Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "10a0190a-41fa-4a83-949b-d19dc7a4cb01",
+    "idempotency_key": "chaos-412432443-1796757612164-011",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "e458ba4e0cfbf486ac939ed7484c36d6",
+    "commit_intent_at": "2026-12-08T19:23:53.015Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000010"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-50-568Z-5f96d9f6/run.jsonl"
+    },
+    "memo_key": "rote-10a0190a-41fa-4a83-949b-d19dc7a4cb01",
+    "created_at": "2026-12-08T19:23:38.300Z",
+    "updated_at": "2026-12-08T19:23:53.553Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "81e0d9bf-9dbb-46e2-a824-bc733840b88d",
+    "idempotency_key": "chaos-412432443-1796757612164-012",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "334551313b0d0e273bc969d0d6b16e0a",
+    "commit_intent_at": "2026-12-08T19:24:13.505Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000034"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-11-462Z-b78aef09/run.jsonl"
+    },
+    "memo_key": "rote-81e0d9bf-9dbb-46e2-a824-bc733840b88d",
+    "created_at": "2026-12-08T19:23:38.334Z",
+    "updated_at": "2026-12-08T19:24:14.043Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "e3fc1753-6a34-4f9a-9c19-6ecfe1a26154",
+    "idempotency_key": "chaos-412432443-1796757612164-013",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "37be02616da87fb037fd74be9a796fda",
+    "commit_intent_at": "2026-12-08T19:23:53.186Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000011"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-50-980Z-820bb6ac/run.jsonl"
+    },
+    "memo_key": "rote-e3fc1753-6a34-4f9a-9c19-6ecfe1a26154",
+    "created_at": "2026-12-08T19:23:38.367Z",
+    "updated_at": "2026-12-08T19:23:53.767Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "e965f675-3070-43f1-b943-81d382e09601",
+    "idempotency_key": "chaos-412432443-1796757612164-014",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "46eea45970b1d3d930edb266b212fdf1",
+    "commit_intent_at": "2026-12-08T19:23:55.055Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000012"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-52-718Z-836b8157/run.jsonl"
+    },
+    "memo_key": "rote-e965f675-3070-43f1-b943-81d382e09601",
+    "created_at": "2026-12-08T19:23:38.406Z",
+    "updated_at": "2026-12-08T19:23:55.564Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "24b5c1d6-0946-448c-9039-f62c52331ee5",
+    "idempotency_key": "chaos-412432443-1796757612164-015",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "5d2b14c907f11bbd1a0e950ad08814a9",
+    "commit_intent_at": "2026-12-08T19:24:15.926Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000037"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-14-067Z-492a4eb5/run.jsonl"
+    },
+    "memo_key": "rote-24b5c1d6-0946-448c-9039-f62c52331ee5",
+    "created_at": "2026-12-08T19:23:38.442Z",
+    "updated_at": "2026-12-08T19:24:16.352Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "0b07d6c9-eea9-467e-b817-a2cba186b8c1",
+    "idempotency_key": "chaos-412432443-1796757612164-016",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "4be874054be9cf77680b08cfc34d564f",
+    "commit_intent_at": "2026-12-08T19:23:55.749Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000013"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-53-572Z-f99bad78/run.jsonl"
+    },
+    "memo_key": "rote-0b07d6c9-eea9-467e-b817-a2cba186b8c1",
+    "created_at": "2026-12-08T19:23:38.484Z",
+    "updated_at": "2026-12-08T19:23:56.259Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "8fc49457-2a5b-45b7-8852-64688da65b67",
+    "idempotency_key": "chaos-412432443-1796757612164-017",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "17c8107b1b3f1f8e285ae9fcf8a2f3dc",
+    "commit_intent_at": "2026-12-08T19:23:55.884Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000014"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-53-582Z-44070487/run.jsonl"
+    },
+    "memo_key": "rote-8fc49457-2a5b-45b7-8852-64688da65b67",
+    "created_at": "2026-12-08T19:23:38.521Z",
+    "updated_at": "2026-12-08T19:23:56.358Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "c1804222-9b88-4565-a6ad-aca1ca2a6e0f",
+    "idempotency_key": "chaos-412432443-1796757612164-018",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "daacfa2b269d40dbfc9e49821343ded5",
+    "commit_intent_at": "2026-12-08T19:24:18.377Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000041"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-16-372Z-e948ca1c/run.jsonl"
+    },
+    "memo_key": "rote-c1804222-9b88-4565-a6ad-aca1ca2a6e0f",
+    "created_at": "2026-12-08T19:23:38.637Z",
+    "updated_at": "2026-12-08T19:24:18.800Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "963be49f-f21a-4c1d-b8f2-a460ea75528c",
+    "idempotency_key": "chaos-412432443-1796757612164-019",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "b1d88bdc52565f1e8a2853a3e70e1806",
+    "commit_intent_at": "2026-12-08T19:23:56.314Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000015"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-53-806Z-23e7cf77/run.jsonl"
+    },
+    "memo_key": "rote-963be49f-f21a-4c1d-b8f2-a460ea75528c",
+    "created_at": "2026-12-08T19:23:38.691Z",
+    "updated_at": "2026-12-08T19:23:56.775Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "cc5f0984-8c4a-4cf1-90f6-a5133ac663dc",
+    "idempotency_key": "chaos-412432443-1796757612164-020",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 2,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 3,
+    "trace_id": "b187b4237176ff822d0f791adebaad8e",
+    "commit_intent_at": "2026-12-08T19:24:28.559Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000054"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-26-282Z-94433137/run.jsonl"
+    },
+    "memo_key": "rote-cc5f0984-8c4a-4cf1-90f6-a5133ac663dc",
+    "created_at": "2026-12-08T19:23:38.743Z",
+    "updated_at": "2026-12-08T19:24:29.085Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 1,
+    "max_crashes": 5,
+    "lease_crashes": 1,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "f6b15cb0-5d5b-4f5c-bae5-51ace90d4faa",
+    "idempotency_key": "chaos-412432443-1796757612164-021",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "d377adee11f261868caa187bf8415aaa",
+    "commit_intent_at": "2026-12-08T19:24:21.403Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000045"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-18-821Z-eeb29832/run.jsonl"
+    },
+    "memo_key": "rote-f6b15cb0-5d5b-4f5c-bae5-51ace90d4faa",
+    "created_at": "2026-12-08T19:23:38.791Z",
+    "updated_at": "2026-12-08T19:24:21.845Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "db25537c-3f22-467d-bc3d-d1eb194c9ffa",
+    "idempotency_key": "chaos-412432443-1796757612164-022",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "cdeea24606b63b80e928f2069f820b76",
+    "commit_intent_at": "2026-12-08T19:23:58.459Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000016"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-56-293Z-3cb47951/run.jsonl"
+    },
+    "memo_key": "rote-db25537c-3f22-467d-bc3d-d1eb194c9ffa",
+    "created_at": "2026-12-08T19:23:38.813Z",
+    "updated_at": "2026-12-08T19:23:59.406Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "00e25c31-084c-49c1-9f78-4ce7c1447139",
+    "idempotency_key": "chaos-412432443-1796757612164-023",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "b5c51cdef75b66100fa3c09e68c474da",
+    "commit_intent_at": "2026-12-08T19:23:58.789Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000017"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-56-388Z-454799e1/run.jsonl"
+    },
+    "memo_key": "rote-00e25c31-084c-49c1-9f78-4ce7c1447139",
+    "created_at": "2026-12-08T19:23:38.856Z",
+    "updated_at": "2026-12-08T19:23:59.620Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "c3259b68-de07-4489-b6e9-5585323bb533",
+    "idempotency_key": "chaos-412432443-1796757612164-024",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 3,
+    "trace_id": "c9af8ecaf0302709894d703baa1c782d",
+    "commit_intent_at": "2026-12-08T19:24:24.075Z",
+    "outcome": "already_done",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000049"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-history-lookup-2026-12-08T19-25-27-837Z-e4e7f3ff/run.jsonl",
+      "recoveredBy": "verify"
+    },
+    "memo_key": "rote-c3259b68-de07-4489-b6e9-5585323bb533",
+    "created_at": "2026-12-08T19:23:38.882Z",
+    "updated_at": "2026-12-08T19:25:29.845Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 2,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "aa3a1bc2-ae3b-489f-8b0d-4c0b0ca18fd4",
+    "idempotency_key": "chaos-412432443-1796757612164-025",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "cecdcfe90b9a1d715eb43fbc881ab03d",
+    "commit_intent_at": "2026-12-08T19:23:59.395Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000018"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-56-800Z-cfdbc85e/run.jsonl"
+    },
+    "memo_key": "rote-aa3a1bc2-ae3b-489f-8b0d-4c0b0ca18fd4",
+    "created_at": "2026-12-08T19:23:38.905Z",
+    "updated_at": "2026-12-08T19:23:59.984Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "b998a4c7-e684-4dd2-b3a4-bd920e93faae",
+    "idempotency_key": "chaos-412432443-1796757612164-026",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "8d1896efe28cedac740dfe6965b07815",
+    "commit_intent_at": "2026-12-08T19:24:02.102Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000019"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-59-658Z-207affca/run.jsonl"
+    },
+    "memo_key": "rote-b998a4c7-e684-4dd2-b3a4-bd920e93faae",
+    "created_at": "2026-12-08T19:23:38.923Z",
+    "updated_at": "2026-12-08T19:24:02.517Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "5adcf139-9a43-4a0f-a8f3-168ebe1e5993",
+    "idempotency_key": "chaos-412432443-1796757612164-027",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "dd73a9a90521722ad8543812a144c14a",
+    "commit_intent_at": "2026-12-08T19:24:25.090Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000050"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-22-763Z-ddc96fac/run.jsonl"
+    },
+    "memo_key": "rote-5adcf139-9a43-4a0f-a8f3-168ebe1e5993",
+    "created_at": "2026-12-08T19:23:38.943Z",
+    "updated_at": "2026-12-08T19:24:25.528Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "9e5dea08-a1b7-435a-8f23-ca7ee47df33d",
+    "idempotency_key": "chaos-412432443-1796757612164-028",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "0ce471a6a507ad490f0961a327fa3374",
+    "commit_intent_at": "2026-12-08T19:24:02.253Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000021"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-23-59-472Z-559663e9/run.jsonl"
+    },
+    "memo_key": "rote-9e5dea08-a1b7-435a-8f23-ca7ee47df33d",
+    "created_at": "2026-12-08T19:23:38.966Z",
+    "updated_at": "2026-12-08T19:24:02.707Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "2d7504c2-336f-4aa0-8c0e-d0f9c09b54dc",
+    "idempotency_key": "chaos-412432443-1796757612164-029",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "476db80ecd7465b1a281a4842f6f7f33",
+    "commit_intent_at": "2026-12-08T19:24:04.414Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000024"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-02-538Z-161b9c56/run.jsonl"
+    },
+    "memo_key": "rote-2d7504c2-336f-4aa0-8c0e-d0f9c09b54dc",
+    "created_at": "2026-12-08T19:23:38.980Z",
+    "updated_at": "2026-12-08T19:24:04.808Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "53fa587f-2079-4540-b6e5-a00adb11415a",
+    "idempotency_key": "chaos-412432443-1796757612164-030",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "77a6c443d6a7282cbfb254e4f25b079f",
+    "commit_intent_at": "2026-12-08T19:24:27.633Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000053"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-25-558Z-17f73fce/run.jsonl"
+    },
+    "memo_key": "rote-53fa587f-2079-4540-b6e5-a00adb11415a",
+    "created_at": "2026-12-08T19:23:38.995Z",
+    "updated_at": "2026-12-08T19:24:28.115Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "83ee491d-66b7-47dc-a96b-c530128606b9",
+    "idempotency_key": "chaos-412432443-1796757612164-031",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "738f00c53043a03a96413cf406a1d408",
+    "commit_intent_at": "2026-12-08T19:24:02.199Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000020"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-00-019Z-1ea1bb8d/run.jsonl"
+    },
+    "memo_key": "rote-83ee491d-66b7-47dc-a96b-c530128606b9",
+    "created_at": "2026-12-08T19:23:39.017Z",
+    "updated_at": "2026-12-08T19:24:02.601Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "f3bb77eb-517d-4a57-92bc-1562e0e94302",
+    "idempotency_key": "chaos-412432443-1796757612164-032",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "b0084bc6f835dd2503bea8a248623df7",
+    "commit_intent_at": "2026-12-08T19:24:06.729Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000026"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-04-832Z-b1e3984a/run.jsonl"
+    },
+    "memo_key": "rote-f3bb77eb-517d-4a57-92bc-1562e0e94302",
+    "created_at": "2026-12-08T19:23:39.038Z",
+    "updated_at": "2026-12-08T19:24:07.112Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "a4bcd497-6c6a-4942-88a2-2dfcf59240ba",
+    "idempotency_key": "chaos-412432443-1796757612164-033",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "9bc4b070d53b08cbb0674b36ede38205",
+    "commit_intent_at": "2026-12-08T19:24:30.384Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000056"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-28-146Z-2078ea16/run.jsonl"
+    },
+    "memo_key": "rote-a4bcd497-6c6a-4942-88a2-2dfcf59240ba",
+    "created_at": "2026-12-08T19:23:39.059Z",
+    "updated_at": "2026-12-08T19:24:30.878Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "f0091f4a-d7b6-4002-82f3-7652d6368949",
+    "idempotency_key": "chaos-412432443-1796757612164-034",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "7f0ed5bf09e3b7c794d2c92a066020a9",
+    "commit_intent_at": "2026-12-08T19:24:04.354Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000022"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-02-628Z-cd1eda99/run.jsonl"
+    },
+    "memo_key": "rote-f0091f4a-d7b6-4002-82f3-7652d6368949",
+    "created_at": "2026-12-08T19:23:39.079Z",
+    "updated_at": "2026-12-08T19:24:04.775Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "8a7dcda0-eed0-40a6-bbdc-1585e5bfdaf2",
+    "idempotency_key": "chaos-412432443-1796757612164-035",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "86edbaf07f5098b8f933155e3eb674ee",
+    "commit_intent_at": "2026-12-08T19:24:08.940Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000029"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-07-139Z-ae74dec9/run.jsonl"
+    },
+    "memo_key": "rote-8a7dcda0-eed0-40a6-bbdc-1585e5bfdaf2",
+    "created_at": "2026-12-08T19:23:39.098Z",
+    "updated_at": "2026-12-08T19:24:09.353Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "7f2fc43f-0417-4b02-89ec-982f409d229a",
+    "idempotency_key": "chaos-412432443-1796757612164-036",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "9b4d0781a511219c326b2a56b7a85423",
+    "commit_intent_at": "2026-12-08T19:24:34.335Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000060"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-30-905Z-afa0b121/run.jsonl"
+    },
+    "memo_key": "rote-7f2fc43f-0417-4b02-89ec-982f409d229a",
+    "created_at": "2026-12-08T19:23:39.113Z",
+    "updated_at": "2026-12-08T19:24:34.798Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "8d640545-7946-45d2-8eae-0a4367325c15",
+    "idempotency_key": "chaos-412432443-1796757612164-037",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "d006060934090e729fbf41321f7ed379",
+    "commit_intent_at": "2026-12-08T19:24:04.433Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000023"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-02-743Z-70f7a9d4/run.jsonl"
+    },
+    "memo_key": "rote-8d640545-7946-45d2-8eae-0a4367325c15",
+    "created_at": "2026-12-08T19:23:39.145Z",
+    "updated_at": "2026-12-08T19:24:04.820Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "aed7299a-277c-448e-9dc9-bc0c04c7f91b",
+    "idempotency_key": "chaos-412432443-1796757612164-038",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "9ba973773d063fb48d47a064ec62ab76",
+    "commit_intent_at": "2026-12-08T19:24:11.373Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000033"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-09-388Z-71d7b2b3/run.jsonl"
+    },
+    "memo_key": "rote-aed7299a-277c-448e-9dc9-bc0c04c7f91b",
+    "created_at": "2026-12-08T19:23:39.166Z",
+    "updated_at": "2026-12-08T19:24:11.746Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "6bba01b7-8825-4119-8e1f-f2fecd4d7e41",
+    "idempotency_key": "chaos-412432443-1796757612164-039",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "d1c05691d7377eec4cca247a72e4617d",
+    "commit_intent_at": "2026-12-08T19:24:37.023Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000063"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-34-826Z-b8ebc823/run.jsonl"
+    },
+    "memo_key": "rote-6bba01b7-8825-4119-8e1f-f2fecd4d7e41",
+    "created_at": "2026-12-08T19:23:39.191Z",
+    "updated_at": "2026-12-08T19:24:37.537Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "4d114911-cd3d-4cf0-a459-f8d19fc16dbf",
+    "idempotency_key": "chaos-412432443-1796757612164-040",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "f6bccd80ef197feb70029c10b3edb5e3",
+    "commit_intent_at": "2026-12-08T19:24:06.576Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000025"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-04-793Z-56af824a/run.jsonl"
+    },
+    "memo_key": "rote-4d114911-cd3d-4cf0-a459-f8d19fc16dbf",
+    "created_at": "2026-12-08T19:23:39.215Z",
+    "updated_at": "2026-12-08T19:24:06.978Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "7b540f37-f3ca-4ae1-8bbb-1d7ceba8dc3f",
+    "idempotency_key": "chaos-412432443-1796757612164-041",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "3498c438502da825ab824c3431c22c59",
+    "commit_intent_at": "2026-12-08T19:24:13.796Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000036"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-11-776Z-63096087/run.jsonl"
+    },
+    "memo_key": "rote-7b540f37-f3ca-4ae1-8bbb-1d7ceba8dc3f",
+    "created_at": "2026-12-08T19:23:39.241Z",
+    "updated_at": "2026-12-08T19:24:14.260Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "99691228-ad6d-4126-aa55-becc8e5392d9",
+    "idempotency_key": "chaos-412432443-1796757612164-042",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "38846fd6517ddc2780c6b8f0315ff538",
+    "commit_intent_at": "2026-12-08T19:24:39.597Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000066"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-37-568Z-519e1483/run.jsonl"
+    },
+    "memo_key": "rote-99691228-ad6d-4126-aa55-becc8e5392d9",
+    "created_at": "2026-12-08T19:23:39.265Z",
+    "updated_at": "2026-12-08T19:24:40.017Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "72f2b731-b0fd-49a3-9ea7-ffc33685caa2",
+    "idempotency_key": "chaos-412432443-1796757612164-043",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "11c335a61a920cf9814ffa728e4190da",
+    "commit_intent_at": "2026-12-08T19:24:06.861Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000027"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-04-845Z-026f57c6/run.jsonl"
+    },
+    "memo_key": "rote-72f2b731-b0fd-49a3-9ea7-ffc33685caa2",
+    "created_at": "2026-12-08T19:23:39.320Z",
+    "updated_at": "2026-12-08T19:24:07.266Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "88fe33ad-fbd2-4a4a-b6f6-93bec39029c4",
+    "idempotency_key": "chaos-412432443-1796757612164-044",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "b8191a0a2f4393614d7155db1f791658",
+    "commit_intent_at": "2026-12-08T19:24:16.170Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000039"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-14-292Z-49d24dfe/run.jsonl"
+    },
+    "memo_key": "rote-88fe33ad-fbd2-4a4a-b6f6-93bec39029c4",
+    "created_at": "2026-12-08T19:23:39.353Z",
+    "updated_at": "2026-12-08T19:24:16.563Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "5b638ef8-5f04-40a4-9f53-7e3d3da4b203",
+    "idempotency_key": "chaos-412432443-1796757612164-045",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "6e1ae5d2302138b65623911c720d95a6",
+    "commit_intent_at": "2026-12-08T19:24:41.976Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000069"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-40-049Z-a98e6c8b/run.jsonl"
+    },
+    "memo_key": "rote-5b638ef8-5f04-40a4-9f53-7e3d3da4b203",
+    "created_at": "2026-12-08T19:23:39.373Z",
+    "updated_at": "2026-12-08T19:24:42.490Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "0771ed53-6538-40d5-8c56-8dfe4e038949",
+    "idempotency_key": "chaos-412432443-1796757612164-046",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "60a6147d4c937f73bfda161d20616e9f",
+    "commit_intent_at": "2026-12-08T19:24:08.739Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000028"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-06-994Z-b33b84e2/run.jsonl"
+    },
+    "memo_key": "rote-0771ed53-6538-40d5-8c56-8dfe4e038949",
+    "created_at": "2026-12-08T19:23:39.411Z",
+    "updated_at": "2026-12-08T19:24:09.094Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "24469f0a-162a-4010-9d34-c3afd7792f98",
+    "idempotency_key": "chaos-412432443-1796757612164-047",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "1d141d9fef6f6455fdadac50cd666ee5",
+    "commit_intent_at": "2026-12-08T19:24:18.432Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000042"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-16-585Z-3830aaa2/run.jsonl"
+    },
+    "memo_key": "rote-24469f0a-162a-4010-9d34-c3afd7792f98",
+    "created_at": "2026-12-08T19:23:39.430Z",
+    "updated_at": "2026-12-08T19:24:18.870Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "da16e787-bd7f-4d33-99e7-db9919a63977",
+    "idempotency_key": "chaos-412432443-1796757612164-048",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "a322bf3f8f0fc4c43695c163399a9dad",
+    "commit_intent_at": "2026-12-08T19:24:44.701Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000073"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-42-533Z-a864b2df/run.jsonl"
+    },
+    "memo_key": "rote-da16e787-bd7f-4d33-99e7-db9919a63977",
+    "created_at": "2026-12-08T19:23:39.446Z",
+    "updated_at": "2026-12-08T19:24:45.109Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "8cb1cfc1-3038-4964-9373-3bb9bb7a8ce5",
+    "idempotency_key": "chaos-412432443-1796757612164-049",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "8f97b9cc6fd57bae81e48f4073a5149d",
+    "commit_intent_at": "2026-12-08T19:24:09.298Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000030"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-07-287Z-e076a496/run.jsonl"
+    },
+    "memo_key": "rote-8cb1cfc1-3038-4964-9373-3bb9bb7a8ce5",
+    "created_at": "2026-12-08T19:23:39.461Z",
+    "updated_at": "2026-12-08T19:24:09.785Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "a7114202-5b2c-44a3-8e73-019402ee0337",
+    "idempotency_key": "chaos-412432443-1796757612164-050",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "20cd29dd7d71ee21c4f2d82d89c08f0e",
+    "commit_intent_at": "2026-12-08T19:24:20.935Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000044"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-18-901Z-5f61a44e/run.jsonl"
+    },
+    "memo_key": "rote-a7114202-5b2c-44a3-8e73-019402ee0337",
+    "created_at": "2026-12-08T19:23:39.481Z",
+    "updated_at": "2026-12-08T19:24:21.462Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "736b9ed5-e183-495e-ab79-684c87ad1194",
+    "idempotency_key": "chaos-412432443-1796757612164-051",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "92379e82473da0ea71a79bbb7231d914",
+    "commit_intent_at": "2026-12-08T19:24:47.106Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000076"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-45-129Z-5353d7cc/run.jsonl"
+    },
+    "memo_key": "rote-736b9ed5-e183-495e-ab79-684c87ad1194",
+    "created_at": "2026-12-08T19:23:39.498Z",
+    "updated_at": "2026-12-08T19:24:47.623Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "14d773a1-a21f-46cc-81c3-e26178890430",
+    "idempotency_key": "chaos-412432443-1796757612164-052",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "0884be0bf8ba40fcbf612987a4a055cc",
+    "commit_intent_at": "2026-12-08T19:24:11.315Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000032"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-09-294Z-d9cd2ef0/run.jsonl"
+    },
+    "memo_key": "rote-14d773a1-a21f-46cc-81c3-e26178890430",
+    "created_at": "2026-12-08T19:23:39.515Z",
+    "updated_at": "2026-12-08T19:24:11.700Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "c8f6b86c-8b85-4805-9792-555f0e32e795",
+    "idempotency_key": "chaos-412432443-1796757612164-053",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "31735da1683c56593518572667d8b913",
+    "commit_intent_at": "2026-12-08T19:24:23.728Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000048"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-21-503Z-f7027b93/run.jsonl"
+    },
+    "memo_key": "rote-c8f6b86c-8b85-4805-9792-555f0e32e795",
+    "created_at": "2026-12-08T19:23:39.541Z",
+    "updated_at": "2026-12-08T19:24:24.248Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "c67ac7db-d3aa-4198-a81b-a703b7cda28e",
+    "idempotency_key": "chaos-412432443-1796757612164-054",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "bdb0e7552b460306f7d23a435e1bb8e5",
+    "commit_intent_at": "2026-12-08T19:24:50.909Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000079"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-47-648Z-93a9bcd9/run.jsonl"
+    },
+    "memo_key": "rote-c67ac7db-d3aa-4198-a81b-a703b7cda28e",
+    "created_at": "2026-12-08T19:23:39.563Z",
+    "updated_at": "2026-12-08T19:24:51.755Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "72b841cb-54f5-48d9-96b4-35047db484e9",
+    "idempotency_key": "chaos-412432443-1796757612164-055",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 2,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 3,
+    "trace_id": "c60f6116d26b7e227fdbf19103b569ff",
+    "commit_intent_at": "2026-12-08T19:24:42.784Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000070"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-40-600Z-697a7d9a/run.jsonl"
+    },
+    "memo_key": "rote-72b841cb-54f5-48d9-96b4-35047db484e9",
+    "created_at": "2026-12-08T19:23:39.599Z",
+    "updated_at": "2026-12-08T19:24:43.312Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 1,
+    "max_crashes": 5,
+    "lease_crashes": 1,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "041216f0-4e0d-4fc4-9164-3c6337893ed0",
+    "idempotency_key": "chaos-412432443-1796757612164-056",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "8444dcfd51fc671ff2cbbc0afb6ef5f5",
+    "commit_intent_at": "2026-12-08T19:24:26.262Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000052"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-24-278Z-eeb066ef/run.jsonl"
+    },
+    "memo_key": "rote-041216f0-4e0d-4fc4-9164-3c6337893ed0",
+    "created_at": "2026-12-08T19:23:39.617Z",
+    "updated_at": "2026-12-08T19:24:26.690Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "254315fb-9a89-4c04-9d9a-c3e86dbf49cb",
+    "idempotency_key": "chaos-412432443-1796757612164-057",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "8026ee442a4d8673e83ef6b0f9dddf16",
+    "commit_intent_at": "2026-12-08T19:24:55.327Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000080"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-51-793Z-c85e86b8/run.jsonl"
+    },
+    "memo_key": "rote-254315fb-9a89-4c04-9d9a-c3e86dbf49cb",
+    "created_at": "2026-12-08T19:23:39.637Z",
+    "updated_at": "2026-12-08T19:24:56.937Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "b03454e0-7e7e-4cc8-a83c-d1301b36b212",
+    "idempotency_key": "chaos-412432443-1796757612164-058",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "79079964cceedeffc3057093a26bef57",
+    "commit_intent_at": "2026-12-08T19:24:13.622Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000035"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-11-731Z-9274b9ad/run.jsonl"
+    },
+    "memo_key": "rote-b03454e0-7e7e-4cc8-a83c-d1301b36b212",
+    "created_at": "2026-12-08T19:23:39.674Z",
+    "updated_at": "2026-12-08T19:24:14.091Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "77457311-d8b2-480a-ba12-20e7cfc470b6",
+    "idempotency_key": "chaos-412432443-1796757612164-059",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "d414052f8aaaade1213c6134f0a30ea5",
+    "commit_intent_at": "2026-12-08T19:24:29.056Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000055"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-26-712Z-32801db5/run.jsonl"
+    },
+    "memo_key": "rote-77457311-d8b2-480a-ba12-20e7cfc470b6",
+    "created_at": "2026-12-08T19:23:39.716Z",
+    "updated_at": "2026-12-08T19:24:29.583Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "2f06d0a0-3c67-451e-9984-a99bbfceca34",
+    "idempotency_key": "chaos-412432443-1796757612164-060",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "7ed77977257d9c674386bf07b471e9aa",
+    "commit_intent_at": "2026-12-08T19:25:00.312Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000082"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-56-975Z-064869a9/run.jsonl"
+    },
+    "memo_key": "rote-2f06d0a0-3c67-451e-9984-a99bbfceca34",
+    "created_at": "2026-12-08T19:23:39.744Z",
+    "updated_at": "2026-12-08T19:25:01.195Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "d6c2d998-9cf5-4003-9a47-922f6be146eb",
+    "idempotency_key": "chaos-412432443-1796757612164-061",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "fbf832fd98612c9fec8c7c3ee8c74584",
+    "commit_intent_at": "2026-12-08T19:24:15.962Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000038"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-14-122Z-f4e79253/run.jsonl"
+    },
+    "memo_key": "rote-d6c2d998-9cf5-4003-9a47-922f6be146eb",
+    "created_at": "2026-12-08T19:23:39.773Z",
+    "updated_at": "2026-12-08T19:24:16.408Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "c5f15061-1fbb-4e9b-92d1-5099bc9aaeae",
+    "idempotency_key": "chaos-412432443-1796757612164-062",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "8e4d8389d1d0206c9681ad8b0cb9ac4b",
+    "commit_intent_at": "2026-12-08T19:24:31.199Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000058"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-29-107Z-998b95f5/run.jsonl"
+    },
+    "memo_key": "rote-c5f15061-1fbb-4e9b-92d1-5099bc9aaeae",
+    "created_at": "2026-12-08T19:23:39.827Z",
+    "updated_at": "2026-12-08T19:24:31.666Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "9c8e70b8-6217-4494-b735-60229148589e",
+    "idempotency_key": "chaos-412432443-1796757612164-063",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "8aea5817fb0b0e8020daf4a75108e1e3",
+    "commit_intent_at": "2026-12-08T19:25:04.020Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000083"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-02-188Z-3ed38af6/run.jsonl"
+    },
+    "memo_key": "rote-9c8e70b8-6217-4494-b735-60229148589e",
+    "created_at": "2026-12-08T19:23:39.892Z",
+    "updated_at": "2026-12-08T19:25:04.415Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "6c4f61c0-aa05-47c9-9d63-d8aa034f4b68",
+    "idempotency_key": "chaos-412432443-1796757612164-064",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "8d653f75a622153cec3312fc96f47beb",
+    "commit_intent_at": "2026-12-08T19:24:18.097Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000040"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-16-434Z-51229e52/run.jsonl"
+    },
+    "memo_key": "rote-6c4f61c0-aa05-47c9-9d63-d8aa034f4b68",
+    "created_at": "2026-12-08T19:23:39.920Z",
+    "updated_at": "2026-12-08T19:24:18.565Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "ed81a3ea-f9ca-43d4-9dcc-6388664b43a1",
+    "idempotency_key": "chaos-412432443-1796757612164-065",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "33753d787e38361652012d371d6e71e4",
+    "commit_intent_at": "2026-12-08T19:24:31.686Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000059"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-29-615Z-8154a63a/run.jsonl"
+    },
+    "memo_key": "rote-ed81a3ea-f9ca-43d4-9dcc-6388664b43a1",
+    "created_at": "2026-12-08T19:23:39.954Z",
+    "updated_at": "2026-12-08T19:24:32.298Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "eab7eb8f-c9bd-49ec-9d8d-96449d08efb0",
+    "idempotency_key": "chaos-412432443-1796757612164-066",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 2,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 3,
+    "trace_id": "47ded010ba2be834c9bce0070b1a1216",
+    "commit_intent_at": "2026-12-08T19:25:36.518Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000092"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-34-594Z-c183247f/run.jsonl"
+    },
+    "memo_key": "rote-eab7eb8f-c9bd-49ec-9d8d-96449d08efb0",
+    "created_at": "2026-12-08T19:23:39.975Z",
+    "updated_at": "2026-12-08T19:25:36.928Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 1,
+    "max_crashes": 5,
+    "lease_crashes": 1,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "9d71ddac-ab83-42a6-9785-e9e5b044bbb0",
+    "idempotency_key": "chaos-412432443-1796757612164-067",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "2f7cd8fc97437bd463447c0dff37accb",
+    "commit_intent_at": "2026-12-08T19:24:20.572Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000043"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-18-593Z-8b993118/run.jsonl"
+    },
+    "memo_key": "rote-9d71ddac-ab83-42a6-9785-e9e5b044bbb0",
+    "created_at": "2026-12-08T19:23:40.022Z",
+    "updated_at": "2026-12-08T19:24:21.022Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "28e5afa8-1940-4695-a948-52ab5c2bd9a9",
+    "idempotency_key": "chaos-412432443-1796757612164-068",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "7360278113c6861ceeef7d6c24ea3f51",
+    "commit_intent_at": "2026-12-08T19:24:34.705Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000061"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-31-690Z-89691d33/run.jsonl"
+    },
+    "memo_key": "rote-28e5afa8-1940-4695-a948-52ab5c2bd9a9",
+    "created_at": "2026-12-08T19:23:40.065Z",
+    "updated_at": "2026-12-08T19:24:35.224Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "b4689b58-2f67-4a30-9ba8-8b5c30770a8d",
+    "idempotency_key": "chaos-412432443-1796757612164-069",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "c04bfd21db3786575c206cc648157680",
+    "commit_intent_at": "2026-12-08T19:25:31.507Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000089"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-29-891Z-04da1d9b/run.jsonl"
+    },
+    "memo_key": "rote-b4689b58-2f67-4a30-9ba8-8b5c30770a8d",
+    "created_at": "2026-12-08T19:23:40.113Z",
+    "updated_at": "2026-12-08T19:25:31.970Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "c8fa9191-2d07-4c61-8d42-158398553077",
+    "idempotency_key": "chaos-412432443-1796757612164-070",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "fab9707098fcba2e10619107d720babe",
+    "commit_intent_at": "2026-12-08T19:24:23.181Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000047"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-21-089Z-a079a36a/run.jsonl"
+    },
+    "memo_key": "rote-c8fa9191-2d07-4c61-8d42-158398553077",
+    "created_at": "2026-12-08T19:23:40.147Z",
+    "updated_at": "2026-12-08T19:24:23.852Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "2992a42b-6dc0-4325-9028-71ae0ca224b8",
+    "idempotency_key": "chaos-412432443-1796757612164-071",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "88efa08886562ad1841dcf257f78396d",
+    "commit_intent_at": "2026-12-08T19:24:35.251Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000062"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-32-363Z-440bddaf/run.jsonl"
+    },
+    "memo_key": "rote-2992a42b-6dc0-4325-9028-71ae0ca224b8",
+    "created_at": "2026-12-08T19:23:40.168Z",
+    "updated_at": "2026-12-08T19:24:35.694Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "fd686ac3-b519-4d9f-a0a8-9d8e0fada3d4",
+    "idempotency_key": "chaos-412432443-1796757612164-072",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "e79dbd5f73856cf3b0030b6bdf2e6399",
+    "commit_intent_at": "2026-12-08T19:25:33.863Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000090"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-31-990Z-6b1844d5/run.jsonl"
+    },
+    "memo_key": "rote-fd686ac3-b519-4d9f-a0a8-9d8e0fada3d4",
+    "created_at": "2026-12-08T19:23:40.186Z",
+    "updated_at": "2026-12-08T19:25:34.272Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "816445c8-b33f-4a0c-b26c-78374134b8f5",
+    "idempotency_key": "chaos-412432443-1796757612164-073",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "67b5d8e839993bb649469b0a10bf8a49",
+    "commit_intent_at": "2026-12-08T19:24:25.786Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000051"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-23-877Z-def601b9/run.jsonl"
+    },
+    "memo_key": "rote-816445c8-b33f-4a0c-b26c-78374134b8f5",
+    "created_at": "2026-12-08T19:23:40.207Z",
+    "updated_at": "2026-12-08T19:24:26.250Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "68c25b70-5fe4-48a6-b42a-48180dd32370",
+    "idempotency_key": "chaos-412432443-1796757612164-074",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "4e29846d0042d106bc3f0e770c9b14a6",
+    "commit_intent_at": "2026-12-08T19:24:38.112Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000064"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-35-264Z-74ffb4da/run.jsonl"
+    },
+    "memo_key": "rote-68c25b70-5fe4-48a6-b42a-48180dd32370",
+    "created_at": "2026-12-08T19:23:40.254Z",
+    "updated_at": "2026-12-08T19:24:38.626Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "fa4a2af9-1e79-4dd1-a93c-55d02a709fe2",
+    "idempotency_key": "chaos-412432443-1796757612164-075",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "7e082585cd3ba78602faefe07ad191bf",
+    "commit_intent_at": "2026-12-08T19:25:36.253Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000091"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-34-305Z-13d7dff3/run.jsonl"
+    },
+    "memo_key": "rote-fa4a2af9-1e79-4dd1-a93c-55d02a709fe2",
+    "created_at": "2026-12-08T19:23:40.300Z",
+    "updated_at": "2026-12-08T19:25:36.730Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "c47d43b3-1304-40ef-8b7d-0b3d8c0f74cd",
+    "idempotency_key": "chaos-412432443-1796757612164-076",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 2,
+    "trace_id": "4dab5ccc0ac17199a44b9e48b13659d6",
+    "commit_intent_at": "2026-12-08T19:24:30.980Z",
+    "outcome": "already_done",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000057"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-history-lookup-2026-12-08T19-25-01-234Z-9f8881af/run.jsonl",
+      "recoveredBy": "verify"
+    },
+    "memo_key": "rote-c47d43b3-1304-40ef-8b7d-0b3d8c0f74cd",
+    "created_at": "2026-12-08T19:23:40.321Z",
+    "updated_at": "2026-12-08T19:25:03.619Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 1,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "34994df6-36b7-4316-803f-1b1eb4cd910f",
+    "idempotency_key": "chaos-412432443-1796757612164-077",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "691d8b10b0daf1b8cc4d5106e4f66ca1",
+    "commit_intent_at": "2026-12-08T19:24:38.218Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000065"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-35-737Z-fb7fe3ea/run.jsonl"
+    },
+    "memo_key": "rote-34994df6-36b7-4316-803f-1b1eb4cd910f",
+    "created_at": "2026-12-08T19:23:40.374Z",
+    "updated_at": "2026-12-08T19:24:38.818Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "3634409d-00e2-46d9-a557-2c274bdd66ea",
+    "idempotency_key": "chaos-412432443-1796757612164-078",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "6816d6ac124941b564788f8998182271",
+    "commit_intent_at": "2026-12-08T19:25:38.318Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000093"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-36-759Z-b63ee95d/run.jsonl"
+    },
+    "memo_key": "rote-3634409d-00e2-46d9-a557-2c274bdd66ea",
+    "created_at": "2026-12-08T19:23:40.415Z",
+    "updated_at": "2026-12-08T19:25:38.702Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "ab218421-57e2-4a62-a06d-1bcc917a539c",
+    "idempotency_key": "chaos-412432443-1796757612164-079",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "2917dbfad90562d42ee5d846d9ea3d09",
+    "commit_intent_at": "2026-12-08T19:24:45.268Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000074"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-43-347Z-2bd2a5ef/run.jsonl"
+    },
+    "memo_key": "rote-ab218421-57e2-4a62-a06d-1bcc917a539c",
+    "created_at": "2026-12-08T19:23:40.471Z",
+    "updated_at": "2026-12-08T19:24:45.619Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "b8df4f55-8b83-42d3-9e5c-667ef7e7d9d5",
+    "idempotency_key": "chaos-412432443-1796757612164-080",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "ce249f1910f8b1970c0951a2540cc5fb",
+    "commit_intent_at": "2026-12-08T19:24:40.580Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000067"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-38-662Z-48f892c0/run.jsonl"
+    },
+    "memo_key": "rote-b8df4f55-8b83-42d3-9e5c-667ef7e7d9d5",
+    "created_at": "2026-12-08T19:23:40.534Z",
+    "updated_at": "2026-12-08T19:24:41.117Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "d39785ba-5ec2-451f-b886-54c2904f4e9b",
+    "idempotency_key": "chaos-412432443-1796757612164-081",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "d8ea465c43721dcd246b69d31a7e50f8",
+    "commit_intent_at": "2026-12-08T19:25:38.522Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000094"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-36-970Z-e00f6ea5/run.jsonl"
+    },
+    "memo_key": "rote-d39785ba-5ec2-451f-b886-54c2904f4e9b",
+    "created_at": "2026-12-08T19:23:40.575Z",
+    "updated_at": "2026-12-08T19:25:38.909Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "02da1d57-318e-4e73-ba2d-ef294dc81224",
+    "idempotency_key": "chaos-412432443-1796757612164-082",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "9e96397b5121139443e3753e66a8cf02",
+    "commit_intent_at": "2026-12-08T19:24:48.072Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000077"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-45-640Z-92eb3f0d/run.jsonl"
+    },
+    "memo_key": "rote-02da1d57-318e-4e73-ba2d-ef294dc81224",
+    "created_at": "2026-12-08T19:23:40.612Z",
+    "updated_at": "2026-12-08T19:24:48.769Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "a25ea1da-3861-4cbf-8eb1-bc7adf52a839",
+    "idempotency_key": "chaos-412432443-1796757612164-083",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "f1a02e6292c09a2a7c8f70280cd6c1e0",
+    "commit_intent_at": "2026-12-08T19:24:40.894Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000068"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-38-876Z-02129351/run.jsonl"
+    },
+    "memo_key": "rote-a25ea1da-3861-4cbf-8eb1-bc7adf52a839",
+    "created_at": "2026-12-08T19:23:40.633Z",
+    "updated_at": "2026-12-08T19:24:41.397Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "0e2a591b-1f25-4360-9aca-79a284b43fef",
+    "idempotency_key": "chaos-412432443-1796757612164-084",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "97e26d2545d8f3d0608cb7c833ddcb6f",
+    "commit_intent_at": "2026-12-08T19:25:40.251Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000095"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-38-722Z-40b946fb/run.jsonl"
+    },
+    "memo_key": "rote-0e2a591b-1f25-4360-9aca-79a284b43fef",
+    "created_at": "2026-12-08T19:23:40.685Z",
+    "updated_at": "2026-12-08T19:25:40.587Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "35d168b0-1163-4ea7-b097-3a0013237986",
+    "idempotency_key": "chaos-412432443-1796757612164-085",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 2,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 3,
+    "trace_id": "675a96850b642a7d0f9e2df2605b617b",
+    "commit_intent_at": "2026-12-08T19:25:20.875Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000088"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-18-869Z-110891b0/run.jsonl"
+    },
+    "memo_key": "rote-35d168b0-1163-4ea7-b097-3a0013237986",
+    "created_at": "2026-12-08T19:23:40.752Z",
+    "updated_at": "2026-12-08T19:25:21.300Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 1,
+    "max_crashes": 5,
+    "lease_crashes": 1,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "2d70d3f4-af58-4b7d-9c89-d7b0121d867a",
+    "idempotency_key": "chaos-412432443-1796757612164-086",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 2,
+    "trace_id": "0f62e7154c6ea6a57daa0cf62c48387b",
+    "commit_intent_at": "2026-12-08T19:24:43.643Z",
+    "outcome": "already_done",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000071"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-history-lookup-2026-12-08T19-25-13-728Z-c461f574/run.jsonl",
+      "recoveredBy": "verify"
+    },
+    "memo_key": "rote-2d70d3f4-af58-4b7d-9c89-d7b0121d867a",
+    "created_at": "2026-12-08T19:23:40.778Z",
+    "updated_at": "2026-12-08T19:25:16.302Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 1,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "1efdd800-8065-4e1d-ac53-9c17dd3d11c6",
+    "idempotency_key": "chaos-412432443-1796757612164-087",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "44132f44eca225aac833c2bc43bb234d",
+    "commit_intent_at": "2026-12-08T19:25:40.357Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000096"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-38-943Z-97b8fb6f/run.jsonl"
+    },
+    "memo_key": "rote-1efdd800-8065-4e1d-ac53-9c17dd3d11c6",
+    "created_at": "2026-12-08T19:23:40.798Z",
+    "updated_at": "2026-12-08T19:25:40.753Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "f7ea31b8-f05a-4c4e-ba93-5293d35acecc",
+    "idempotency_key": "chaos-412432443-1796757612164-088",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "8afbef25af2ab802f9ae41062656a6dd",
+    "commit_intent_at": "2026-12-08T19:25:05.669Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000084"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-03-642Z-7943d49a/run.jsonl"
+    },
+    "memo_key": "rote-f7ea31b8-f05a-4c4e-ba93-5293d35acecc",
+    "created_at": "2026-12-08T19:23:40.823Z",
+    "updated_at": "2026-12-08T19:25:05.995Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "67e7cc53-b9da-492c-a144-4c38a2f10af3",
+    "idempotency_key": "chaos-412432443-1796757612164-089",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "315c5da635fd89960d99195004e574c4",
+    "commit_intent_at": "2026-12-08T19:24:43.972Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000072"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-41-426Z-23861367/run.jsonl"
+    },
+    "memo_key": "rote-67e7cc53-b9da-492c-a144-4c38a2f10af3",
+    "created_at": "2026-12-08T19:23:40.863Z",
+    "updated_at": "2026-12-08T19:24:44.413Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "2736ef51-bec3-406a-9c94-274141cd62b5",
+    "idempotency_key": "chaos-412432443-1796757612164-090",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "11cc32bcccf4ac1171b400ec135507b6",
+    "commit_intent_at": "2026-12-08T19:25:42.231Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000097"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-40-608Z-cd7d27e2/run.jsonl"
+    },
+    "memo_key": "rote-2736ef51-bec3-406a-9c94-274141cd62b5",
+    "created_at": "2026-12-08T19:23:40.889Z",
+    "updated_at": "2026-12-08T19:25:42.541Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "571e3392-17cd-47e9-8265-01da590af928",
+    "idempotency_key": "chaos-412432443-1796757612164-091",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "f5127e8ca73b9ea997b91713f3c1883c",
+    "commit_intent_at": "2026-12-08T19:25:08.213Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000085"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-06-029Z-6e5699f2/run.jsonl"
+    },
+    "memo_key": "rote-571e3392-17cd-47e9-8265-01da590af928",
+    "created_at": "2026-12-08T19:23:40.919Z",
+    "updated_at": "2026-12-08T19:25:08.713Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "26db9be8-44dd-43c4-a347-143cbe2b1cad",
+    "idempotency_key": "chaos-412432443-1796757612164-092",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "17f8e7afd3eef949073283f7337afb97",
+    "commit_intent_at": "2026-12-08T19:24:46.730Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000075"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-44-440Z-5ead4d53/run.jsonl"
+    },
+    "memo_key": "rote-26db9be8-44dd-43c4-a347-143cbe2b1cad",
+    "created_at": "2026-12-08T19:23:40.942Z",
+    "updated_at": "2026-12-08T19:24:47.344Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "55d38149-f4b3-4f75-958b-a7ec6e02f701",
+    "idempotency_key": "chaos-412432443-1796757612164-093",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "261e1599f357b84e44db1194673c6ddb",
+    "commit_intent_at": "2026-12-08T19:25:42.766Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000098"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-40-968Z-6a124e3f/run.jsonl"
+    },
+    "memo_key": "rote-55d38149-f4b3-4f75-958b-a7ec6e02f701",
+    "created_at": "2026-12-08T19:23:40.968Z",
+    "updated_at": "2026-12-08T19:25:43.107Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "7294616d-7f0d-48a4-816a-530d804e251a",
+    "idempotency_key": "chaos-412432443-1796757612164-094",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "ca8cf4d78a01c16adbb34afa7cd8673a",
+    "commit_intent_at": "2026-12-08T19:25:10.538Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000086"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-08-732Z-16c512cf/run.jsonl"
+    },
+    "memo_key": "rote-7294616d-7f0d-48a4-816a-530d804e251a",
+    "created_at": "2026-12-08T19:23:40.995Z",
+    "updated_at": "2026-12-08T19:25:11.003Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "c250fc51-a3a3-4fa4-b7c5-c0117ec14d6c",
+    "idempotency_key": "chaos-412432443-1796757612164-095",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "f54110d67af3a219182ceb0aeb5643a7",
+    "commit_intent_at": "2026-12-08T19:24:50.744Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000078"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-47-389Z-a62c7427/run.jsonl"
+    },
+    "memo_key": "rote-c250fc51-a3a3-4fa4-b7c5-c0117ec14d6c",
+    "created_at": "2026-12-08T19:23:41.013Z",
+    "updated_at": "2026-12-08T19:24:51.585Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "0f7824c7-44eb-49e5-bce7-aa53e2cd2f89",
+    "idempotency_key": "chaos-412432443-1796757612164-096",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "1557400503a6be4da086857ae0faf410",
+    "commit_intent_at": "2026-12-08T19:25:44.014Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000099"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-42-563Z-fda7718b/run.jsonl"
+    },
+    "memo_key": "rote-0f7824c7-44eb-49e5-bce7-aa53e2cd2f89",
+    "created_at": "2026-12-08T19:23:41.035Z",
+    "updated_at": "2026-12-08T19:25:44.381Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "a7ecf6b4-ffb3-483f-9ad0-e2db252ef337",
+    "idempotency_key": "chaos-412432443-1796757612164-097",
+    "request_hash": "354acc41d1cafcbadd3494a56bcf5e0e3a23f7953e87f353e9a7f82cd02c7f5d",
+    "tenant_id": "tenant-b",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "4f1445b09ad2d1eee8345e6ab3888ef9",
+    "commit_intent_at": "2026-12-08T19:25:13.364Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000087"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-11-026Z-b691cfcc/run.jsonl"
+    },
+    "memo_key": "rote-a7ecf6b4-ffb3-483f-9ad0-e2db252ef337",
+    "created_at": "2026-12-08T19:23:41.058Z",
+    "updated_at": "2026-12-08T19:25:13.715Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "a488717a-bdd1-4a8b-94c5-cc014521ec93",
+    "idempotency_key": "chaos-412432443-1796757612164-098",
+    "request_hash": "a3adcd8cf38faf4b810b55ac48f10647603229f355d8314a3ae7385f75368956",
+    "tenant_id": "tenant-c",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "30e2d1febfb21515f70e630c817c921f",
+    "commit_intent_at": "2026-12-08T19:24:56.159Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000081"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-24-51-621Z-7bc13294/run.jsonl"
+    },
+    "memo_key": "rote-a488717a-bdd1-4a8b-94c5-cc014521ec93",
+    "created_at": "2026-12-08T19:23:41.077Z",
+    "updated_at": "2026-12-08T19:24:57.068Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  },
+  {
+    "id": "0fa714c4-dde6-4997-a884-fa67bbc715ca",
+    "idempotency_key": "chaos-412432443-1796757612164-099",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 1,
+    "trace_id": "cd9dd317fbcd2545ea00becbe9bd505f",
+    "commit_intent_at": "2026-12-08T19:25:44.739Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000100"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-2026-12-08T19-25-43-129Z-40afb08c/run.jsonl"
+    },
+    "memo_key": "rote-0fa714c4-dde6-4997-a884-fa67bbc715ca",
+    "created_at": "2026-12-08T19:23:41.090Z",
+    "updated_at": "2026-12-08T19:25:45.136Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 0,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null
+  }
+]

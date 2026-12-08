@@ -1,0 +1,29 @@
+The worker image before and after Step 12c (docker image inspect; docker run --rm --entrypoint sh rote-fleet:local -c ...),
+2026-12-08, this laptop (Docker Desktop 29.9.3).
+
+Before: rote-fleet:local as Step 13a built it (2026-11-20), re-tagged rote-fleet:before-12c before the rebuild
+  id   sha256:37f6af2e42b8cf520105ce0e6f6c0a93d1cb609a918d1339911cbd7330e4a2e4
+  size 3,602,097,655 bytes
+  base mcr.microsoft.com/playwright:v1.62.1-noble
+  node v24.18.1; playwright 1.62.1, playwright-core 1.62.1 (from inside the workers: retry-scrape-before/log.txt)
+
+After: rote-fleet:local as the chaos run built it (2026-12-08T19:22:13Z, from d2dc5aa, clean)
+  id   sha256:00eb171a67a63500284cf6204d85e5d43f2f0b69425f46ae7b3df5e4d71289e2
+  size 3,752,774,474 bytes   (+150,676,819 bytes, +150.7 MB, +4.2 %)
+  base mcr.microsoft.com/playwright:v1.65.1-noble
+       index    sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+       amd64    sha256:766137e2d9caad4744187e53cdc89320ba6f2eb57cff097374020944b44dd0a9
+       (docker buildx imagetools inspect; BuildKit does not tag the base in the local store)
+  node --version   v26.13.1
+  npm --version    11.20.0
+  PLAYWRIGHT_VERSION=1.65.1
+  npm ls playwright playwright-core --omit=dev:
+    rote@0.1.0 /app
+    └─┬ playwright@1.65.1
+      └── playwright-core@1.65.1
+  /ms-playwright: chromium-1255, chromium_headless_shell-1255, ffmpeg-1013, firefox-1572, webkit-2388
+    (Chromium and the headless shell 159.0.8154.6, revision 1255, the same as node_modules/playwright-core/browsers.json)
+
+Node 26 in the chaos run's container logs: 0 lines matching DEP0 / DeprecationWarning / ExperimentalWarning.
+The growth is the base image (Node 26, Chromium 159, Firefox and WebKit builds); the app layers are unchanged in content
+apart from the two playwright packages.
