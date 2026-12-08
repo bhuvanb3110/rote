@@ -169,6 +169,6 @@ describe("checkPlaywrightVersion", () => {
     expect(installed).toMatch(/^\d+\.\d+\.\d+/);
     expect(checkPlaywrightVersion(undefined)).toBe(installed);
     expect(checkPlaywrightVersion(installed)).toBe(installed);
-    expect(() => checkPlaywrightVersion("1.0.0", "1.62.1")).toThrow(/rebuild the image with --build-arg PLAYWRIGHT_VERSION=1.62.1/);
+    expect(() => checkPlaywrightVersion("1.0.0", "1.65.1")).toThrow(/rebuild the image with --build-arg PLAYWRIGHT_VERSION=1.65.1/);
   });
 });

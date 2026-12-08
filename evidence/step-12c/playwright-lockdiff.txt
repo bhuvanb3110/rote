@@ -1,0 +1,12 @@
+lockfile diff (lock-before-pw.json -> package-lock.json), cutoff --before=2026-12-01
+
+node_modules/fsevents: 2.3.2 -> (removed)  [runtime]  published -  
+node_modules/playwright: 1.62.1 -> 1.65.1  [runtime]  published 2026-11-13T21:15:10.738Z  before cutoff
+node_modules/playwright-core: 1.62.1 -> 1.65.1  [runtime]  published 2026-11-13T21:36:08.743Z  before cutoff
+
+3 package path(s) changed
+
+fsevents: playwright 1.62.1 had an optional, darwin-only dependency on fsevents 2.3.2 (the only fsevents entry in the
+lockfile). 1.65.1 has none (npm view playwright@1.65.1 optionalDependencies: empty), so npm removed the entry.
+vite and tsx declare fsevents ~2.3.3 as optional; the lockfile had no 2.3.3 before this change either (pre-existing,
+macOS only). Linux CI, the Linux image and Windows never install fsevents. Not changed here.
