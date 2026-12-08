@@ -1,0 +1,19 @@
+[2026-12-08T18:39:13.623Z] retry scrape 'before': 40 jobs, 4 workers, image rote-fleet:local as it is (no build)
+[2026-12-08T18:39:33.057Z] image rote-fleet:local sha256:37f6af2e42b8cf520105ce0e6f6c0a93d1cb609a918d1339911cbd7330e4a2e4 size=3602097655 created=2026-11-20T02:05:03.053867014Z
+[2026-12-08T18:39:33.207Z] rote-worker-1: node v24.18.1 playwright=1.62.1 playwright-core=1.62.1
+[2026-12-08T18:39:33.349Z] rote-worker-2: node v24.18.1 playwright=1.62.1 playwright-core=1.62.1
+[2026-12-08T18:39:33.487Z] rote-worker-3: node v24.18.1 playwright=1.62.1 playwright-core=1.62.1
+[2026-12-08T18:39:33.652Z] rote-worker-4: node v24.18.1 playwright=1.62.1 playwright-core=1.62.1
+[2026-12-08T18:39:34.657Z] enqueued 40/40
+[2026-12-08T18:40:08.305Z] all terminal after 55 s: {"succeeded/success":40}
+[2026-12-08T18:40:08.495Z] rote-worker-1: rote_screenshot_retries_total 2, rote_jobs_completed_total 10
+[2026-12-08T18:40:08.692Z] rote-worker-2: rote_screenshot_retries_total 2, rote_jobs_completed_total 10
+[2026-12-08T18:40:08.885Z] rote-worker-3: rote_screenshot_retries_total 1, rote_jobs_completed_total 10
+[2026-12-08T18:40:09.103Z] rote-worker-4: rote_screenshot_retries_total 0, rote_jobs_completed_total 10
+[2026-12-08T18:40:09.103Z] TOTAL: screenshot retries 5, jobs completed 40 (of 40)
+[2026-12-08T18:40:09.218Z] workers at the end:
+rote-worker-4 Up 42 seconds (healthy)
+rote-worker-2 Up 43 seconds (healthy)
+rote-worker-3 Up 43 seconds (healthy)
+rote-worker-1 Up 43 seconds (healthy)
+[2026-12-08T18:40:15.500Z] stopped: worker, api, bank (postgres left up)

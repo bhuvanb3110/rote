@@ -13,11 +13,12 @@
 // poll GET /jobs/:id until terminal (10 min drain timeout) while sampling the per-tenant active count
 // and `docker stats` -> checks -> graceful `docker compose stop worker` (exit codes recorded).
 import "dotenv/config";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { checkLedger, fetchLedger, readJobs, type LedgerRow } from "../src/oracle/index.js";
 import { createPool, databaseUrlFromEnv, redactDatabaseUrl } from "../src/queue/index.js";
 import { argValue, createDocker, dockerEnv, FAKE_CREDS, http, toMiB, type PsRow } from "./lib/compose.js";
+import { dockerfilePlaywrightVersion, playwrightBaseImage } from "./lib/playwrightPin.js";
 
 // --out: where the evidence goes. Step 6's run is evidence/fleet-day1-exit/; the Step 7 re-run on the
 // oracle (D32) writes evidence/fleet-day1-exit-oracle/.
@@ -255,12 +256,14 @@ async function main(): Promise<void> {
   await writeFile(path.join(OUT, "compose-logs.txt"), composeLogs);
   await writeFile(path.join(OUT, "worker-inspect.json"), JSON.stringify(inspect, null, 2));
   // The Playwright base is not tagged in the local store (BuildKit); its resolved digest is in
-  // evidence/step-06/docker/first-build.txt. Each inspect is non-fatal.
+  // evidence/step-06/docker/first-build.txt. Each inspect is non-fatal. The tag is read from the Dockerfile's
+  // PLAYWRIGHT_VERSION (D28, Step 12c amendment), never repeated here.
   const inspectOr = (args: string[], label: string) =>
     docker(args).catch((e) => `${label}: ${(e as Error).message.split("\n")[0]}`);
+  const baseImage = playwrightBaseImage(dockerfilePlaywrightVersion(await readFile("Dockerfile", "utf8")));
   const images = [
     await inspectOr(["image", "inspect", "rote-fleet:local", "--format", "rote-fleet:local id={{.Id}} size={{.Size}} created={{.Created}}"], "rote-fleet:local"),
-    await inspectOr(["image", "inspect", "mcr.microsoft.com/playwright:v1.62.1-noble", "--format", "base {{index .RepoDigests 0}}"], "base (digest in evidence/step-06/docker/first-build.txt)"),
+    await inspectOr(["image", "inspect", baseImage, "--format", "base {{index .RepoDigests 0}}"], `base ${baseImage} (digest in evidence/step-06/docker/first-build.txt)`),
     await inspectOr(["image", "inspect", "postgres:17", "--format", "postgres {{index .RepoDigests 0}}"], "postgres"),
   ];
   await writeFile(path.join(OUT, "images.txt"), images.map((s) => s.trim()).join("\n") + "\n");

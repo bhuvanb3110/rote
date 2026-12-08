@@ -53,6 +53,9 @@ jobs:
           cache: npm
       - run: node --version && npm --version
       - run: npm ci
+      # The lockfile's playwright / playwright-core must equal the Dockerfile's PLAYWRIGHT_VERSION, the worker image's
+      # base tag (D28, Step 12c amendment). First, so a bump that forgets the image fails before any browser install.
+      - run: npm run check:playwright-pin
       # The playwright package installed by npm ci (package-lock.json) decides the browser build.
       - run: npx playwright --version
       - run: npx playwright install --with-deps chromium

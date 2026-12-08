@@ -1,0 +1,79 @@
+
+> rote@0.1.0 chaos
+> tsx scripts/chaos.ts --seed 412432443 --out evidence/step-12c/chaos-seed-412432443
+
+Chaos run, started 2026-12-08T19:20:12.164Z (code d2dc5aa)
+family: standard -- kills every 5-15 s and one 45 s pause; no bank faults; expected final states: succeeded/success, succeeded/already_done, failed/crash_limit, failed/not_committed_attempts_exhausted (src/chaos/families.ts)
+seed: 412432443  (reproduce: npm run chaos -- --seed 412432443 --jobs 100 --duration 150s)
+jobs: 100, workers: 4, schedule 150000 ms: 15 kills (gap 5000-15000 ms), pause replica 3 77274-122274 ms, bank no faults, restart after 2000 ms; drain (until settled) timeout 600000 ms
+database: postgres://rote:***@127.0.0.1:55432/rote
+reset: queue tables truncated; bank ledger rows: 0; bank knobs: errors: off, latency: 0ms, history lag: 0ms
+replicas: rote-worker-1=9bdbe2099838, rote-worker-2=f91359674ef1, rote-worker-3=ad9635f14697, rote-worker-4=bfa1a602babd
+  event {"tMs":0,"at":"2026-12-08T19:23:37.466Z","kind":"clock-start"}
+  event {"tMs":3631,"at":"2026-12-08T19:23:41.096Z","kind":"enqueue-done","created":100,"of":100}
+enqueued: 100/100 x 201
+  event {"tMs":7521,"at":"2026-12-08T19:23:44.986Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":5313,"heldJobs":[{"id":"6e136169-9579-4ad9-9a93-3837961d067a","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"6e136169-9579-4ad9-9a93-3837961d067a","state":"running","attempt":1}]}
+  event {"tMs":7913,"at":"2026-12-08T19:23:45.378Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":7313}
+  event {"tMs":14112,"at":"2026-12-08T19:23:51.577Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":12247,"heldJobs":[{"id":"8f5ffa19-b468-4dd2-bc75-cf128ea3f4af","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"8f5ffa19-b468-4dd2-bc75-cf128ea3f4af","state":"running","attempt":1}]}
+  event {"tMs":14676,"at":"2026-12-08T19:23:52.141Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":14247}
+  event {"tMs":21623,"at":"2026-12-08T19:23:59.088Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":19082,"heldJobs":[{"id":"cc5f0984-8c4a-4cf1-90f6-a5133ac663dc","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"cc5f0984-8c4a-4cf1-90f6-a5133ac663dc","state":"running","attempt":1}]}
+  event {"tMs":22208,"at":"2026-12-08T19:23:59.673Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":21082}
+  event {"tMs":35217,"at":"2026-12-08T19:24:12.682Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":32650,"heldJobs":[{"id":"72b841cb-54f5-48d9-96b4-35047db484e9","state":"running","attempt":1},{"id":"8f5ffa19-b468-4dd2-bc75-cf128ea3f4af","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"72b841cb-54f5-48d9-96b4-35047db484e9","state":"running","attempt":1},{"id":"8f5ffa19-b468-4dd2-bc75-cf128ea3f4af","state":"running","attempt":1}]}
+  event {"tMs":35664,"at":"2026-12-08T19:24:13.129Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":34650}
+  event {"tMs":49358,"at":"2026-12-08T19:24:26.823Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":46907,"heldJobs":[{"id":"c3259b68-de07-4489-b6e9-5585323bb533","state":"committing","attempt":1}],"heldJobsBeforeKill":[{"id":"c3259b68-de07-4489-b6e9-5585323bb533","state":"committing","attempt":1}]}
+  event {"tMs":49774,"at":"2026-12-08T19:24:27.239Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":48907}
+  event {"tMs":55490,"at":"2026-12-08T19:24:32.955Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":53766,"heldJobs":[{"id":"c3259b68-de07-4489-b6e9-5585323bb533","state":"committing","attempt":1},{"id":"c47d43b3-1304-40ef-8b7d-0b3d8c0f74cd","state":"committing","attempt":1}],"heldJobsBeforeKill":[{"id":"c3259b68-de07-4489-b6e9-5585323bb533","state":"committing","attempt":1},{"id":"c47d43b3-1304-40ef-8b7d-0b3d8c0f74cd","state":"committing","attempt":1}]}
+  event {"tMs":56280,"at":"2026-12-08T19:24:33.745Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":55766}
+  event {"tMs":68463,"at":"2026-12-08T19:24:45.928Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":66229,"heldJobs":[{"id":"2d70d3f4-af58-4b7d-9c89-d7b0121d867a","state":"committing","attempt":1}],"heldJobsBeforeKill":[{"id":"2d70d3f4-af58-4b7d-9c89-d7b0121d867a","state":"committing","attempt":1}]}
+  event {"tMs":68899,"at":"2026-12-08T19:24:46.364Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":68229}
+  event {"tMs":74746,"at":"2026-12-08T19:24:52.211Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":73442,"heldJobs":[{"id":"35d168b0-1163-4ea7-b097-3a0013237986","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"35d168b0-1163-4ea7-b097-3a0013237986","state":"running","attempt":1}]}
+  event {"tMs":76106,"at":"2026-12-08T19:24:53.571Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":75442}
+  event {"tMs":77518,"at":"2026-12-08T19:24:54.983Z","kind":"pause","replica":3,"container":"rote-worker-3","scheduledMs":77274,"heldJobs":[{"id":"2d70d3f4-af58-4b7d-9c89-d7b0121d867a","state":"committing","attempt":1}],"heldJobsBeforePause":[{"id":"2d70d3f4-af58-4b7d-9c89-d7b0121d867a","state":"committing","attempt":1}]}
+  event {"tMs":82099,"at":"2026-12-08T19:24:59.564Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":81084,"heldJobs":[{"id":"35d168b0-1163-4ea7-b097-3a0013237986","state":"running","attempt":1},{"id":"c3259b68-de07-4489-b6e9-5585323bb533","state":"verifying","attempt":1}],"heldJobsBeforeKill":[{"id":"35d168b0-1163-4ea7-b097-3a0013237986","state":"running","attempt":1},{"id":"c3259b68-de07-4489-b6e9-5585323bb533","state":"verifying","attempt":1}]}
+  event {"tMs":83859,"at":"2026-12-08T19:25:01.324Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":83084}
+  event {"tMs":91251,"at":"2026-12-08T19:25:08.716Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":88211,"redirectedFrom":3,"heldJobs":[{"id":"eab7eb8f-c9bd-49ec-9d8d-96449d08efb0","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"eab7eb8f-c9bd-49ec-9d8d-96449d08efb0","state":"running","attempt":1}]}
+  event {"tMs":91623,"at":"2026-12-08T19:25:09.088Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":90211}
+  event {"tMs":97531,"at":"2026-12-08T19:25:14.996Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":96858,"heldJobs":[{"id":"eab7eb8f-c9bd-49ec-9d8d-96449d08efb0","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"eab7eb8f-c9bd-49ec-9d8d-96449d08efb0","state":"running","attempt":1}]}
+  event {"tMs":99281,"at":"2026-12-08T19:25:16.746Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":98858}
+  event {"tMs":109318,"at":"2026-12-08T19:25:26.783Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":108617,"heldJobs":[],"heldJobsBeforeKill":[]}
+  event {"tMs":111060,"at":"2026-12-08T19:25:28.525Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":110617}
+  event {"tMs":122444,"at":"2026-12-08T19:25:39.909Z","kind":"unpause","replica":3,"container":"rote-worker-3","scheduledMs":122274,"heldJobs":[]}
+  event {"tMs":126253,"at":"2026-12-08T19:25:43.718Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":123179,"heldJobs":[],"heldJobsBeforeKill":[{"id":"1efdd800-8065-4e1d-ac53-9c17dd3d11c6","state":"committing","attempt":1}]}
+  event {"tMs":126599,"at":"2026-12-08T19:25:44.064Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":125179}
+  event {"tMs":137316,"at":"2026-12-08T19:25:54.781Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":136714,"heldJobs":[],"heldJobsBeforeKill":[]}
+  event {"tMs":139208,"at":"2026-12-08T19:25:56.673Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":138714}
+  event {"tMs":145195,"at":"2026-12-08T19:26:02.660Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":144602,"heldJobs":[],"heldJobsBeforeKill":[]}
+  event {"tMs":146915,"at":"2026-12-08T19:26:04.380Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":146602}
+  event {"tMs":146916,"at":"2026-12-08T19:26:04.381Z","kind":"schedule-done"}
+  event {"tMs":146921,"at":"2026-12-08T19:26:04.386Z","kind":"drain-done","timedOut":false,"ms":5}
+
+kills executed: 15; restarts: 15; errors: 0; kills/pauses whose post-call snapshot differed from the pre-call one: 1
+recovery kinds (decision 8): requeuedAfterCrash x6, claimedToVerify x3, reclaimedVerify x1, already_done x3
+verify and reconcile phases (job_verifications: decision[lookups] (reason)): already_done[1] (lease_expired_in_committing) x2, already_done[1] (lease_expired_in_verifying) x1, crashed (lease_expired_in_committing) x1
+needs_human jobs: 0 (the standard family allows none)
+failed jobs: 0
+crash budget (D57): 10 crash(es) on 9 job(s), at most 2 on one job; 0 job(s) leased past max_attempts (crashes used no attempt); 0 at the crash cap
+reconciler deaths (D59): 0 on 0 job(s); 0 reconcile(s) abandoned by the pass
+attempt outcomes: crashed x9, success x97
+final job states: succeeded/already_done x3, succeeded/success x97
+settled: 100/100; drain 1 s
+worker containers at the end: rote-worker-1:running, rote-worker-2:running, rote-worker-3:running, rote-worker-4:running
+worker protections fired (container logs): heartbeatLeaseLost x0, fencedCommitIntent x0, completionFencedOut x0, runAbortedOnLostLease x0, verifyPhaseAborted x0, verifyDecisionFencedOut x0, reconcileDecisionFencedOut x0, duplicatesDetected x0, unrecordedCommitsDetected x0, reconcileAbandoned x0
+credential values in jobs/attempts/API responses/container logs: none
+docker stats, peak memory per container:
+  rote-api-1: 121.0 MiB
+  rote-bank-1: 101.3 MiB
+  rote-postgres-1: 79.5 MiB
+  rote-worker-1: 212.6 MiB
+  rote-worker-2: 215.0 MiB
+  rote-worker-3: 206.4 MiB
+  rote-worker-4: 210.7 MiB
+
+Ledger oracle (docs/DECISIONS.md D32): every job judged by the bank's own ledger, matched by memo_key
+jobs: 100; ledger rows: 100; drain timed out: no
+job states: succeeded=100
+verdicts: ok=100, DUPLICATE=0, MISSING_COMMIT=0, UNRECORDED_COMMIT=0, MISMATCH=0, LOST=0, PENDING=0, ORPHAN=0
+duplicates: 0; lost: 0 (of which after commit: 0); orphan rows: 0
+
+family judge (standard; src/chaos/families.ts): every expectation met
+RESULT: PASS

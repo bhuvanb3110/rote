@@ -722,6 +722,27 @@ mistaken for a chaos kill (D9).
 
 **Date.** 2026-11-09
 
+**Amendment (Step 12c, 2026-12-08): the pin is checked before an image is built.** Playwright is now 1.65.1
+(`mcr.microsoft.com/playwright:v1.65.1-noble`, Node 26 inside).
+- **Before this,** the only guard was the worker's startup check (`src/worker/playwrightVersion.ts`). A bump that
+  forgot the `Dockerfile` would build an image fine and fail only when a worker started in it. The Day-1 exit script
+  also repeated the tag as a literal.
+- **Now:**
+  - `scripts/lib/playwrightPin.ts` compares the `Dockerfile`'s `ARG PLAYWRIGHT_VERSION` default with the lockfile's
+    `playwright` and `playwright-core`.
+  - `npm run check:playwright-pin` runs it. CI's `test` job runs it right after `npm ci`, before the browser install.
+  - `scripts/lib/playwrightPin.test.ts` runs the same comparison on the repo's own files, so `npm test` catches a
+    mismatch locally.
+  - The Day-1 script reads the tag through the same helper.
+- **Alternatives considered:**
+  - **Derive the `Dockerfile`'s ARG from the lockfile at build time** (a build script that passes `--build-arg`):
+    Compose and CI build with plain `docker build`, so every caller would need the wrapper.
+  - **A Renovate/Dependabot group** that moves both: a bot with write access, still D35's open decision.
+  - **Check only in CI:** a local `npm test` would pass with the mismatch.
+- **Why:** the mismatch is cheap to detect from two files and expensive to find inside a container. The check shows
+  it before anything is built.
+- The check was shown to fail (`evidence/step-12c/pin-check-red.txt`) before the bump, on 1.62.1.
+
 ## D29: Workers run with approveRisky, on the authority of the capability's approval
 
 (Reviewer decision B2.)
@@ -2455,6 +2476,28 @@ would leak and check the bytes that actually go out.
 - **A planned package can be renamed upstream.** step-13.md named `@opentelemetry/sdk-trace-base`. In the 3.x SDK it
   is `@opentelemetry/sdk-trace`; `sdk-trace-base` stops at 2.12.x and requires `@opentelemetry/api <1.10.0`. The step
   reports such a change instead of mixing SDK lines.
+
+**Amendment to D61 (Step 12c, 2026-12-08): a named version is a floor for the rule, not a pin.**
+- **The rule picks the newest version published before `today − 7`, even when the reviewer named an older one.** The
+  named version is where the search starts. Three weeks after Playwright 1.65.1 and fast-check 4.10.3 were named:
+  - **Playwright:** 1.65.1 is still the newest before `--before=2026-12-01`, so it was taken.
+  - **fast-check:** 4.11.0 (2026-11-21, a minor) had passed the cooling-off, so it was taken instead of 4.10.3.
+- **A newer release still inside the window is read and recorded, not waited for.** Playwright 1.65.2 was published
+  2026-12-01 17:53 UTC, after the date-only cutoff. Its only change (#44468) is the Playwright monorepo's own lockfile
+  (`cross-spawn`, in their dev tooling). The published `playwright-core` has no dependencies, and this repo's tree has
+  no `cross-spawn`. Waiting a day would have bought nothing. Had its note fixed something this repo hits, the step
+  would have stopped and asked (D61: "the reviewer decides").
+- **The release notes are read for every version crossed,** from the GitHub releases (`gh api`). They are kept in the
+  step's evidence, with each library-relevant item checked against the code (`docs/plans/step-12c.md` section 2).
+  - Playwright marks behaviour changes as "Breaking changes" (1.64) or "Notable Changes ⚠️" (1.65).
+  - The stop rule counts an item only if this repo's *use* of the API falls in the changed case. Here none did: no
+    iframes, no `inert`, no text the browser does not render.
+- **A seeded property-test library is checked for drift.** The D60 coverage counts are compared before and after,
+  and the mutation check runs again. Every count and every mutant's failing-test count was identical on fast-check
+  4.11.0.
+- **Held now:** `@anthropic-ai/sdk` 1.x and dotenv 18 (majors; `docs/plans/step-12b.md` section 6). Other in-range
+  updates `npm outdated` lists (OpenTelemetry 0.301.2 / 3.1.2, `@types/node` 26.6.11, Playwright 1.65.2) wait for a
+  later dependency step.
 
 ## D63: The telemetry core: one seam, wired by hand, and every call fire-and-forget with a bounded export
 

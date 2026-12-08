@@ -99,6 +99,41 @@ Recorded as found; each names its planned fix or the step that owns it.
    empty and poll again. Correctness is unaffected (the cap is never exceeded); the cost is one poll
    interval. The Day-3 load test measures whether it matters.
 
+## Fleet Step 12c: Playwright 1.65.1, fast-check 4.11.0 (2026-12-08)
+
+Branch `chore/playwright-12c`. The plan: `docs/plans/step-12c.md`. The decisions: D61 and D28 amendments. The evidence:
+`evidence/step-12c/README.md`.
+- **Playwright is 1.65.1** (floor `^1.65.1`), with Chromium and the headless shell at 159.0.8154.6 (revision 1255).
+  The image base is `mcr.microsoft.com/playwright:v1.65.1-noble`.
+  - **The image runs Node 26** (v26.13.1, npm 11.20.0). It was Node 24.18.1 on 1.62.1. CI still tests on 22 and 25,
+    and this laptop runs 25.
+  - The image is 150.7 MB bigger (3.75 GB).
+  - 1.65.2 exists (2026-12-01) and is not taken. It changes only Playwright's own monorepo lockfile.
+- **The pin is checked** (D28 amendment). `npm run check:playwright-pin` fails if the lockfile's
+  `playwright`/`playwright-core` differ from the `Dockerfile`'s `ARG PLAYWRIGHT_VERSION`. CI runs it first in the `test`
+  job, and `scripts/lib/playwrightPin.test.ts` checks the repo's own files. **A Playwright bump is now:**
+  1. `npm install playwright@<v> --before=…`;
+  2. the `Dockerfile` ARG;
+  3. `src/worker/worker.test.ts`'s example version;
+  4. `npx playwright install chromium`.
+
+  The Day-1 script reads the tag itself.
+- **Going back to an older branch on this laptop** needs `npx playwright install chromium` there: since 1.63, `install`
+  removes other Playwright installs' browsers (1.62.1's revision 1234 is gone from `%LOCALAPPDATA%\ms-playwright`).
+- **fast-check is 4.11.0** (floor `^4.11.0`). The seeded property tests draw the same sequences: every D60 coverage count
+  and every mutant's failing-test count is identical to 4.10.2.
+- **Screenshot retries (D8), counted by the workers** (`rote_screenshot_retries_total`, 40 jobs per run, no kills):
+  5 and 2 on 1.62.1, then 2 and 2 on 1.65.1. A one-off script measures it: `evidence/step-12c/retry-scrape.ts --label <x>
+  --expect-playwright <v>`. It brings the stack up without building and stops it after.
+- **Committed screenshots (13a's review rule):** only for failing scenarios plus one canonical run. After a crash
+  matrix, delete the PNGs of passing scenarios and keep `after-submit`'s. `evidence/step-12c/crash-matrix-pruned.txt`
+  shows the format: 594 PNGs became 20.
+- **`worker-inspect.json` in every chaos and Day-1 folder holds the workers' environment, with the fake
+  `ROTE_CRED_*` values.** That is true of all 36 committed before this step, and of this step's. The values are the public fakes
+  from `.env.example`, so nothing secret is committed. But the harnesses don't redact `Config.Env`. That is an open
+  question for the reviewer (the Step 12c handoff).
+- **The suite:** 73 files, 787 tests (7 new: the pin). 258–298 s.
+
 ## Fleet Step 13a: the telemetry core (2026-11-19)
 
 Branch `feat/day3-13a`. The plan: `docs/plans/step-13a.md`. The decisions: D63–D66, plus amendments to D61 and D62.
@@ -617,7 +652,8 @@ agent demo use it) and add `?mode=async` (or a `Prefer: respond-async` header) t
 and server 29.9.3 (linux/amd64, API 1.56); `docker compose version` → v5.7.0. The Docker VM has
 **8 CPUs and ~4.0 GB RAM** (`docker info`), which is tight for 8 Chromium workers plus Postgres,
 Jaeger, Prometheus and Grafana — see the open question in the Day-1 handoff. Installed
-`playwright` is **1.62.1**, which is what the worker image tag must match.
+`playwright` is **1.62.1**, which is what the worker image tag must match. *(Step 12c: 1.65.1 now, and
+`npm run check:playwright-pin` checks that the two match.)*
 
 ## Where the repo disagrees with the brief
 

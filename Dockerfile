@@ -5,7 +5,7 @@
 # PLAYWRIGHT_VERSION and refuses to run on a mismatch.
 #
 #   docker compose build            # or: docker build -t rote .
-ARG PLAYWRIGHT_VERSION=1.62.1
+ARG PLAYWRIGHT_VERSION=1.65.1
 
 FROM mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble AS build
 WORKDIR /app

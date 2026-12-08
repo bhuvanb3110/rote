@@ -1,0 +1,46 @@
+[
+  {
+    "id": 1,
+    "job_id": "f05f339c-31cb-4226-8859-44e6060c2f27",
+    "fencing_token": 2,
+    "worker_id": "fault-verify-before-requeue",
+    "reason": "lease_expired_in_committing",
+    "prior_status": null,
+    "started_at": "2026-12-08T19:11:03.425Z",
+    "ended_at": "2026-12-08T19:11:17.493Z",
+    "lookups": null,
+    "decision": "crashed",
+    "error": "lease expired in verifying; recovered by clean-before-submit>verify-before-requeue (T6.5 verify)"
+  },
+  {
+    "id": 2,
+    "job_id": "f05f339c-31cb-4226-8859-44e6060c2f27",
+    "fencing_token": 3,
+    "worker_id": "clean-before-submit>verify-before-requeue",
+    "reason": "lease_expired_in_verifying",
+    "prior_status": null,
+    "started_at": "2026-12-08T19:11:17.493Z",
+    "ended_at": "2026-12-08T19:11:25.810Z",
+    "lookups": [
+      0,
+      0
+    ],
+    "decision": "resubmitted",
+    "error": "verified not committed (lookups [0,0]): resubmitting as attempt 2/3"
+  },
+  {
+    "id": 3,
+    "job_id": "f05f339c-31cb-4226-8859-44e6060c2f27",
+    "fencing_token": 5,
+    "worker_id": "clean-before-submit>verify-before-requeue",
+    "reason": "reconcile",
+    "prior_status": null,
+    "started_at": "2026-12-08T19:11:43.584Z",
+    "ended_at": "2026-12-08T19:11:45.608Z",
+    "lookups": [
+      1
+    ],
+    "decision": "reconciled",
+    "error": null
+  }
+]
