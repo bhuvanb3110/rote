@@ -1,0 +1,14 @@
+The pin check can fail (Step 12c, commit A). A scratch copy of the repo's package-lock.json (playwright 1.62.1) next
+to a Dockerfile whose ARG PLAYWRIGHT_VERSION was changed to 1.65.1, then, from that folder:
+
+  node_modules/.bin/tsx scripts/check-playwright-pin.ts
+
+playwright pin: MISMATCH
+  - package-lock.json has playwright 1.62.1, the Dockerfile's PLAYWRIGHT_VERSION is 1.65.1
+  - package-lock.json has playwright-core 1.62.1, the Dockerfile's PLAYWRIGHT_VERSION is 1.65.1
+exit=1
+
+On the real tree at the same moment: `npm run check:playwright-pin`
+
+playwright pin: OK -- package-lock.json playwright 1.62.1, playwright-core 1.62.1; Dockerfile mcr.microsoft.com/playwright:v1.62.1-noble
+exit=0
