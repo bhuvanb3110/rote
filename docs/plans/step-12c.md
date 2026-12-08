@@ -182,3 +182,28 @@ exports `rote_screenshot_retries_total`. So:
 2. **Node 26 in the worker image** while CI tests on 22 and 25: move `unit-node25` to 26, add a job, or leave it?
 3. **1.65.2** becomes resolvable tomorrow. It changes nothing in the published package. Take it in a later
    dependency step, or skip it until a release that changes something?
+4. **(Found while building) `worker-inspect.json` holds the workers' environment, fake `ROTE_CRED_*` values
+   included.**
+   - Every chaos and Day-1 folder since Day 1 has one. The values are the public fakes, so nothing secret is
+     committed.
+   - But the harnesses don't redact `Config.Env`, which would matter against a real bank.
+   - Redact it in `scripts/chaos.ts` / `scripts/evidence-day1-exit.ts` in a later step (13c touches chaos)? Or drop
+     `Env` from the file?
+
+## Built (2026-12-08)
+
+| Commit | What |
+| --- | --- |
+| `4e79261` | this plan; the baseline on `main` (72 files, 780/780), `audit-before` 0, the release notes |
+| `ecf80a3` | `retry-scrape.ts`; screenshot retries on 1.62.1: 5 and 2 per 40 jobs |
+| `2f414e4` | commit A: the pin check (script, test, CI step, the Day-1 line); 73 files, 787/787; shown to fail on a mismatch |
+| `825de1d` | commit B: Playwright 1.65.1, the `Dockerfile` ARG, the test's example version |
+| `d2dc5aa` | `npm test` ×3 (787/787 each), the matrix 23/23 (594 → 20 PNGs), the mutation check 15/15 |
+| `40cec15` | chaos PASS on the rebuilt image (Node 26.13.1), the image record (+150.7 MB), retries 2 and 2, audit 0 |
+| `6c1b865` | commit C: fast-check 4.11.0; 787/787; the coverage counts identical |
+| (docs) | the mutation check on 4.11.0 (15/15, identical counts), the D61 and D28 amendments, REPO_NOTES, `evidence/step-12c/README.md` |
+
+**Off-plan:**
+- The retry scrape ran twice per side instead of once.
+- fast-check's mutation check compared each mutant's failing-test count, not just the verdicts.
+- Open question 4 came up while checking the chaos evidence for credential values.
