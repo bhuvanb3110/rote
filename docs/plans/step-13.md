@@ -344,3 +344,35 @@ before this section.
 **Order for 13b:** branch `feat/day3-13b` from `main`, commit items 9 and 11 first (each with `npm test`), then write
 `docs/plans/step-13b.md` and build 13b as section 9 scopes it, with 13a's moves (`docs/plans/step-13a.md` section 1).
 Its last item is decision 7's CI job, which replaces section 9's "the matrix `--telemetry dead` flag in CI".
+
+## Reviewer decisions on 13b (2026-12-09)
+
+Given with the Step 13c instruction, after PR #6 (13b) merged into `main` (`76e2990`). They answer the four open
+questions of the 13b handoff, plus one CI item.
+
+1. **`rote_recoveries_total` gets a `kind` label:** `kind="recovered"` vs `kind="own_verify"`, a closed set seeded at 0.
+   It is 13c's first code commit.
+2. **D68 (whoever closes the row emits the holder span): approved.** The after-complete gap is a documented limit: a
+   kill within about 500 ms of a worker's own closing write loses that holder span.
+   - **Corrected the same day, while 13c was being planned.** The decision as first given asked for a test that a trace
+     from that case still has NO orphan spans. As built, it does have orphans. The children (`job.dequeue`,
+     `browser.acquire`, the steps, `commit.intent`, a phase's lookups) are exported while the attempt or phase runs.
+     Their holder is emitted only after the closing write. A kill in between leaves the exported children with no
+     parent. Asked, the reviewer chose to **keep the eager export (no code change)**, with these terms:
+     - **The test asserts the weaker property.** Every orphan's missing parent is the deterministic id of an attempt
+       or verify/reconcile phase that the SAME worker closed itself. So orphans can only come from the after-complete
+       window, never from anywhere else.
+     - **It is D68's documented limit,** in the README's honest limits too.
+     - **Measured, not estimated.** Each chaos run's evidence reports the number of orphan spans found in Jaeger, with
+       their job ids, and confirms that the after-complete rule explains each one. Any orphan it doesn't explain fails
+       the run.
+     - **The trace screenshot uses a crash-after-Submit job,** where recovery synthesizes the parent, so it has no
+       orphans.
+3. **The two `onStep` tests in `src/replay/fleet.test.ts` get 30 s,** the timeout of the other full transfers in that
+   file (`evidence/step-13b/flakes.md`).
+4. **The API's span export pointing at a Jaeger that did not exist yet was fine until now.** 13c adds Jaeger.
+5. **CI:** the `crash-matrix` and `mutation-check` jobs move to **Node 26** (what the image ships). They keep their
+   job names, so branch protection is unchanged.
+
+**Order for 13c:** branch `feat/day3-13c` from `main`, commit this section, write `docs/plans/step-13c.md`, then build
+13c as section 9 scopes it.
