@@ -9,3 +9,15 @@ export { forwardingMetrics } from "./workerMetrics.js";
 export { createGaugeReader, GAUGE_CONNECT_TIMEOUT_MS, GAUGE_READ_CAP_MS, GAUGE_STATEMENT_TIMEOUT_MS } from "./apiGauges.js";
 export { stepObserver, type SpanParent } from "./stepObserver.js";
 export { attemptSpanId, phaseSpanId, holderSpanId, idempotencyKeyDigest, isSpanId, jobTraceOf, type JobTrace } from "./jobTrace.js";
+export {
+  closedByHolder,
+  explainOrphans,
+  findOrphans,
+  holderIdOf,
+  holderRowsFrom,
+  type ExplainedOrphan,
+  type HolderRow,
+  type Orphan,
+  type TraceSpanLike,
+  type UnexplainedOrphan,
+} from "./orphans.js";

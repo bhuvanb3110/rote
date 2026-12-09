@@ -12,6 +12,9 @@
 //   - a dead verifier (T6.5): its commit.verify synthesized under the phase's id;
 //   - a lease-lost zombie: its job.attempt under a FRESH id with lease.lost, never a duplicate of the recovered one;
 //   - a dead reconciler: its job.reconcile synthesized by the next claim; the new reconcile's span and lookup;
+//   - D68's limit (13c, reviewer decision 2 on 13b as corrected): killed right after its own T4, the worker's
+//     exported children are orphans, and the orphan rule (src/telemetry/orphans.ts) explains every one by the attempt
+//     it closed itself; after a death before the closing write, recovery leaves none;
 //   - every span: allowlisted keys only; no credential, param, raw client key or URL anywhere.
 import { setTimeout as delay } from "node:timers/promises";
 import type { Browser } from "playwright";
@@ -22,7 +25,11 @@ import { dequeue, enqueue, JobRowSchema, type JobRow, type Pool } from "../queue
 import { createTestSchema, resetQueueTables, type TestSchema } from "../queue/testDb.js";
 import {
   attemptSpanId,
+  explainOrphans,
+  findOrphans,
+  holderRowsFrom,
   idempotencyKeyDigest,
+  NO_TELEMETRY,
   OtelTelemetry,
   phaseSpanId,
   SPAN_ATTRIBUTES,
@@ -31,6 +38,7 @@ import {
   type Telemetry,
 } from "../telemetry/index.js";
 import { createRedactor, loadTenantCredentials } from "./credentials.js";
+import type { FaultInjector } from "./fault.js";
 import { writeCommitIntent } from "./intent.js";
 import { Worker } from "./loop.js";
 import { claimReconcile, runReconcilePhase } from "./reconcile.js";
@@ -107,6 +115,35 @@ function expectRedacted(spans: SpanRecord[]): void {
     // Member ids by equality: a random job id could contain "10001" by chance.
     for (const v of Object.values(s.attributes)) expect([PARAMS.memberId, PARAMS.toMemberId], `${s.name}`).not.toContain(v);
   }
+}
+
+/**
+ * A process that can die mid-call (the after-complete case): once die() runs, no telemetry call reaches `inner`, and a
+ * span started before it but not yet ended is never ended (a SIGKILL ends nothing). Methods are listed by hand:
+ * OtelTelemetry is a class, so a spread would drop them.
+ */
+function dying(inner: OtelTelemetry): { telemetry: Telemetry; die(): void } {
+  let dead = false;
+  const telemetry: Telemetry = {
+    enabled: inner.enabled,
+    count: (n, l, b) => void (dead || inner.count(n, l, b)),
+    observe: (n, v) => void (dead || inner.observe(n, v)),
+    adjust: (n, d) => void (dead || inner.adjust(n, d)),
+    startSpan: (name, options) => {
+      if (dead) return NO_TELEMETRY.startSpan(name, options);
+      const span = inner.startSpan(name, options);
+      return {
+        setAttributes: (a) => void (dead || span.setAttributes(a)),
+        addEvent: (e) => void (dead || span.addEvent(e)),
+        end: (at) => void (dead || span.end(at)),
+      };
+    },
+    metricsHandler: () => inner.metricsHandler(),
+    registerGauges: (r, c) => inner.registerGauges(r, c),
+    flush: (c) => inner.flush(c),
+    shutdown: (c) => inner.shutdown(c),
+  };
+  return { telemetry, die: () => void (dead = true) };
 }
 
 /** One trace: every span in the job's trace, no duplicate id, every parent present (or the job's root). */
@@ -310,6 +347,69 @@ describe("across workers: a dead holder's spans keep their parent (Step 13b, D68
     const zombieAttempt = one(spans, "job.attempt");
     expect(zombieAttempt.spanId).not.toBe(attemptSpanId(job.trace_id, 1));
     expect(zombieAttempt).toMatchObject({ parentSpanId: job.root_span_id, events: ["lease.lost"], attributes: { worker_id: "w-zombie", outcome: "lease_lost", fencing_token: 1 } });
+  });
+
+  // D68's limit (step-13.md "Reviewer decisions on 13b", decision 2 as corrected): a worker killed right AFTER its own
+  // closing write never emits the holder, and nothing else will (the row is closed), so the children it had already
+  // exported are orphans. The property: every orphan is explained by that window -- its missing parent is the
+  // deterministic id of the attempt THIS worker closed itself. Nothing else may produce one.
+  it("the after-complete window: killed right after its own T4, its exported children are orphans, and the attempt it closed explains EVERY one", async () => {
+    const job = await newJob();
+    const t = memory("w-ac");
+    const life = dying(t);
+    const KILLED = new Error("SIGKILL at after-complete (in process)");
+    // The matrix's after-complete point (fault.ts), in process: at that instant the process is gone -- no span call
+    // after it reaches the exporter, and a span not yet ended never will be. What it had ended counts as exported
+    // (13b's best case: the children were exported while the attempt ran).
+    const fault: FaultInjector = {
+      point: "after-complete",
+      at: (name) => {
+        if (name !== "after-complete") return;
+        life.die();
+        throw KILLED;
+      },
+      stallMs: () => 0,
+      stall: async () => {},
+    };
+    const w = worker("w-ac", life.telemetry, async (_job, options) => {
+      await options.commitIntent!();
+      return { end: { kind: "result", result: SUCCESS }, irreversibleStarted: true };
+    }, { fault });
+    await expect(w.tick()).rejects.toBe(KILLED);
+    expect(await row(job.id)).toMatchObject({ state: "succeeded", outcome: "success" }); // T4 committed before the kill
+    const spans = await spansOf(t);
+    expectRedacted(spans);
+    // job.complete and job.attempt come after T4, so the dead worker never emitted them.
+    expect(spans.map((s) => s.name).sort()).toEqual(["browser.acquire", "commit.intent", "job.dequeue"]);
+    const orphans = findOrphans(spans, [job.root_span_id!]);
+    expect(orphans.map((o) => o.name).sort(), "the gap is real: these are orphans").toEqual(["browser.acquire", "commit.intent", "job.dequeue"]);
+    const attempts = (await pool.query("SELECT job_id, fencing_token, worker_id, ended_at, outcome FROM job_attempts WHERE job_id = $1", [job.id])).rows;
+    const phases = (await pool.query("SELECT job_id, fencing_token, worker_id, ended_at, decision FROM job_verifications WHERE job_id = $1", [job.id])).rows;
+    const { explained, unexplained } = explainOrphans(orphans, holderRowsFrom([job], attempts, phases));
+    expect(unexplained, "an orphan from anywhere but the after-complete window").toEqual([]);
+    expect(new Set(explained.map((e) => `${e.row.kind}:${e.row.fencingToken}:${e.row.workerId}:${e.row.closing}`))).toEqual(new Set(["attempt:1:w-ac:success"]));
+    for (const e of explained) expect(e.orphan.parentSpanId).toBe(attemptSpanId(job.trace_id, 1));
+  });
+
+  it("the same rule over every other death in this file finds nothing to explain: a recovery's holder adopts the dead worker's children", async () => {
+    // A worker dead right after its intent (before any closing write), recovered at T6.4: the T6.4 case above, with
+    // the classifier instead of expectOneTrace, so the two checks agree.
+    const job = await newJob();
+    const tDead = memory("w-dead2");
+    let intentWritten!: () => void;
+    const wrote = new Promise<void>((resolve) => (intentWritten = resolve));
+    void worker("w-dead2", tDead, async (_job, options) => {
+      await options.commitIntent!();
+      intentWritten();
+      return new Promise<RunJobResult>(() => undefined);
+    }, { leaseSeconds: 1 }).tick();
+    await wrote;
+    const deadSpans = await spansOf(tDead);
+    expect(findOrphans(deadSpans, [job.root_span_id!]), "before recovery the dead worker's children have no parent yet").toHaveLength(3);
+    await delay(1300);
+    const tB = memory("w-b2");
+    expect(await recoverer("w-b2", tB).tick()).toBe("ran");
+    expect(findOrphans([...deadSpans, ...(await spansOf(tB))], [job.root_span_id!]), "after it, none").toEqual([]);
   });
 
   it("a dead reconciler: the next claim synthesizes its job.reconcile; the new reconcile and its lookup hang under their own id", async () => {
