@@ -591,11 +591,13 @@ describe("signal: abort always rejects, closes the context at once, records noth
 });
 
 describe("onStep hook (D34): additive, once per passed step, a throw rejects", () => {
+  // Both run one full transfer: 30 s, like every other full transfer in this file (step-13.md reviewer decision 3 on
+  // 13b; at vitest's default 5 s both timed out under load, evidence/step-13b/flakes.md).
   it("absent: nothing changes (every other test in this file runs without it)", async () => {
     const result = await transfer({ memo: "onstep-absent" });
     expect(result.status).toBe("success");
     expect(await ledger()).toHaveLength(1);
-  });
+  }, 30_000);
 
   it("called once per step that completed, in order, with its index; the bank's row exists from step-11 on", async () => {
     const calls: Array<{ stepId: string; index: number; rows: number }> = [];
@@ -608,7 +610,7 @@ describe("onStep hook (D34): additive, once per passed step, a throw rejects", (
     expect(calls.map((c) => c.index)).toEqual(transferBase.steps.map((_, i) => i));
     expect(calls.find((c) => c.stepId === "step-10")!.rows).toBe(0);
     expect(calls.find((c) => c.stepId === "step-11")!.rows).toBe(1);
-  });
+  }, 30_000);
 
   it("a throw before the irreversible step rejects with that same error, closes the context, runs no further step (0 rows)", async () => {
     const boom = new Error("fault at after-step-03");
