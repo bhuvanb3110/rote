@@ -356,7 +356,13 @@ describe("metrics", () => {
       expect(text, name).toMatch(new RegExp(`^# TYPE ${name} `, "m"));
     }
     expect(text).toMatch(/^rote_jobs_completed_total\{outcome="success"\} 1$/m);
-    expect(text).toMatch(/^rote_recoveries_total\{result="already_done"\} 0$/m);
+    // Reviewer decision 1 on 13b: {result, kind}, all six combinations at 0 from the start.
+    for (const result of ["already_done", "resubmitted", "escalated"]) {
+      for (const kind of ["own_verify", "recovered"]) expect(text, `${result}/${kind}`).toMatch(new RegExp(`^rote_recoveries_total\\{result="${result}",kind="${kind}"\\} 0$`, "m"));
+    }
+    expect(text.match(/^rote_recoveries_total\{/gm)).toHaveLength(6);
+    // Single-label counters are seeded as before: one series per value.
+    expect(text.match(/^rote_worker_crashes_total\{/gm)).toHaveLength(4);
     expect(text).toMatch(/^rote_job_duration_seconds_count 1$/m);
     await t.shutdown(100);
   });

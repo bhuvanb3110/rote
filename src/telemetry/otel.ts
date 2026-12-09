@@ -41,6 +41,7 @@ import {
   HISTOGRAMS,
   SEEDED_LABELS,
   SPAN_ATTRIBUTES,
+  seedCombinations,
   UP_DOWN,
   labelValue,
   type ApiGaugeName,
@@ -329,7 +330,7 @@ export class OtelTelemetry implements Telemetry {
         this.counters.set(name, counter);
         // A series exists from the start: unlabeled counters at 0, closed label sets at 0 for each value.
         if (def.labels.length === 0) counter.add(0);
-        for (const [label, values] of Object.entries(SEEDED_LABELS[name] ?? {})) for (const v of values) counter.add(0, { [label]: v });
+        for (const labels of seedCombinations(SEEDED_LABELS[name] ?? {})) counter.add(0, labels);
       }
       for (const [name, def] of Object.entries(HISTOGRAMS) as [HistogramName, (typeof HISTOGRAMS)[HistogramName]][]) {
         this.histograms.set(name, meter.createHistogram(name, { description: def.help, advice: { explicitBucketBoundaries: [...def.buckets] } }));

@@ -8,7 +8,11 @@
 export const COUNTERS = {
   rote_jobs_completed_total: { labels: ["outcome"], brief: "jobs_completed_total{outcome}", help: "Jobs a worker moved to a terminal state (T4, T7, T6.2, T6.6), by outcome." },
   rote_job_retries_total: { labels: [], brief: "job_retries_total", help: "Requeues a worker performed: T4 after a failed attempt, and T6.1 after a dead worker's lease." },
-  rote_recoveries_total: { labels: ["result"], brief: "recoveries_total{result}", help: "Verify decisions after a possible commit, as the brief's three results (already_done, resubmitted, escalated); T6.6 counts as escalated." },
+  rote_recoveries_total: {
+    labels: ["result", "kind"],
+    brief: "recoveries_total{result}",
+    help: "Verify decisions after a possible commit, as the brief's three results (already_done, resubmitted, escalated); T6.6 counts as escalated. kind: own_verify (the worker verifying its own run, T5) or recovered (a phase the recovery sweep claimed: T6.4, T6.5, T6.7; and T6.6).",
+  },
   rote_worker_crashes_total: { labels: ["kind"], brief: "worker_crashes_total{kind}", help: "Worker deaths, counted by the worker that recovered the job: before_intent, committing, verifier, reconciler." },
   rote_screenshot_retries_total: { labels: [], brief: "screenshot_retries_total", help: "Screenshot captures retried inside WebSurface.perceive (D8)." },
   rote_illegal_transitions_total: { labels: [], brief: "illegal_transitions_total", help: "Fenced writes the state guard refused with the token unchanged: a bug (D41)." },
@@ -50,16 +54,33 @@ export type HistogramName = keyof typeof HISTOGRAMS;
 export type UpDownName = keyof typeof UP_DOWN;
 export type ApiGaugeName = keyof typeof API_GAUGES;
 
-/** The known values of the closed label sets, seeded at 0 so a series exists before its first event. */
+/**
+ * The known values of the closed label sets, seeded at 0 so a series exists before its first event. A counter with two
+ * labels is seeded with every combination (seedCombinations).
+ */
 export const SEEDED_LABELS: Partial<Record<CounterName, Record<string, readonly string[]>>> = {
-  rote_recoveries_total: { result: ["already_done", "resubmitted", "escalated"] },
+  // Step 13c (reviewer decision 1 on 13b): who verified, the worker on its own run or a recovery.
+  rote_recoveries_total: { result: ["already_done", "resubmitted", "escalated"], kind: ["own_verify", "recovered"] },
   rote_worker_crashes_total: { kind: ["before_intent", "committing", "verifier", "reconciler"] },
   rote_verify_decisions_total: { decision: ["already_done", "resubmitted", "exhausted", "not_committed_final", "escalated", "deferred"] },
   rote_reconcile_decisions_total: { decision: ["reconciled", "duplicate_suspected", "unrecorded_commit_suspected", "reconcile_unreadable", "reconcile_deferred"] },
   rote_telemetry_errors_total: { kind: ["span_export", "span_dropped", "gauge_query", "call", "flush", "metrics_port"] },
 };
 
-export type TelemetryErrorKind = "span_export" | "span_dropped" | "gauge_query" | "call" | "flush" | "metrics_port";
+/** Every combination of a counter's seeded label values (one label: one series per value), in the labels' order. */
+export function seedCombinations(sets: Record<string, readonly string[]>): Array<Record<string, string>> {
+  let out: Array<Record<string, string>> = [{}];
+  for (const [label, values] of Object.entries(sets)) out = out.flatMap((partial) => values.map((v) => ({ ...partial, [label]: v })));
+  return Object.keys(sets).length === 0 ? [] : out;
+}
+
+/** rote_recoveries_total's kind (reviewer decision 1 on 13b): T5 is the worker's own verify; every T6.x is a recovery's. */
+export type RecoveryKind = "own_verify" | "recovered";
+export function recoveryKind(phaseLabel: string | undefined): RecoveryKind {
+  return phaseLabel === "T5" ? "own_verify" : "recovered";
+}
+
+export type TelemetryErrorKind ="span_export" | "span_dropped" | "gauge_query" | "call" | "flush" | "metrics_port";
 
 // --- Spans -----------------------------------------------------------------------------------------------
 // The attribute ALLOWLIST per span name (step-13.md section 2 rule 10, section 4's table). Anything else a

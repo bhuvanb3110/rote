@@ -337,7 +337,7 @@ export async function runVerifyPhase(
     }
     if (decision.decision === "resubmitted") fault.at("verify-after-requeue"); // T7 (queued) committed
     metrics.inc("verify_decisions_total", { decision: decision.decision });
-    recordVerifyDecision(ctx.telemetry ?? NO_TELEMETRY, decision, job.created_at);
+    recordVerifyDecision(ctx.telemetry ?? NO_TELEMETRY, decision, job.created_at, claim.label);
     // T7 / T8 closed the phase row: the terminal write's job.complete, then the phase with its deterministic id (D68).
     if (TERMINAL_STATES_FOR_SPANS.has(decision.to)) spans.completed(decision.outcome, decision.to);
     spans.closed({ phase: claim.label, result: verifyResult(decision.decision), decision: decision.decision, ...(decision.outcome ? { outcome: decision.outcome } : {}) });
