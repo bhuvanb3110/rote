@@ -237,21 +237,29 @@ describe("telemetry never changes behaviour: four modes, the same end state", ()
     }
   });
 
-  it("memory mode exported every step of the runs as capability.step spans, allowlisted and with no credential or param value", async () => {
+  it("memory mode exported every step of the runs, and (13b) the jobs' other spans, allowlisted and with no credential or param value", async () => {
     const t = runs.memory!.telemetry as OtelTelemetry;
     await t.flush(2000);
     const spans = t.finishedSpans();
+    const steps = spans.filter((s) => s.name === "capability.step");
     // success (12 steps) + deferred_verify's two runs (12 + 12) at least; business outcome and lost lease add partial runs.
-    expect(spans.filter((s) => s.attributes.ended === "completed").length).toBeGreaterThanOrEqual(36);
-    const allowed: readonly string[] = SPAN_ATTRIBUTES["capability.step"];
-    // Attributes and event names only: random hex span/trace ids could contain "10001" by chance.
+    expect(steps.filter((s) => s.attributes.ended === "completed").length).toBeGreaterThanOrEqual(36);
+    // Step 13b: the attempts, intents, the verify phases and their lookups, the completions, the lost lease.
+    for (const name of ["job.dequeue", "job.attempt", "browser.acquire", "commit.intent", "commit.verify", "verify.lookup", "job.complete"]) {
+      expect(spans.some((s) => s.name === name), name).toBe(true);
+    }
+    expect(spans.some((s) => s.name === "job.attempt" && s.attributes.outcome === "lease_lost" && s.events.includes("lease.lost"))).toBe(true);
+    // Attributes and event names only: random hex span/trace ids could contain "10001" by chance. The jobs' ids and
+    // memo keys are uuids, so the member ids are compared by equality, the rest as substrings.
     const text = JSON.stringify(spans.map((s) => ({ attributes: s.attributes, events: s.events })));
     for (const s of spans) {
-      expect(s.name).toBe("capability.step");
-      for (const key of Object.keys(s.attributes)) expect(allowed).toContain(key);
+      const allowed: readonly string[] = SPAN_ATTRIBUTES[s.name as keyof typeof SPAN_ATTRIBUTES];
+      expect(allowed, s.name).toBeDefined();
+      for (const key of Object.keys(s.attributes)) expect(allowed, `${s.name}.${key}`).toContain(key);
+      for (const v of Object.values(s.attributes)) expect(["10001", "10002", "99999"], `${s.name}`).not.toContain(v);
     }
-    for (const v of [...CREDENTIAL_VALUES, "10001", "10002", "99999", "1.00"]) expect(text, v).not.toContain(v);
-    expect(spans.filter((s) => s.attributes.irreversible === true).every((s) => s.attributes.step_id === "step-11")).toBe(true);
+    for (const v of [...CREDENTIAL_VALUES, "1.00"]) expect(text, v).not.toContain(v);
+    expect(steps.filter((s) => s.attributes.irreversible === true).every((s) => s.attributes.step_id === "step-11")).toBe(true);
     await t.shutdown(2000);
   });
 

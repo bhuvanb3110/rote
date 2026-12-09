@@ -11,6 +11,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createPool, type Pool } from "../queue/index.js";
 import { createTestSchema, resetQueueTables, type TestSchema } from "../queue/testDb.js";
 import { createCatalogApp, type CatalogAppOptions } from "./http.js";
+import { OtelTelemetry } from "../telemetry/index.js";
 
 const SECRET_USER = "api-test-user-q7";
 const SECRET_PASS = "api-test-pass-q8";
@@ -256,5 +257,32 @@ describe("GET /jobs/:id?tenant=", () => {
   it("GET /healthz is 200 when Postgres answers", async () => {
     expect((await call(`${base}/healthz`, { method: "GET" })).json).toEqual({ ok: true });
     expect(server.listening).toBe(true);
+  });
+});
+
+describe("job.enqueue, the trace's root (Step 13b, D68)", () => {
+  it("a new job: a ROOT span whose ids are the row's trace_id and root_span_id; a re-send: a child of that root, deduplicated; a refused request: no span", async () => {
+    const telemetry = new OtelTelemetry({ serviceName: "rote-api", traces: { kind: "memory" }, metrics: false });
+    const traced = await serve({ queue: { pool }, telemetry });
+    const key = "trace-root-Key-SECRET-1";
+    const first = await invoke({ tenant: "tenant-a", params: PARAMS }, key, traced);
+    const again = await invoke({ tenant: "tenant-a", params: PARAMS }, key, traced);
+    expect([first.status, again.status]).toEqual([201, 200]);
+    expect((await invoke({ tenant: "tenant-a", params: { ...PARAMS, amount: "2.00" } }, key, traced)).status).toBe(409);
+    const { rows } = await pool.query<{ trace_id: string; root_span_id: string }>("SELECT trace_id, root_span_id FROM jobs WHERE id = $1", [first.json.jobId]);
+    const job = rows[0]!;
+    await telemetry.flush(2000);
+    const spans = telemetry.finishedSpans();
+    expect(spans.map((s) => [s.name, s.traceId, s.spanId === job.root_span_id, s.parentSpanId ?? null])).toEqual([
+      ["job.enqueue", job.trace_id, true, null],
+      ["job.enqueue", job.trace_id, false, job.root_span_id],
+    ]);
+    expect(spans.map((s) => s.attributes)).toEqual([
+      { job_id: first.json.jobId, tenant: "tenant-a", capability_id: "transfer", deduplicated: false },
+      { job_id: first.json.jobId, tenant: "tenant-a", capability_id: "transfer", deduplicated: true },
+    ]);
+    const text = JSON.stringify(spans.map((s) => s.attributes));
+    for (const v of [key, "1.00", "2.00"]) expect(text).not.toContain(v);
+    await telemetry.shutdown(500);
   });
 });

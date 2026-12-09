@@ -22,6 +22,7 @@ import type { RunEnd } from "../fleet/stateMachine.js";
 import { NO_FAULT, type FaultInjector } from "./fault.js";
 import { FencingError } from "./leaseErrors.js";
 import { NO_TELEMETRY, stepObserver, type Telemetry } from "../telemetry/index.js";
+import type { AttemptTrace } from "./telemetryEvents.js";
 
 export interface RunJobContext {
   credentials: TenantCredentials;
@@ -81,6 +82,12 @@ export interface RunJobOptions {
    * never happens. The worker always passes it; a caller without it gets Step 6's behavior.
    */
   commitIntent?: () => Promise<void>;
+  /**
+   * Step 13b (D68): the attempt's trace context (telemetryEvents.ts AttemptSpans): the capability.step spans hang
+   * under its job.attempt span, and replay's run_end confidence is written here for job.complete. Absent: 13a's
+   * behaviour (the steps under the job's root).
+   */
+  trace?: AttemptTrace;
 }
 
 export interface RunJobResult {
@@ -152,7 +159,17 @@ export async function runJob(ctx: RunJobContext, job: JobRow, options: RunJobOpt
   // Only a fault-injecting worker passes onStep at all: a normal worker's replay is unchanged.
   const onStep = fault.point ? { after: async (step: Step) => fault.at(`after-${step.id}`) } : undefined;
   const telemetry = ctx.telemetry ?? NO_TELEMETRY;
-  const observe = telemetry.enabled.traces || telemetry.enabled.metrics ? stepObserver(telemetry, job.trace_id) : undefined;
+  const trace = options.trace;
+  const observe =
+    telemetry.enabled.traces || telemetry.enabled.metrics
+      ? stepObserver(
+          telemetry,
+          trace ? { traceId: trace.traceId, rootSpanId: trace.rootSpanId, parentSpanId: trace.attemptSpanId } : { traceId: job.trace_id, rootSpanId: job.root_span_id },
+          (end) => {
+            if (trace && end.confidence !== undefined) trace.confidence = end.confidence;
+          },
+        )
+      : undefined;
   telemetry.adjust("rote_browser_contexts_in_use", 1);
   try {
     const result = await invokeCapability({

@@ -49,8 +49,11 @@ import type { WorkerLogger } from "./loop.js";
 import { NO_METRICS, type WorkerMetrics } from "./metrics.js";
 import { createLookup, type VerifyContext } from "./verify.js";
 import { END_PHASE_SQL, fencedOutPhase, type FencedWrite } from "./verifySql.js";
+import { NO_TELEMETRY, jobTraceOf, type JobTrace } from "../telemetry/index.js";
+import { PhaseSpans } from "./telemetryEvents.js";
 
-const CLAIM_COLUMNS = "id, state, fencing_token, tenant_id, params, memo_key, attempt, max_attempts, result, reconcile_crashes, max_crashes";
+/** trace_id, root_span_id, lease_expires_at: read for the spans only (Step 13b, D68). */
+const CLAIM_COLUMNS = "id, state, fencing_token, tenant_id, params, memo_key, attempt, max_attempts, result, reconcile_crashes, max_crashes, trace_id, root_span_id, lease_expires_at";
 
 /** R1, the worker's claim: the due job with the earliest reconcile_after that nobody holds and the pass has not abandoned (D59). */
 export const RECONCILE_CLAIM_SQL = `
@@ -74,10 +77,11 @@ FOR UPDATE SKIP LOCKED`;
 export const OPEN_RECONCILE_PHASE_SQL = `
 SELECT count(*)::int AS n FROM job_verifications WHERE job_id = $1 AND fencing_token = $2 AND ended_at IS NULL`;
 
-/** A dead reconciler's phase (its lease expired with the row still open). */
+/** A dead reconciler's phase (its lease expired with the row still open). RETURNING: its synthesized span (13b, D68). */
 export const CLOSE_DEAD_RECONCILE_SQL = `
 UPDATE job_verifications SET ended_at = now(), decision = 'crashed', error = $3
-WHERE job_id = $1 AND fencing_token = $2 AND ended_at IS NULL`;
+WHERE job_id = $1 AND fencing_token = $2 AND ended_at IS NULL
+RETURNING worker_id, started_at`;
 
 /** R1's lease. $5 = reconcile_crashes, with the death this claim closed (D59). */
 export const RECONCILE_LEASE_SQL = `
@@ -136,6 +140,12 @@ export interface ReconcileClaim {
   confirmationRef: string | null;
   /** This claim closed a dead reconciler's phase (reconcile_crashes + 1): telemetry's worker_crashes_total{kind="reconciler"}. */
   deadReconciler?: boolean;
+  /** Step 13b (D68), for the spans only: the job's trace, the claimed token, the lease expiry read, the dead phase closed. */
+  trace?: JobTrace;
+  previousToken?: number;
+  leaseExpiresAt?: Date | null;
+  deadPhase?: { workerId: string; startedAt: Date };
+  reconcileCrashes?: number;
 }
 
 /** R3 (D59): the workers' pass gave up on this job's reconcile at the cap; it stays in `state`. */
@@ -151,6 +161,11 @@ export interface ReconcileAbandoned {
   error: string;
   /** As ReconcileClaim's: this claim closed a dead reconciler's phase. */
   deadReconciler?: boolean;
+  /** As ReconcileClaim's (13b, spans only). */
+  trace?: JobTrace;
+  previousToken?: number;
+  leaseExpiresAt?: Date | null;
+  deadPhase?: { workerId: string; startedAt: Date };
 }
 
 type ClaimRow = {
@@ -165,6 +180,9 @@ type ClaimRow = {
   result: unknown;
   reconcile_crashes: number;
   max_crashes: number;
+  trace_id: string;
+  root_span_id: string | null;
+  lease_expires_at: Date | null;
 };
 
 function confirmationRefOf(result: unknown): string | null {
@@ -179,7 +197,14 @@ async function leaseFor(client: Queryable, row: ClaimRow, workerId: string, leas
   const open = (await client.query<{ n: number }>(OPEN_RECONCILE_PHASE_SQL, [row.id, row.fencing_token])).rows[0]!.n;
   const action = reconcileClaimAction({ state, reconcileCrashes: row.reconcile_crashes, deadReconciler: open > 0, maxCrashes: row.max_crashes, by });
   const note = action.kind === "abandon" ? `reconcile lease expired; the pass abandoned the job's reconcile (R3, ${workerId})` : `reconcile lease expired; re-claimed by ${workerId}`;
-  await client.query(CLOSE_DEAD_RECONCILE_SQL, [row.id, row.fencing_token, note]);
+  const closed = (await client.query<{ worker_id: string; started_at: Date }>(CLOSE_DEAD_RECONCILE_SQL, [row.id, row.fencing_token, note])).rows[0];
+  // For the spans only (13b): the dead reconciler's phase this claim closed, under the claimed token.
+  const spanInfo = {
+    trace: jobTraceOf(row),
+    previousToken: row.fencing_token,
+    leaseExpiresAt: row.lease_expires_at,
+    ...(closed ? { deadPhase: { workerId: closed.worker_id, startedAt: closed.started_at } } : {}),
+  };
   if (action.kind === "abandon") {
     const abandoned = await client.query<{ fencing_token: number }>(RECONCILE_ABANDON_SQL, [row.id, row.fencing_token, action.reconcileCrashes]);
     if (abandoned.rowCount !== 1) throw new Error(`reconcile: job ${row.id} changed under its row lock (token ${row.fencing_token})`);
@@ -192,6 +217,7 @@ async function leaseFor(client: Queryable, row: ClaimRow, workerId: string, leas
       maxCrashes: row.max_crashes,
       error: action.error,
       deadReconciler: open > 0,
+      ...spanInfo,
     };
   }
   const updated = await client.query<{ fencing_token: number }>(RECONCILE_LEASE_SQL, [row.id, row.fencing_token, workerId, leaseSeconds, action.reconcileCrashes]);
@@ -205,6 +231,8 @@ async function leaseFor(client: Queryable, row: ClaimRow, workerId: string, leas
     fencingToken: token,
     confirmationRef: confirmationRefOf(row.result),
     deadReconciler: open > 0,
+    ...spanInfo,
+    reconcileCrashes: action.reconcileCrashes,
   };
 }
 
@@ -410,11 +438,17 @@ export async function runReconcilePhase(
   const log = { workerId: ctx.workerId, jobId: claim.job.id, tenant: claim.job.tenant_id, label: claim.label, jobState: claim.state, fencingToken: claim.fencingToken };
   const done = (rest: Omit<ReconcilePhaseOutcome, "claim" | "durationMs">): ReconcilePhaseOutcome => ({ claim, durationMs: Date.now() - started, ...rest });
   ctx.log?.info(log, "reconcile: started");
+  // Step 13b (D68): the reconcile's spans, under its deterministic job.reconcile id. Only ever called, never awaited.
+  const spans = new PhaseSpans(ctx.telemetry ?? NO_TELEMETRY, "job.reconcile", claim.trace, claim.fencingToken, ctx.workerId, started);
+  const base = { state: claim.state, ...(claim.reconcileCrashes === undefined ? {} : { reconcile_crashes: claim.reconcileCrashes }) };
   let reading: LookupReading | null = null;
   try {
-    reading = await createLookup(ctx, claim, controller).withRetry();
+    reading = await createLookup(ctx, claim, controller, {}, (index, startedAt, r) => spans.lookup(index, startedAt, r)).withRetry();
     const cycle = await retryTransient(() => readReconcileCycle(ctx.pool, claim.job.id), { signal: hardSignal });
-    if (cycle === null) return done({ reading, decision: null, recorded: false });
+    if (cycle === null) {
+      spans.notClosed({ ...base, decision: "stopped" });
+      return done({ reading, decision: null, recorded: false });
+    }
     const decision = reconcileDecision({ jobState: claim.state, reading, deferrals: cycle.deferrals, deferredForSeconds: cycle.deferredForSeconds, defer: ctx.defer ?? DEFAULT_DEFER_CONFIG });
     controller.signal.throwIfAborted();
     const lookups = lookupsColumn([reading]);
@@ -431,14 +465,23 @@ export async function runReconcilePhase(
         }),
       { signal: hardSignal },
     );
-    if (written === null) return done({ reading, decision, recorded: false });
+    if (written === null) {
+      spans.notClosed({ ...base, decision: "stopped" });
+      return done({ reading, decision, recorded: false });
+    }
     if (!written.recorded) {
       if (written.reason === "illegal_transition") {
         metrics.inc("illegal_transitions_total");
         ctx.log?.error({ ...log, illegal_transition: true, detail: written.detail }, "reconcile: illegal_transition: R2 refused (a bug)");
-      } else ctx.log?.warn({ ...log, decision: decision.decision, detail: written.detail }, "reconcile: lease lost; decision NOT recorded");
+        spans.notClosed({ ...base, decision: "illegal_transition" }, "illegal_transition");
+      } else {
+        ctx.log?.warn({ ...log, decision: decision.decision, detail: written.detail }, "reconcile: lease lost; decision NOT recorded");
+        spans.notClosed({ ...base, decision: "lease_lost" }, "lease.lost");
+      }
       return done({ reading, decision, recorded: false, fencedOut: written.reason });
     }
+    // R2 closed the reconcile's phase row: its span with the deterministic id (D68).
+    spans.closed({ ...base, decision: decision.decision });
     metrics.inc("reconcile_decisions_total", { decision: decision.decision });
     const fields = { ...log, decision: decision.decision, lookups, ms: Date.now() - started };
     if (decision.decision === "duplicate_suspected") {
@@ -465,6 +508,7 @@ export async function runReconcilePhase(
   } catch (err) {
     if (controller.signal.aborted) {
       ctx.log?.warn({ ...log, err: String((controller.signal.reason as Error)?.message ?? controller.signal.reason) }, "reconcile: stopped; the next claim after the lease expires runs it again");
+      spans.notClosed({ ...base, decision: "stopped" });
       return done({ reading, decision: null, recorded: false });
     }
     throw err;

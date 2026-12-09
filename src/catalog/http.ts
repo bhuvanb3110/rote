@@ -77,6 +77,30 @@ export interface CatalogAppOptions {
    * it by the caller, on their own pool (apiMetricsTelemetry). Absent: no /metrics, the app is unchanged.
    */
   metrics?: { telemetry: Telemetry };
+  /**
+   * Step 13b (D68): the API's spans. An async enqueue emits job.enqueue, the job's trace ROOT (its id is the row's
+   * root_span_id, chosen by enqueue; nothing is read back from telemetry). Only ever called, never awaited. Absent:
+   * no spans, the app is unchanged.
+   */
+  telemetry?: Telemetry;
+}
+
+/** job.enqueue: the trace's root for a new job; a child of that root for a re-send (deduplicated). Never throws. */
+function enqueueSpan(telemetry: Telemetry | undefined, job: JobRow, created: boolean, startedAt: number): void {
+  if (!telemetry?.enabled.traces) return;
+  try {
+    const rootSpanId = job.root_span_id ?? null;
+    const span = telemetry.startSpan("job.enqueue", {
+      traceId: job.trace_id,
+      rootSpanId,
+      ...(created && rootSpanId ? { root: true, spanId: rootSpanId } : {}),
+      startTime: startedAt,
+      attributes: { job_id: job.id, tenant: job.tenant_id, capability_id: job.capability_id, deduplicated: !created },
+    });
+    span.end();
+  } catch {
+    // Telemetry never changes a request.
+  }
 }
 
 /**
@@ -156,7 +180,8 @@ function databaseUnavailable(res: Response): void {
   res.status(503).set("Retry-After", "2").json({ error: "job queue database unavailable; retry shortly" });
 }
 
-async function handleAsyncInvoke(queue: CatalogQueueOptions, req: Request, res: Response): Promise<void> {
+async function handleAsyncInvoke(queue: CatalogQueueOptions, req: Request, res: Response, telemetry?: Telemetry): Promise<void> {
+  const startedAt = Date.now();
   const key = req.get("Idempotency-Key");
   if (!key || key.length > MAX_IDEMPOTENCY_KEY_LENGTH) {
     res.status(400).json({ error: `Idempotency-Key header is required (1..${MAX_IDEMPOTENCY_KEY_LENGTH} characters)` });
@@ -212,6 +237,7 @@ async function handleAsyncInvoke(queue: CatalogQueueOptions, req: Request, res: 
       idempotencyKey: key,
       params: params as Record<string, unknown>,
     });
+    enqueueSpan(telemetry, job, created, startedAt);
     const link = jobLink(job);
     res
       .status(created ? 201 : 200)
@@ -294,7 +320,7 @@ export function createCatalogApp(options: CatalogAppOptions = {}): Express {
         return;
       }
       try {
-        await handleAsyncInvoke(queue, req, res);
+        await handleAsyncInvoke(queue, req, res, options.telemetry);
       } catch (err) {
         res.status(500).json({ error: `internal error: ${(err as Error).name}` });
       }

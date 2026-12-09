@@ -21,12 +21,12 @@
 // jobOutcomeFor's abort rows. A second stop() aborts at once and stops retrying a completion.
 // SIGKILL / OOM: nothing runs; the lease expires (no heartbeat) and another worker's recovery takes it.
 import type { Browser } from "playwright";
-import { dequeue, type JobRow, type Pool } from "../queue/index.js";
+import { dequeueWithInfo, type JobRow, type Pool } from "../queue/index.js";
 import { createBackoff, sleep } from "./backoff.js";
 import { completeJobWithRetry, markAttemptLeaseLost, retryTransient } from "./complete.js";
 import { Heartbeat, validateLeaseTiming } from "./heartbeat.js";
 import { writeCommitIntent } from "./intent.js";
-import { LeaseLostError } from "./leaseErrors.js";
+import { FencingError, LeaseLostError } from "./leaseErrors.js";
 import { redactDeep, type Redactor } from "./credentials.js";
 import { isTransientDbError } from "../queue/index.js";
 import { jobOutcomeFor, ownAttempts, requeueBackoffSeconds, type JobOutcome } from "../fleet/stateMachine.js";
@@ -38,8 +38,8 @@ import type { VerifyClaim } from "./recover.js";
 import type { ReconcileClaim, ReconcilePhaseOutcome } from "./reconcile.js";
 import type { VerifyPhaseOutcome } from "./verify.js";
 import { completeIntoVerify } from "./verifySql.js";
-import { NO_TELEMETRY, type Telemetry } from "../telemetry/index.js";
-import { recordRequeue, recordTerminal } from "./telemetryEvents.js";
+import { NO_TELEMETRY, jobTraceOf, type Telemetry } from "../telemetry/index.js";
+import { AttemptSpans, recordRequeue, recordTerminal } from "./telemetryEvents.js";
 
 export interface WorkerLogger {
   info(obj: Record<string, unknown>, msg: string): void;
@@ -184,16 +184,17 @@ export class Worker {
       else await this.verifyPhase(claim);
       return "ran";
     }
-    let job: JobRow | null;
+    let leased: { job: JobRow; readyAt: Date } | null;
+    const dequeueStartedAt = Date.now();
     try {
-      job = await dequeue(this.options.pool, { workerId: this.options.workerId, leaseSeconds: this.options.leaseSeconds });
+      leased = await dequeueWithInfo(this.options.pool, { workerId: this.options.workerId, leaseSeconds: this.options.leaseSeconds });
     } catch (err) {
       if (!isTransientDbError(err)) throw err;
       this.log.warn({ workerId: this.options.workerId, err: this.describe(err) }, "worker: Postgres unavailable during dequeue; backing off");
       return "db-unavailable";
     }
-    if (!job) return "idle";
-    await this.process(job);
+    if (!leased) return "idle";
+    await this.process(leased.job, { dequeueStartedAt, readyAt: leased.readyAt });
     return "ran";
   }
 
@@ -220,12 +221,16 @@ export class Worker {
     return this.options.redact(err instanceof Error ? `${err.name}: ${err.message}` : String(err));
   }
 
-  private async process(job: JobRow): Promise<void> {
+  private async process(job: JobRow, dequeued?: { dequeueStartedAt: number; readyAt: Date }): Promise<void> {
     const started = Date.now();
     const controller = new AbortController();
     this.current = { controller };
     const log = { workerId: this.options.workerId, jobId: job.id, tenant: job.tenant_id, capability: job.capability_id, attempt: job.attempt };
     this.log.info(log, "worker: job leased");
+    // Step 13b (D68): this attempt's spans, under its deterministic job.attempt id. Only ever called, never awaited.
+    const telemetry = this.options.telemetry ?? NO_TELEMETRY;
+    const spans = new AttemptSpans(telemetry, job, this.options.workerId, dequeued?.dequeueStartedAt ?? started);
+    if (dequeued) spans.dequeued(dequeued.readyAt);
     const fault = this.options.fault ?? NO_FAULT;
     fault.at("after-dequeue"); // lease taken, before any browser work
     const heartbeat =
@@ -245,19 +250,31 @@ export class Worker {
     try {
       let run: RunJobResult;
       try {
+        const acquireStartedAt = Date.now();
         const browser = await this.options.getBrowser();
+        spans.browserAcquired(acquireStartedAt);
         run = await this.options.runJob(job, {
           browser,
           signal: controller.signal,
+          trace: spans.trace,
           // T3, right before the Submit: fenced on this lease's token and owner, and on the lease
           // still being alive by the database's clock.
           commitIntent: async () => {
-            await writeCommitIntent(this.options.pool, {
-              jobId: job.id,
-              fencingToken: job.fencing_token,
-              workerId: this.options.workerId,
-              leaseSeconds: this.options.leaseSeconds,
-            });
+            const intentStartedAt = Date.now();
+            try {
+              await writeCommitIntent(this.options.pool, {
+                jobId: job.id,
+                fencingToken: job.fencing_token,
+                workerId: this.options.workerId,
+                leaseSeconds: this.options.leaseSeconds,
+              });
+            } catch (err) {
+              spans.intent(intentStartedAt, err instanceof FencingError ? "fenced" : "unknown");
+              throw err;
+            }
+            // The span is handed to the exporter and the click goes out at once: nothing here waits for telemetry
+            // (step-13.md rule 2; mutant 15 awaits a flush right here and must turn spans.db.test.ts red).
+            spans.intent(intentStartedAt, "written");
             this.log.info(log, "worker: commit intent written; clicking Submit");
             // TEST-ONLY stall fault (stall-after-intent, D52): a frozen process runs no timers, so the
             // heartbeat stops; after the stall the click goes out at once (the zombie window's worst case).
@@ -293,6 +310,7 @@ export class Worker {
           { ...log, err: lost.message, irreversibleStarted, attemptMarked: marked !== null, ms: Date.now() - started },
           "worker: lease lost; run aborted, outcome NOT recorded on the job",
         );
+        spans.notClosed("lease_lost");
         const outcome = jobOutcomeFor(run.end, {
           attempt: job.attempt,
           maxAttempts: job.max_attempts,
@@ -315,7 +333,7 @@ export class Worker {
       fault.at("before-complete"); // outcome computed, completion transaction not started
       if (outcome.state === "verifying") {
         // The run may have committed: T5 moves the job into THIS worker's verify phase (never T4).
-        await this.completeIntoVerifyAndVerify(job, outcome, log, started);
+        await this.completeIntoVerifyAndVerify(job, outcome, log, started, spans);
         return;
       }
       // A requeue backs off (D49): the next attempt waits on the database clock, so an outage does not
@@ -350,10 +368,15 @@ export class Worker {
         ms: Date.now() - started,
       };
       if (recorded === true) {
-        const telemetry = this.options.telemetry ?? NO_TELEMETRY;
         if (outcome.state === "queued") recordRequeue(telemetry);
-        else recordTerminal(telemetry, outcome.outcome, outcome.state, job.created_at);
-      }
+        else {
+          recordTerminal(telemetry, outcome.outcome, outcome.state, job.created_at);
+          spans.completed(outcome.outcome, outcome.state);
+        }
+        // T4 closed the attempt row: the attempt's span with its deterministic id (D68).
+        spans.closed(outcome.outcome ?? outcome.state);
+      } else if (completion && !completion.recorded && completion.reason === "illegal_transition") spans.notClosed("illegal_transition");
+      else spans.notClosed(recorded === false ? "lease_lost" : "not_recorded");
       if (recorded === true) this.log.info(fields, requeueAfterSeconds === null ? "worker: job recorded" : `worker: requeued; retry in ${requeueAfterSeconds} s (backoff)`);
       else if (completion && !completion.recorded && completion.reason === "illegal_transition") {
         // A bug, not a lost lease (D41): the token is unchanged, so the state guard refused this
@@ -376,6 +399,7 @@ export class Worker {
     outcome: JobOutcome,
     log: Record<string, unknown>,
     started: number,
+    spans: AttemptSpans,
   ): Promise<void> {
     const fault = this.options.fault ?? NO_FAULT;
     const moved = await retryTransient(
@@ -404,6 +428,9 @@ export class Worker {
       this.log.error({ ...fields, illegal_transition: true, detail: moved.detail }, "worker: illegal_transition: T5 refused (a bug); job left for recovery");
     } else if (recorded === false) this.log.warn(fields, "worker: lease lost; the job was not moved into verify (recovery verifies it)");
     else this.log.error(fields, "worker: stopped before T5 could be recorded; the job is recovered after its lease expires");
+    // T5 closed the attempt row: the attempt's span with its deterministic id; otherwise recovery closes it (D68).
+    if (moved?.recorded) spans.closed(outcome.outcome ?? "commit_uncertain");
+    else spans.notClosed(moved && !moved.recorded && moved.reason === "illegal_transition" ? "illegal_transition" : recorded === false ? "lease_lost" : "not_recorded");
     this.options.onJobDone?.({ job, outcome, recorded, fencedOut, durationMs: Date.now() - started });
     if (!moved?.recorded) return;
     if (this.current?.graceTimer) clearTimeout(this.current.graceTimer);
@@ -413,6 +440,7 @@ export class Worker {
       fencingToken: moved.fencingToken,
       label: "T5",
       priorStatus: outcome.priorStatus ?? null,
+      trace: jobTraceOf(job),
     });
   }
 

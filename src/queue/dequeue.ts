@@ -62,9 +62,13 @@ export const COUNT_ACTIVE_SQL = `
 SELECT count(*) AS n FROM jobs
 WHERE tenant_id = $1 AND state IN ('running', 'committing', 'verifying')`;
 
-/** (3) The tenant's oldest due queued job; SKIP LOCKED still guards against any other row locker. */
+/**
+ * (3) The tenant's oldest due queued job; SKIP LOCKED still guards against any other row locker. ready_at (Step 13b,
+ * telemetry's queue_wait_ms only): when the job became dequeueable, its not_before after a backoff, else the moment
+ * it was enqueued or requeued (every write that queues a job sets updated_at).
+ */
 export const PICK_JOB_SQL = `
-SELECT id FROM jobs
+SELECT id, COALESCE(not_before, updated_at) AS ready_at FROM jobs
 WHERE tenant_id = $1 AND state = 'queued' AND attempt - lease_crashes < max_attempts AND crashes < max_crashes
   AND (not_before IS NULL OR not_before <= now())
 ORDER BY created_at, id
@@ -92,7 +96,7 @@ export const INSERT_ATTEMPT_SQL = `
 INSERT INTO job_attempts (job_id, attempt, worker_id, fencing_token, trace_id)
 VALUES ($1, $2, $3, $4, $5)`;
 
-type AttemptOutcome = { kind: "leased"; job: JobRow } | { kind: "no-tenant" } | { kind: "exclude"; tenantId: string };
+type AttemptOutcome = { kind: "leased"; job: JobRow; readyAt: Date } | { kind: "no-tenant" } | { kind: "exclude"; tenantId: string };
 
 async function attemptOnce(
   client: PoolClient,
@@ -107,12 +111,12 @@ async function attemptOnce(
   const active = (await client.query<{ n: number }>(COUNT_ACTIVE_SQL, [tenant.id])).rows[0]!.n;
   if (active >= tenant.max_concurrent) return { kind: "exclude", tenantId: tenant.id };
 
-  const picked = (await client.query<{ id: string }>(PICK_JOB_SQL, [tenant.id])).rows[0];
+  const picked = (await client.query<{ id: string; ready_at: Date }>(PICK_JOB_SQL, [tenant.id])).rows[0];
   if (!picked) return { kind: "exclude", tenantId: tenant.id };
 
   const leased = JobRowSchema.parse((await client.query(LEASE_SQL, [picked.id, workerId, leaseSeconds])).rows[0]);
   await client.query(INSERT_ATTEMPT_SQL, [leased.id, leased.attempt, workerId, leased.fencing_token, leased.trace_id]);
-  return { kind: "leased", job: leased };
+  return { kind: "leased", job: leased, readyAt: picked.ready_at };
 }
 
 /**
@@ -120,6 +124,14 @@ async function attemptOnce(
  * attempt row inserted) or returns null when no unlocked tenant has dequeueable work within its cap.
  */
 export async function dequeue(pool: Pool, options: DequeueOptions): Promise<JobRow | null> {
+  return (await dequeueWithInfo(pool, options))?.job ?? null;
+}
+
+/**
+ * dequeue, plus when the job became dequeueable (`readyAt`: PICK_JOB_SQL's ready_at, database clock), for the
+ * worker's job.dequeue span (Step 13b). The same transaction; nothing else differs.
+ */
+export async function dequeueWithInfo(pool: Pool, options: DequeueOptions): Promise<{ job: JobRow; readyAt: Date } | null> {
   const leaseSeconds = options.leaseSeconds ?? DEFAULT_LEASE_SECONDS;
   if (!options.workerId) throw new Error("dequeue: workerId is required");
   if (!(Number.isInteger(leaseSeconds) && leaseSeconds >= 1 && leaseSeconds <= 3600)) {
@@ -143,7 +155,7 @@ export async function dequeue(pool: Pool, options: DequeueOptions): Promise<JobR
       }
       if (outcome.kind === "leased") {
         await client.query("COMMIT");
-        return outcome.job;
+        return { job: outcome.job, readyAt: outcome.readyAt };
       }
       // Nothing was written: roll back, which also releases the tenant row lock.
       await client.query("ROLLBACK");
