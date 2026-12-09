@@ -1,0 +1,10 @@
+Observability proof, seed 412432443, out evidence\step-13c\observability-proof-seed-412432443 (started 2026-12-09T22:35:41.000Z)
+stack up: Grafana, Prometheus and Jaeger answer
+dashboard watch: 4 workers alive at 2026-12-09T22:36:39.991Z
+credential gate, dashboard page text (888 chars): none
+dashboard screenshot at 2026-12-09T22:39:16.061Z: {"min_over_time(rote_workers_alive[147s])":2,"sum(increase(rote_recoveries_total[197s]))":1.00632}
+chaos child exited 0 (PASS)
+trace pick: 0 job(s) qualify by their rows, 0 by their trace too; 1 near job(s) rejected (pick.json)
+ERROR: Error: no job qualifies for the trace screenshot: rerun with a new drawn seed (plan section 5)
+    at main (C:\Users\hp\Downloads\rote\scripts\observability-proof.ts:206:24)
+RESULT: FAIL

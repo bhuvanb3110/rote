@@ -1,0 +1,43 @@
+[
+  {
+    "id": "068640f1-e4ab-4d21-b321-0208131780c4",
+    "idempotency_key": "crash-after-step-02",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 2,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 3,
+    "trace_id": "12cabc7b7c652507817a1d92518fc3cd",
+    "commit_intent_at": "2026-12-09T23:28:45.410Z",
+    "outcome": "success",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000001"
+      },
+      "evidenceRef": "evidence://C:/Users/hp/Downloads/rote/evidence/step-13c/crash-matrix/after-step-02/worker-evidence/transfer-2026-12-09T23-28-44-398Z-5d2b5f9d/run.jsonl"
+    },
+    "memo_key": "rote-068640f1-e4ab-4d21-b321-0208131780c4",
+    "created_at": "2026-12-09T23:28:38.125Z",
+    "updated_at": "2026-12-09T23:28:45.657Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 1,
+    "max_crashes": 5,
+    "lease_crashes": 1,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null,
+    "root_span_id": "e3a0577078fac908"
+  }
+]

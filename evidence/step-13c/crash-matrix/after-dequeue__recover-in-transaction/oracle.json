@@ -1,0 +1,37 @@
+{
+  "jobs": 1,
+  "ledgerRows": 1,
+  "drainTimedOut": false,
+  "byState": {
+    "succeeded": 1
+  },
+  "counts": {
+    "ok": 1,
+    "DUPLICATE": 0,
+    "MISSING_COMMIT": 0,
+    "UNRECORDED_COMMIT": 0,
+    "MISMATCH": 0,
+    "LOST": 0,
+    "PENDING": 0,
+    "ORPHAN": 0
+  },
+  "findings": [
+    {
+      "jobId": "e855f1cf-676f-48db-90d4-9939a52555a5",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 2,
+      "memoKey": "rote-e855f1cf-676f-48db-90d4-9939a52555a5",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000001"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000001), confirmationRef matches"
+    }
+  ],
+  "orphans": [],
+  "pass": true
+}

@@ -1,0 +1,1190 @@
+[
+  {
+    "Id": "b315705307702a775f6d2e771615a22b1ed8bc48c472220b35badcb23ef11e21",
+    "Created": "2026-12-09T22:48:18.58300832Z",
+    "Path": "node",
+    "Args": [
+      "dist/src/worker/main.js"
+    ],
+    "State": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 18729,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-12-09T22:50:39.04984161Z",
+      "FinishedAt": "2026-12-09T22:50:37.094169186Z",
+      "Health": {
+        "Status": "healthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-12-09T22:50:34.633998227Z",
+            "End": "2026-12-09T22:50:34.691414499Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:50:44.224103671Z",
+            "End": "2026-12-09T22:50:44.281570201Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:50:49.28296297Z",
+            "End": "2026-12-09T22:50:49.339254405Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:50:54.340387344Z",
+            "End": "2026-12-09T22:50:54.397906076Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:50:59.399185322Z",
+            "End": "2026-12-09T22:50:59.492965577Z",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "Image": "sha256:10530be647a72ffe90e7efcb22b89faf0df4dd378efd0855a4b1c6f1c989ae0a",
+    "ResolvConfPath": "/var/lib/docker/containers/b315705307702a775f6d2e771615a22b1ed8bc48c472220b35badcb23ef11e21/resolv.conf",
+    "HostnamePath": "/var/lib/docker/containers/b315705307702a775f6d2e771615a22b1ed8bc48c472220b35badcb23ef11e21/hostname",
+    "HostsPath": "/var/lib/docker/containers/b315705307702a775f6d2e771615a22b1ed8bc48c472220b35badcb23ef11e21/hosts",
+    "LogPath": "",
+    "Name": "/rote-worker-1",
+    "RestartCount": 0,
+    "Driver": "overlayfs",
+    "Platform": "linux",
+    "MountLabel": "",
+    "ProcessLabel": "",
+    "AppArmorProfile": "",
+    "ExecIDs": null,
+    "HostConfig": {
+      "Binds": [
+        "rote_worker-evidence:/evidence:rw"
+      ],
+      "ContainerIDFile": "",
+      "LogConfig": {
+        "Type": "local",
+        "Config": {}
+      },
+      "NetworkMode": "rote_default",
+      "PortBindings": {},
+      "RestartPolicy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "AutoRemove": false,
+      "VolumeDriver": "",
+      "VolumesFrom": null,
+      "ConsoleSize": [
+        0,
+        0
+      ],
+      "CapAdd": null,
+      "CapDrop": null,
+      "CgroupnsMode": "host",
+      "Dns": null,
+      "DnsOptions": null,
+      "DnsSearch": null,
+      "ExtraHosts": [],
+      "GroupAdd": null,
+      "IpcMode": "private",
+      "Cgroup": "",
+      "Links": null,
+      "OomScoreAdj": 0,
+      "PidMode": "",
+      "Privileged": false,
+      "PublishAllPorts": false,
+      "ReadonlyRootfs": false,
+      "SecurityOpt": null,
+      "UTSMode": "",
+      "UsernsMode": "",
+      "ShmSize": 67108864,
+      "Runtime": "runc",
+      "Isolation": "",
+      "CpuShares": 0,
+      "Memory": 734003200,
+      "NanoCpus": 0,
+      "CgroupParent": "",
+      "BlkioWeight": 0,
+      "BlkioWeightDevice": null,
+      "BlkioDeviceReadBps": null,
+      "BlkioDeviceWriteBps": null,
+      "BlkioDeviceReadIOps": null,
+      "BlkioDeviceWriteIOps": null,
+      "CpuPeriod": 0,
+      "CpuQuota": 0,
+      "CpuRealtimePeriod": 0,
+      "CpuRealtimeRuntime": 0,
+      "CpusetCpus": "",
+      "CpusetMems": "",
+      "Devices": null,
+      "DeviceCgroupRules": null,
+      "DeviceRequests": null,
+      "MemoryReservation": 0,
+      "MemorySwap": 1468006400,
+      "MemorySwappiness": null,
+      "OomKillDisable": false,
+      "PidsLimit": null,
+      "Ulimits": null,
+      "CpuCount": 0,
+      "CpuPercent": 0,
+      "IOMaximumIOps": 0,
+      "IOMaximumBandwidth": 0,
+      "MaskedPaths": [
+        "/proc/acpi",
+        "/proc/asound",
+        "/proc/interrupts",
+        "/proc/kcore",
+        "/proc/keys",
+        "/proc/latency_stats",
+        "/proc/sched_debug",
+        "/proc/scsi",
+        "/proc/timer_list",
+        "/proc/timer_stats",
+        "/sys/devices/virtual/powercap",
+        "/sys/firmware"
+      ],
+      "ReadonlyPaths": [
+        "/proc/bus",
+        "/proc/fs",
+        "/proc/irq",
+        "/proc/sys",
+        "/proc/sysrq-trigger"
+      ],
+      "Init": true
+    },
+    "Storage": {
+      "RootFS": {
+        "Snapshot": {
+          "Name": "overlayfs"
+        }
+      }
+    },
+    "Mounts": [
+      {
+        "Type": "volume",
+        "Name": "rote_worker-evidence",
+        "Source": "/var/lib/docker/volumes/rote_worker-evidence/_data",
+        "Destination": "/evidence",
+        "Driver": "local",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": ""
+      }
+    ],
+    "Config": {
+      "Hostname": "b31570530770",
+      "Domainname": "",
+      "User": "pwuser",
+      "AttachStdin": false,
+      "AttachStdout": true,
+      "AttachStderr": true,
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "ROTE_CRED_TENANT_B_PASSWORD=[redacted]",
+        "ROTE_EVIDENCE_DIR=/evidence",
+        "OTEL_SERVICE_NAME=rote-worker",
+        "ROTE_CRED_TENANT_C_PASSWORD=[redacted]",
+        "ROTE_METRICS_PORT=9464",
+        "ROTE_CRED_TENANT_A_PASSWORD=[redacted]",
+        "ROTE_CRED_TENANT_B_USERNAME=[redacted]",
+        "OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318",
+        "ROTE_BANK_FORWARD=bank:4100",
+        "ROTE_METRICS_HOST=0.0.0.0",
+        "ROTE_LEASE_SECONDS=30",
+        "ROTE_CRED_TENANT_C_USERNAME=[redacted]",
+        "ROTE_CRED_TENANT_A_USERNAME=[redacted]",
+        "ROTE_HEALTH_FILE=/tmp/rote-worker-alive",
+        "ROTE_HEARTBEAT_SECONDS=10",
+        "ROTE_SHUTDOWN_GRACE_MS=30000",
+        "ROTE_DATABASE_URL=[redacted]",
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG=C.UTF-8",
+        "LC_ALL=C.UTF-8",
+        "PLAYWRIGHT_BROWSERS_PATH=/ms-playwright",
+        "NODE_ENV=production",
+        "PLAYWRIGHT_VERSION=1.65.1"
+      ],
+      "Cmd": [
+        "node",
+        "dist/src/worker/main.js"
+      ],
+      "Healthcheck": {
+        "Test": [
+          "CMD",
+          "node",
+          "-e",
+          "const s=require('fs').statSync('/tmp/rote-worker-alive');process.exit(Date.now()-s.mtimeMs<120000?0:1)"
+        ],
+        "Interval": 5000000000,
+        "Timeout": 3000000000,
+        "StartPeriod": 20000000000,
+        "Retries": 6
+      },
+      "Image": "rote-fleet:local",
+      "Volumes": null,
+      "WorkingDir": "/app",
+      "Entrypoint": null,
+      "Labels": {
+        "com.docker.compose.config-hash": "193373e98b0d399a44f6e8970dc4e9a678724c0c3cd43253656b7730be71c306",
+        "com.docker.compose.container-number": "1",
+        "com.docker.compose.depends_on": "",
+        "com.docker.compose.image": "sha256:b3178b53694358d890c32758bd66358d43e628d1cae378d5c1c5e600e4714075",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project": "rote",
+        "com.docker.compose.project.config_files": "C:\\Users\\hp\\Downloads\\rote\\docker-compose.yml",
+        "com.docker.compose.project.working_dir": "C:\\Users\\hp\\Downloads\\rote",
+        "com.docker.compose.replace": "worker-1",
+        "com.docker.compose.service": "worker",
+        "com.docker.compose.version": "5.7.0",
+        "org.opencontainers.image.source": "https://github.com/microsoft/playwright",
+        "org.opencontainers.image.version": "1.65.1"
+      },
+      "StopTimeout": 45
+    },
+    "NetworkSettings": {
+      "SandboxID": "05bc6a3e88ef32930bf6350c143c0f2220cbf7035a298899b9d190869cc58303",
+      "SandboxKey": "/var/run/docker/netns/05bc6a3e88ef",
+      "Ports": {},
+      "Networks": {
+        "rote_default": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": [
+            "rote-worker-1",
+            "worker"
+          ],
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "295aa25aa39f3a91ed3bde6c9606323577980f6b3c68fadedd5399b5e914cf1a",
+          "EndpointID": "ee88579dbcc50a7ee46f2c41dd345a2d9305b196d3f6e422d397221b9644d2c8",
+          "Gateway": "172.18.0.1",
+          "IPAddress": "172.18.0.8",
+          "MacAddress": "92:55:95:99:77:38",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "rote-worker-1",
+            "worker",
+            "b31570530770"
+          ]
+        }
+      }
+    },
+    "ImageManifestDescriptor": {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:b3178b53694358d890c32758bd66358d43e628d1cae378d5c1c5e600e4714075",
+      "size": 3349,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    }
+  },
+  {
+    "Id": "08fed8ac44db43bdba0636fa82a8aa8ab3d0d1f359eb16c21549f6896b331993",
+    "Created": "2026-12-09T22:48:18.595437393Z",
+    "Path": "node",
+    "Args": [
+      "dist/src/worker/main.js"
+    ],
+    "State": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 19614,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-12-09T22:50:52.165852859Z",
+      "FinishedAt": "2026-12-09T22:50:50.194757817Z",
+      "Health": {
+        "Status": "healthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-12-09T22:50:35.319467849Z",
+            "End": "2026-12-09T22:50:35.372439983Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:50:40.373976838Z",
+            "End": "2026-12-09T22:50:40.439442351Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:50:45.440397134Z",
+            "End": "2026-12-09T22:50:45.496526882Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:50:57.303725841Z",
+            "End": "2026-12-09T22:50:57.399962966Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:51:02.401269076Z",
+            "End": "2026-12-09T22:51:02.485694384Z",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "Image": "sha256:10530be647a72ffe90e7efcb22b89faf0df4dd378efd0855a4b1c6f1c989ae0a",
+    "ResolvConfPath": "/var/lib/docker/containers/08fed8ac44db43bdba0636fa82a8aa8ab3d0d1f359eb16c21549f6896b331993/resolv.conf",
+    "HostnamePath": "/var/lib/docker/containers/08fed8ac44db43bdba0636fa82a8aa8ab3d0d1f359eb16c21549f6896b331993/hostname",
+    "HostsPath": "/var/lib/docker/containers/08fed8ac44db43bdba0636fa82a8aa8ab3d0d1f359eb16c21549f6896b331993/hosts",
+    "LogPath": "",
+    "Name": "/rote-worker-2",
+    "RestartCount": 0,
+    "Driver": "overlayfs",
+    "Platform": "linux",
+    "MountLabel": "",
+    "ProcessLabel": "",
+    "AppArmorProfile": "",
+    "ExecIDs": null,
+    "HostConfig": {
+      "Binds": [
+        "rote_worker-evidence:/evidence:rw"
+      ],
+      "ContainerIDFile": "",
+      "LogConfig": {
+        "Type": "local",
+        "Config": {}
+      },
+      "NetworkMode": "rote_default",
+      "PortBindings": {},
+      "RestartPolicy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "AutoRemove": false,
+      "VolumeDriver": "",
+      "VolumesFrom": null,
+      "ConsoleSize": [
+        0,
+        0
+      ],
+      "CapAdd": null,
+      "CapDrop": null,
+      "CgroupnsMode": "host",
+      "Dns": null,
+      "DnsOptions": null,
+      "DnsSearch": null,
+      "ExtraHosts": [],
+      "GroupAdd": null,
+      "IpcMode": "private",
+      "Cgroup": "",
+      "Links": null,
+      "OomScoreAdj": 0,
+      "PidMode": "",
+      "Privileged": false,
+      "PublishAllPorts": false,
+      "ReadonlyRootfs": false,
+      "SecurityOpt": null,
+      "UTSMode": "",
+      "UsernsMode": "",
+      "ShmSize": 67108864,
+      "Runtime": "runc",
+      "Isolation": "",
+      "CpuShares": 0,
+      "Memory": 734003200,
+      "NanoCpus": 0,
+      "CgroupParent": "",
+      "BlkioWeight": 0,
+      "BlkioWeightDevice": null,
+      "BlkioDeviceReadBps": null,
+      "BlkioDeviceWriteBps": null,
+      "BlkioDeviceReadIOps": null,
+      "BlkioDeviceWriteIOps": null,
+      "CpuPeriod": 0,
+      "CpuQuota": 0,
+      "CpuRealtimePeriod": 0,
+      "CpuRealtimeRuntime": 0,
+      "CpusetCpus": "",
+      "CpusetMems": "",
+      "Devices": null,
+      "DeviceCgroupRules": null,
+      "DeviceRequests": null,
+      "MemoryReservation": 0,
+      "MemorySwap": 1468006400,
+      "MemorySwappiness": null,
+      "OomKillDisable": false,
+      "PidsLimit": null,
+      "Ulimits": null,
+      "CpuCount": 0,
+      "CpuPercent": 0,
+      "IOMaximumIOps": 0,
+      "IOMaximumBandwidth": 0,
+      "MaskedPaths": [
+        "/proc/acpi",
+        "/proc/asound",
+        "/proc/interrupts",
+        "/proc/kcore",
+        "/proc/keys",
+        "/proc/latency_stats",
+        "/proc/sched_debug",
+        "/proc/scsi",
+        "/proc/timer_list",
+        "/proc/timer_stats",
+        "/sys/devices/virtual/powercap",
+        "/sys/firmware"
+      ],
+      "ReadonlyPaths": [
+        "/proc/bus",
+        "/proc/fs",
+        "/proc/irq",
+        "/proc/sys",
+        "/proc/sysrq-trigger"
+      ],
+      "Init": true
+    },
+    "Storage": {
+      "RootFS": {
+        "Snapshot": {
+          "Name": "overlayfs"
+        }
+      }
+    },
+    "Mounts": [
+      {
+        "Type": "volume",
+        "Name": "rote_worker-evidence",
+        "Source": "/var/lib/docker/volumes/rote_worker-evidence/_data",
+        "Destination": "/evidence",
+        "Driver": "local",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": ""
+      }
+    ],
+    "Config": {
+      "Hostname": "08fed8ac44db",
+      "Domainname": "",
+      "User": "pwuser",
+      "AttachStdin": false,
+      "AttachStdout": true,
+      "AttachStderr": true,
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "ROTE_HEALTH_FILE=/tmp/rote-worker-alive",
+        "ROTE_CRED_TENANT_B_USERNAME=[redacted]",
+        "ROTE_BANK_FORWARD=bank:4100",
+        "ROTE_METRICS_HOST=0.0.0.0",
+        "ROTE_HEARTBEAT_SECONDS=10",
+        "ROTE_CRED_TENANT_A_USERNAME=[redacted]",
+        "ROTE_DATABASE_URL=[redacted]",
+        "ROTE_CRED_TENANT_B_PASSWORD=[redacted]",
+        "ROTE_EVIDENCE_DIR=/evidence",
+        "ROTE_CRED_TENANT_C_USERNAME=[redacted]",
+        "ROTE_SHUTDOWN_GRACE_MS=30000",
+        "ROTE_LEASE_SECONDS=30",
+        "ROTE_CRED_TENANT_C_PASSWORD=[redacted]",
+        "ROTE_CRED_TENANT_A_PASSWORD=[redacted]",
+        "OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318",
+        "OTEL_SERVICE_NAME=rote-worker",
+        "ROTE_METRICS_PORT=9464",
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG=C.UTF-8",
+        "LC_ALL=C.UTF-8",
+        "PLAYWRIGHT_BROWSERS_PATH=/ms-playwright",
+        "NODE_ENV=production",
+        "PLAYWRIGHT_VERSION=1.65.1"
+      ],
+      "Cmd": [
+        "node",
+        "dist/src/worker/main.js"
+      ],
+      "Healthcheck": {
+        "Test": [
+          "CMD",
+          "node",
+          "-e",
+          "const s=require('fs').statSync('/tmp/rote-worker-alive');process.exit(Date.now()-s.mtimeMs<120000?0:1)"
+        ],
+        "Interval": 5000000000,
+        "Timeout": 3000000000,
+        "StartPeriod": 20000000000,
+        "Retries": 6
+      },
+      "Image": "rote-fleet:local",
+      "Volumes": null,
+      "WorkingDir": "/app",
+      "Entrypoint": null,
+      "Labels": {
+        "com.docker.compose.config-hash": "193373e98b0d399a44f6e8970dc4e9a678724c0c3cd43253656b7730be71c306",
+        "com.docker.compose.container-number": "2",
+        "com.docker.compose.depends_on": "",
+        "com.docker.compose.image": "sha256:b3178b53694358d890c32758bd66358d43e628d1cae378d5c1c5e600e4714075",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project": "rote",
+        "com.docker.compose.project.config_files": "C:\\Users\\hp\\Downloads\\rote\\docker-compose.yml",
+        "com.docker.compose.project.working_dir": "C:\\Users\\hp\\Downloads\\rote",
+        "com.docker.compose.replace": "worker-2",
+        "com.docker.compose.service": "worker",
+        "com.docker.compose.version": "5.7.0",
+        "org.opencontainers.image.source": "https://github.com/microsoft/playwright",
+        "org.opencontainers.image.version": "1.65.1"
+      },
+      "StopTimeout": 45
+    },
+    "NetworkSettings": {
+      "SandboxID": "b7da28495c8e55d40ea38b71789af65f6202a8790f1f88d41eb1a34a64a47d71",
+      "SandboxKey": "/var/run/docker/netns/b7da28495c8e",
+      "Ports": {},
+      "Networks": {
+        "rote_default": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": [
+            "rote-worker-2",
+            "worker"
+          ],
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "295aa25aa39f3a91ed3bde6c9606323577980f6b3c68fadedd5399b5e914cf1a",
+          "EndpointID": "f8d8cf04e8c8885467c8c6969ec090e149b42e5e68c2416a69f13a3c689b77aa",
+          "Gateway": "172.18.0.1",
+          "IPAddress": "172.18.0.9",
+          "MacAddress": "da:57:24:a7:b5:25",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "rote-worker-2",
+            "worker",
+            "08fed8ac44db"
+          ]
+        }
+      }
+    },
+    "ImageManifestDescriptor": {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:b3178b53694358d890c32758bd66358d43e628d1cae378d5c1c5e600e4714075",
+      "size": 3349,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    }
+  },
+  {
+    "Id": "de622cc9092949281f3731796030b6eecce9e57679821755d8ecc558de5637f9",
+    "Created": "2026-12-09T22:48:18.583543487Z",
+    "Path": "node",
+    "Args": [
+      "dist/src/worker/main.js"
+    ],
+    "State": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 7565,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-12-09T22:48:19.819958707Z",
+      "FinishedAt": "0001-01-01T00:00:00Z",
+      "Health": {
+        "Status": "healthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-12-09T22:50:37.604968699Z",
+            "End": "2026-12-09T22:50:37.692018873Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:50:42.692804212Z",
+            "End": "2026-12-09T22:50:42.77834171Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:50:47.778872489Z",
+            "End": "2026-12-09T22:50:47.854517473Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:50:52.855370847Z",
+            "End": "2026-12-09T22:50:52.936361898Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:50:57.93777875Z",
+            "End": "2026-12-09T22:50:57.995765086Z",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "Image": "sha256:10530be647a72ffe90e7efcb22b89faf0df4dd378efd0855a4b1c6f1c989ae0a",
+    "ResolvConfPath": "/var/lib/docker/containers/de622cc9092949281f3731796030b6eecce9e57679821755d8ecc558de5637f9/resolv.conf",
+    "HostnamePath": "/var/lib/docker/containers/de622cc9092949281f3731796030b6eecce9e57679821755d8ecc558de5637f9/hostname",
+    "HostsPath": "/var/lib/docker/containers/de622cc9092949281f3731796030b6eecce9e57679821755d8ecc558de5637f9/hosts",
+    "LogPath": "",
+    "Name": "/rote-worker-3",
+    "RestartCount": 0,
+    "Driver": "overlayfs",
+    "Platform": "linux",
+    "MountLabel": "",
+    "ProcessLabel": "",
+    "AppArmorProfile": "",
+    "ExecIDs": null,
+    "HostConfig": {
+      "Binds": [
+        "rote_worker-evidence:/evidence:rw"
+      ],
+      "ContainerIDFile": "",
+      "LogConfig": {
+        "Type": "local",
+        "Config": {}
+      },
+      "NetworkMode": "rote_default",
+      "PortBindings": {},
+      "RestartPolicy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "AutoRemove": false,
+      "VolumeDriver": "",
+      "VolumesFrom": null,
+      "ConsoleSize": [
+        0,
+        0
+      ],
+      "CapAdd": null,
+      "CapDrop": null,
+      "CgroupnsMode": "host",
+      "Dns": null,
+      "DnsOptions": null,
+      "DnsSearch": null,
+      "ExtraHosts": [],
+      "GroupAdd": null,
+      "IpcMode": "private",
+      "Cgroup": "",
+      "Links": null,
+      "OomScoreAdj": 0,
+      "PidMode": "",
+      "Privileged": false,
+      "PublishAllPorts": false,
+      "ReadonlyRootfs": false,
+      "SecurityOpt": null,
+      "UTSMode": "",
+      "UsernsMode": "",
+      "ShmSize": 67108864,
+      "Runtime": "runc",
+      "Isolation": "",
+      "CpuShares": 0,
+      "Memory": 734003200,
+      "NanoCpus": 0,
+      "CgroupParent": "",
+      "BlkioWeight": 0,
+      "BlkioWeightDevice": null,
+      "BlkioDeviceReadBps": null,
+      "BlkioDeviceWriteBps": null,
+      "BlkioDeviceReadIOps": null,
+      "BlkioDeviceWriteIOps": null,
+      "CpuPeriod": 0,
+      "CpuQuota": 0,
+      "CpuRealtimePeriod": 0,
+      "CpuRealtimeRuntime": 0,
+      "CpusetCpus": "",
+      "CpusetMems": "",
+      "Devices": null,
+      "DeviceCgroupRules": null,
+      "DeviceRequests": null,
+      "MemoryReservation": 0,
+      "MemorySwap": 1468006400,
+      "MemorySwappiness": null,
+      "OomKillDisable": false,
+      "PidsLimit": null,
+      "Ulimits": null,
+      "CpuCount": 0,
+      "CpuPercent": 0,
+      "IOMaximumIOps": 0,
+      "IOMaximumBandwidth": 0,
+      "MaskedPaths": [
+        "/proc/acpi",
+        "/proc/asound",
+        "/proc/interrupts",
+        "/proc/kcore",
+        "/proc/keys",
+        "/proc/latency_stats",
+        "/proc/sched_debug",
+        "/proc/scsi",
+        "/proc/timer_list",
+        "/proc/timer_stats",
+        "/sys/devices/virtual/powercap",
+        "/sys/firmware"
+      ],
+      "ReadonlyPaths": [
+        "/proc/bus",
+        "/proc/fs",
+        "/proc/irq",
+        "/proc/sys",
+        "/proc/sysrq-trigger"
+      ],
+      "Init": true
+    },
+    "Storage": {
+      "RootFS": {
+        "Snapshot": {
+          "Name": "overlayfs"
+        }
+      }
+    },
+    "Mounts": [
+      {
+        "Type": "volume",
+        "Name": "rote_worker-evidence",
+        "Source": "/var/lib/docker/volumes/rote_worker-evidence/_data",
+        "Destination": "/evidence",
+        "Driver": "local",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": ""
+      }
+    ],
+    "Config": {
+      "Hostname": "de622cc90929",
+      "Domainname": "",
+      "User": "pwuser",
+      "AttachStdin": false,
+      "AttachStdout": true,
+      "AttachStderr": true,
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "ROTE_METRICS_PORT=9464",
+        "OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318",
+        "ROTE_HEARTBEAT_SECONDS=10",
+        "ROTE_EVIDENCE_DIR=/evidence",
+        "ROTE_HEALTH_FILE=/tmp/rote-worker-alive",
+        "ROTE_CRED_TENANT_B_PASSWORD=[redacted]",
+        "ROTE_LEASE_SECONDS=30",
+        "ROTE_CRED_TENANT_A_PASSWORD=[redacted]",
+        "ROTE_CRED_TENANT_B_USERNAME=[redacted]",
+        "OTEL_SERVICE_NAME=rote-worker",
+        "ROTE_METRICS_HOST=0.0.0.0",
+        "ROTE_SHUTDOWN_GRACE_MS=30000",
+        "ROTE_CRED_TENANT_A_USERNAME=[redacted]",
+        "ROTE_CRED_TENANT_C_PASSWORD=[redacted]",
+        "ROTE_DATABASE_URL=[redacted]",
+        "ROTE_BANK_FORWARD=bank:4100",
+        "ROTE_CRED_TENANT_C_USERNAME=[redacted]",
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG=C.UTF-8",
+        "LC_ALL=C.UTF-8",
+        "PLAYWRIGHT_BROWSERS_PATH=/ms-playwright",
+        "NODE_ENV=production",
+        "PLAYWRIGHT_VERSION=1.65.1"
+      ],
+      "Cmd": [
+        "node",
+        "dist/src/worker/main.js"
+      ],
+      "Healthcheck": {
+        "Test": [
+          "CMD",
+          "node",
+          "-e",
+          "const s=require('fs').statSync('/tmp/rote-worker-alive');process.exit(Date.now()-s.mtimeMs<120000?0:1)"
+        ],
+        "Interval": 5000000000,
+        "Timeout": 3000000000,
+        "StartPeriod": 20000000000,
+        "Retries": 6
+      },
+      "Image": "rote-fleet:local",
+      "Volumes": null,
+      "WorkingDir": "/app",
+      "Entrypoint": null,
+      "Labels": {
+        "com.docker.compose.config-hash": "193373e98b0d399a44f6e8970dc4e9a678724c0c3cd43253656b7730be71c306",
+        "com.docker.compose.container-number": "3",
+        "com.docker.compose.depends_on": "",
+        "com.docker.compose.image": "sha256:b3178b53694358d890c32758bd66358d43e628d1cae378d5c1c5e600e4714075",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project": "rote",
+        "com.docker.compose.project.config_files": "C:\\Users\\hp\\Downloads\\rote\\docker-compose.yml",
+        "com.docker.compose.project.working_dir": "C:\\Users\\hp\\Downloads\\rote",
+        "com.docker.compose.replace": "worker-3",
+        "com.docker.compose.service": "worker",
+        "com.docker.compose.version": "5.7.0",
+        "org.opencontainers.image.source": "https://github.com/microsoft/playwright",
+        "org.opencontainers.image.version": "1.65.1"
+      },
+      "StopTimeout": 45
+    },
+    "NetworkSettings": {
+      "SandboxID": "5e7ef66996f6076817130384fc3b753239cc4d2943f6161c9005b7dc6379ae0b",
+      "SandboxKey": "/var/run/docker/netns/5e7ef66996f6",
+      "Ports": {},
+      "Networks": {
+        "rote_default": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": [
+            "rote-worker-3",
+            "worker"
+          ],
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "295aa25aa39f3a91ed3bde6c9606323577980f6b3c68fadedd5399b5e914cf1a",
+          "EndpointID": "ae47798fe0266e4099c7665881965bb24ab4407fcc85dc4645e9d6d98d4ad5c5",
+          "Gateway": "172.18.0.1",
+          "IPAddress": "172.18.0.10",
+          "MacAddress": "fa:bf:a9:45:31:39",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "rote-worker-3",
+            "worker",
+            "de622cc90929"
+          ]
+        }
+      }
+    },
+    "ImageManifestDescriptor": {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:b3178b53694358d890c32758bd66358d43e628d1cae378d5c1c5e600e4714075",
+      "size": 3349,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    }
+  },
+  {
+    "Id": "8d0f08e9c458b863c43d7fa4be70aa7aa3d985bb921c04627887902ccc177859",
+    "Created": "2026-12-09T22:48:18.606215722Z",
+    "Path": "node",
+    "Args": [
+      "dist/src/worker/main.js"
+    ],
+    "State": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 10914,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-12-09T22:49:04.159283826Z",
+      "FinishedAt": "2026-12-09T22:49:02.458671236Z",
+      "Health": {
+        "Status": "healthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-12-09T22:49:50.551974154Z",
+            "End": "2026-12-09T22:49:50.645370812Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:49:55.646865241Z",
+            "End": "2026-12-09T22:49:55.767417603Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:50:00.768767616Z",
+            "End": "2026-12-09T22:50:00.88665621Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:50:05.889163386Z",
+            "End": "2026-12-09T22:50:06.182889462Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T22:51:01.251168195Z",
+            "End": "2026-12-09T22:51:01.306638561Z",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "Image": "sha256:10530be647a72ffe90e7efcb22b89faf0df4dd378efd0855a4b1c6f1c989ae0a",
+    "ResolvConfPath": "/var/lib/docker/containers/8d0f08e9c458b863c43d7fa4be70aa7aa3d985bb921c04627887902ccc177859/resolv.conf",
+    "HostnamePath": "/var/lib/docker/containers/8d0f08e9c458b863c43d7fa4be70aa7aa3d985bb921c04627887902ccc177859/hostname",
+    "HostsPath": "/var/lib/docker/containers/8d0f08e9c458b863c43d7fa4be70aa7aa3d985bb921c04627887902ccc177859/hosts",
+    "LogPath": "",
+    "Name": "/rote-worker-4",
+    "RestartCount": 0,
+    "Driver": "overlayfs",
+    "Platform": "linux",
+    "MountLabel": "",
+    "ProcessLabel": "",
+    "AppArmorProfile": "",
+    "ExecIDs": null,
+    "HostConfig": {
+      "Binds": [
+        "rote_worker-evidence:/evidence:rw"
+      ],
+      "ContainerIDFile": "",
+      "LogConfig": {
+        "Type": "local",
+        "Config": {}
+      },
+      "NetworkMode": "rote_default",
+      "PortBindings": {},
+      "RestartPolicy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "AutoRemove": false,
+      "VolumeDriver": "",
+      "VolumesFrom": null,
+      "ConsoleSize": [
+        0,
+        0
+      ],
+      "CapAdd": null,
+      "CapDrop": null,
+      "CgroupnsMode": "host",
+      "Dns": null,
+      "DnsOptions": null,
+      "DnsSearch": null,
+      "ExtraHosts": [],
+      "GroupAdd": null,
+      "IpcMode": "private",
+      "Cgroup": "",
+      "Links": null,
+      "OomScoreAdj": 0,
+      "PidMode": "",
+      "Privileged": false,
+      "PublishAllPorts": false,
+      "ReadonlyRootfs": false,
+      "SecurityOpt": null,
+      "UTSMode": "",
+      "UsernsMode": "",
+      "ShmSize": 67108864,
+      "Runtime": "runc",
+      "Isolation": "",
+      "CpuShares": 0,
+      "Memory": 734003200,
+      "NanoCpus": 0,
+      "CgroupParent": "",
+      "BlkioWeight": 0,
+      "BlkioWeightDevice": null,
+      "BlkioDeviceReadBps": null,
+      "BlkioDeviceWriteBps": null,
+      "BlkioDeviceReadIOps": null,
+      "BlkioDeviceWriteIOps": null,
+      "CpuPeriod": 0,
+      "CpuQuota": 0,
+      "CpuRealtimePeriod": 0,
+      "CpuRealtimeRuntime": 0,
+      "CpusetCpus": "",
+      "CpusetMems": "",
+      "Devices": null,
+      "DeviceCgroupRules": null,
+      "DeviceRequests": null,
+      "MemoryReservation": 0,
+      "MemorySwap": 1468006400,
+      "MemorySwappiness": null,
+      "OomKillDisable": false,
+      "PidsLimit": null,
+      "Ulimits": null,
+      "CpuCount": 0,
+      "CpuPercent": 0,
+      "IOMaximumIOps": 0,
+      "IOMaximumBandwidth": 0,
+      "MaskedPaths": [
+        "/proc/acpi",
+        "/proc/asound",
+        "/proc/interrupts",
+        "/proc/kcore",
+        "/proc/keys",
+        "/proc/latency_stats",
+        "/proc/sched_debug",
+        "/proc/scsi",
+        "/proc/timer_list",
+        "/proc/timer_stats",
+        "/sys/devices/virtual/powercap",
+        "/sys/firmware"
+      ],
+      "ReadonlyPaths": [
+        "/proc/bus",
+        "/proc/fs",
+        "/proc/irq",
+        "/proc/sys",
+        "/proc/sysrq-trigger"
+      ],
+      "Init": true
+    },
+    "Storage": {
+      "RootFS": {
+        "Snapshot": {
+          "Name": "overlayfs"
+        }
+      }
+    },
+    "Mounts": [
+      {
+        "Type": "volume",
+        "Name": "rote_worker-evidence",
+        "Source": "/var/lib/docker/volumes/rote_worker-evidence/_data",
+        "Destination": "/evidence",
+        "Driver": "local",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": ""
+      }
+    ],
+    "Config": {
+      "Hostname": "8d0f08e9c458",
+      "Domainname": "",
+      "User": "pwuser",
+      "AttachStdin": false,
+      "AttachStdout": true,
+      "AttachStderr": true,
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "ROTE_LEASE_SECONDS=30",
+        "ROTE_CRED_TENANT_A_PASSWORD=[redacted]",
+        "ROTE_HEALTH_FILE=/tmp/rote-worker-alive",
+        "ROTE_SHUTDOWN_GRACE_MS=30000",
+        "ROTE_CRED_TENANT_B_PASSWORD=[redacted]",
+        "ROTE_EVIDENCE_DIR=/evidence",
+        "ROTE_DATABASE_URL=[redacted]",
+        "ROTE_CRED_TENANT_B_USERNAME=[redacted]",
+        "ROTE_HEARTBEAT_SECONDS=10",
+        "ROTE_CRED_TENANT_C_USERNAME=[redacted]",
+        "ROTE_CRED_TENANT_C_PASSWORD=[redacted]",
+        "ROTE_METRICS_PORT=9464",
+        "OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318",
+        "OTEL_SERVICE_NAME=rote-worker",
+        "ROTE_CRED_TENANT_A_USERNAME=[redacted]",
+        "ROTE_BANK_FORWARD=bank:4100",
+        "ROTE_METRICS_HOST=0.0.0.0",
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG=C.UTF-8",
+        "LC_ALL=C.UTF-8",
+        "PLAYWRIGHT_BROWSERS_PATH=/ms-playwright",
+        "NODE_ENV=production",
+        "PLAYWRIGHT_VERSION=1.65.1"
+      ],
+      "Cmd": [
+        "node",
+        "dist/src/worker/main.js"
+      ],
+      "Healthcheck": {
+        "Test": [
+          "CMD",
+          "node",
+          "-e",
+          "const s=require('fs').statSync('/tmp/rote-worker-alive');process.exit(Date.now()-s.mtimeMs<120000?0:1)"
+        ],
+        "Interval": 5000000000,
+        "Timeout": 3000000000,
+        "StartPeriod": 20000000000,
+        "Retries": 6
+      },
+      "Image": "rote-fleet:local",
+      "Volumes": null,
+      "WorkingDir": "/app",
+      "Entrypoint": null,
+      "Labels": {
+        "com.docker.compose.config-hash": "193373e98b0d399a44f6e8970dc4e9a678724c0c3cd43253656b7730be71c306",
+        "com.docker.compose.container-number": "4",
+        "com.docker.compose.depends_on": "",
+        "com.docker.compose.image": "sha256:b3178b53694358d890c32758bd66358d43e628d1cae378d5c1c5e600e4714075",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project": "rote",
+        "com.docker.compose.project.config_files": "C:\\Users\\hp\\Downloads\\rote\\docker-compose.yml",
+        "com.docker.compose.project.working_dir": "C:\\Users\\hp\\Downloads\\rote",
+        "com.docker.compose.replace": "worker-4",
+        "com.docker.compose.service": "worker",
+        "com.docker.compose.version": "5.7.0",
+        "org.opencontainers.image.source": "https://github.com/microsoft/playwright",
+        "org.opencontainers.image.version": "1.65.1"
+      },
+      "StopTimeout": 45
+    },
+    "NetworkSettings": {
+      "SandboxID": "1fd597d213d49aebd63efb4ca0373df991ea83c344b1bf5298fe29c85e3e00b7",
+      "SandboxKey": "/var/run/docker/netns/1fd597d213d4",
+      "Ports": {},
+      "Networks": {
+        "rote_default": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": [
+            "rote-worker-4",
+            "worker"
+          ],
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "295aa25aa39f3a91ed3bde6c9606323577980f6b3c68fadedd5399b5e914cf1a",
+          "EndpointID": "256ba8749dfb07abf2d48840f578ec5ace4252a2a83dad6d61b0d948e43048a6",
+          "Gateway": "172.18.0.1",
+          "IPAddress": "172.18.0.11",
+          "MacAddress": "ce:e9:10:ec:aa:7d",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "rote-worker-4",
+            "worker",
+            "8d0f08e9c458"
+          ]
+        }
+      }
+    },
+    "ImageManifestDescriptor": {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:b3178b53694358d890c32758bd66358d43e628d1cae378d5c1c5e600e4714075",
+      "size": 3349,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    }
+  }
+]

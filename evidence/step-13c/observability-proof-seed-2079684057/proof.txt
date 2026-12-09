@@ -1,0 +1,14 @@
+Observability proof, seed 2079684057, out evidence\step-13c\observability-proof-seed-2079684057 (started 2026-12-09T22:59:02.984Z)
+stack up and empty: Grafana, Prometheus and Jaeger answer; Prometheus holds no rote_ series and no workers in the last hour
+dashboard watch: 4 workers alive at 2026-12-09T22:59:56.833Z
+credential gate, dashboard page text (917 chars): none
+dashboard screenshot at 2026-12-09T23:00:56.179Z: {"min_over_time(rote_workers_alive[51s])":3,"sum(increase(rote_recoveries_total[86s]))":1.0222545454545453}
+chaos child exited 0 (PASS)
+trace pick: 2 job(s) qualify by their rows, 2 by their trace too; 1 near job(s) rejected (pick.json)
+picked 5e424a93-4eb9-4a40-849c-78e763e955e7: killed 03bd91a12347-7-bea2 (rote-worker-1 at 27906 ms), verified by 054cc35b8a2b-7-cc11; Submit shown: false; 17 spans, 0 orphans
+credential gate, trace page text (1388 chars): none
+trace screenshot: http://127.0.0.1:16686/trace/9b0e26a305516458ef4ba6ac839df6c2
+credential gate, dashboard-during-chaos.png: 0 PNG text chunk(s), no credential value
+credential gate, trace-recovered-job.png: 0 PNG text chunk(s), no credential value
+evidence credential gate (D67): 25 file(s) under evidence\step-13c\observability-proof-seed-2079684057: none found
+RESULT: PASS (both screenshots taken from the run's own data)

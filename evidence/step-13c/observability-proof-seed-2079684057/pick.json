@@ -1,0 +1,80 @@
+{
+  "rules": "scripts/lib/proofPick.ts",
+  "picked": {
+    "jobId": "5e424a93-4eb9-4a40-849c-78e763e955e7",
+    "traceId": "9b0e26a305516458ef4ba6ac839df6c2",
+    "workerA": "03bd91a12347-7-bea2",
+    "workerB": "054cc35b8a2b-7-cc11",
+    "killedBy": {
+      "container": "rote-worker-1",
+      "tMs": 27906
+    },
+    "judgement": {
+      "ok": true,
+      "why": [],
+      "submitShown": false,
+      "spansOfA": 11,
+      "spans": 17,
+      "orphans": 0
+    }
+  },
+  "ranked": [
+    {
+      "jobId": "5e424a93-4eb9-4a40-849c-78e763e955e7",
+      "submitShown": false,
+      "spansOfA": 11
+    },
+    {
+      "jobId": "b6265b64-2b41-4785-9e9e-bb1178133ba9",
+      "submitShown": false,
+      "spansOfA": 11
+    }
+  ],
+  "candidatesByRows": [
+    {
+      "jobId": "b6265b64-2b41-4785-9e9e-bb1178133ba9",
+      "workerA": "054cc35b8a2b-7-ddd0",
+      "workerB": "8541a3cc3387-7-bb2a",
+      "killedBy": {
+        "container": "rote-worker-4",
+        "tMs": 21928
+      },
+      "trace": {
+        "ok": true,
+        "why": [],
+        "submitShown": false,
+        "spansOfA": 11,
+        "spans": 17,
+        "orphans": 0
+      }
+    },
+    {
+      "jobId": "5e424a93-4eb9-4a40-849c-78e763e955e7",
+      "workerA": "03bd91a12347-7-bea2",
+      "workerB": "054cc35b8a2b-7-cc11",
+      "killedBy": {
+        "container": "rote-worker-1",
+        "tMs": 27906
+      },
+      "trace": {
+        "ok": true,
+        "why": [],
+        "submitShown": false,
+        "spansOfA": 11,
+        "spans": 17,
+        "orphans": 0
+      }
+    }
+  ],
+  "rejectedByRows": [
+    {
+      "jobId": "94b2d20b-375b-4b1f-96a5-497d4f639645",
+      "why": [
+        "2 attempts (a resubmit, or no attempt): want exactly attempt 1",
+        "no T6.4 phase decided already_done (decisions: resubmitted)",
+        "other phases too (reconcile)",
+        "job succeeded/success, not succeeded/already_done"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "rules": "scripts/lib/proofPick.ts",
+  "picked": {
+    "jobId": "a0163ec9-0ec8-4349-9202-74667bfcf974",
+    "traceId": "41d78b03c4ddbd48421e3eb09f7eb5b0",
+    "workerA": "5eca0badcde4-7-bf47",
+    "workerB": "6149e51fe86b-7-9433",
+    "killedBy": {
+      "container": "rote-worker-4",
+      "tMs": 21891
+    },
+    "judgement": {
+      "ok": true,
+      "why": [],
+      "submitShown": true,
+      "spansOfA": 15,
+      "spans": 21,
+      "orphans": 0
+    }
+  },
+  "ranked": [
+    {
+      "jobId": "a0163ec9-0ec8-4349-9202-74667bfcf974",
+      "submitShown": true,
+      "spansOfA": 15
+    }
+  ],
+  "candidatesByRows": [
+    {
+      "jobId": "a0163ec9-0ec8-4349-9202-74667bfcf974",
+      "workerA": "5eca0badcde4-7-bf47",
+      "workerB": "6149e51fe86b-7-9433",
+      "killedBy": {
+        "container": "rote-worker-4",
+        "tMs": 21891
+      },
+      "trace": {
+        "ok": true,
+        "why": [],
+        "submitShown": true,
+        "spansOfA": 15,
+        "spans": 21,
+        "orphans": 0
+      }
+    }
+  ],
+  "rejectedByRows": [
+    {
+      "jobId": "cc86a273-467c-4749-bc93-7ff9675de1d5",
+      "why": [
+        "2 attempts (a resubmit, or no attempt): want exactly attempt 1",
+        "attempt 1 wrote no commit intent (killed before Submit)"
+      ]
+    }
+  ]
+}
