@@ -1,0 +1,9 @@
+# Recording rules (src/telemetry/names.ts RECORDING_RULES). A dead worker cannot report itself, so "workers alive"
+# is computed here from the scrapes: a killed worker drops out of the worker job's DNS discovery, a paused one fails
+# its scrape. `or vector(0)`: with every worker gone the sum is empty, and the panel should read 0, not "no data".
+groups:
+  - name: rote
+    interval: 5s
+    rules:
+      - record: rote_workers_alive
+        expr: sum(up{job="worker"}) or vector(0)

@@ -102,19 +102,19 @@ depends on the stack):
     (compose network only), the query UI and API on `16686`, published on `127.0.0.1:16686`.
   - In-memory storage, `max_traces: 10000`.
   - No gRPC, Thrift, Zipkin, sampling, MCP, expvar or zpages listeners. Its own metrics are off.
-  - `mem_limit: 300m`.
+  - `mem_limit: 200m` (idle 15 MiB).
 - **`prometheus`:**
   - `observability/prometheus/prometheus.yml`: scrape every 5 s. Job `worker` by `dns_sd_configs` on the name `worker`
     (Compose DNS returns every running replica), port 9464, refresh 5 s. Job `api` on `api:8080`.
   - `rules.yml`: `rote_workers_alive = sum(up{job="worker"}) or vector(0)`. A killed worker drops out of DNS, and a
     paused one fails its scrape: both lower the sum.
-  - Retention `2d` / `200MB`. UI on `127.0.0.1:9090`. `mem_limit: 300m`.
+  - Retention `2d` / `200MB`. UI on `127.0.0.1:9090`. `mem_limit: 256m` (idle 95 MiB).
 - **`grafana`:**
   - `observability/grafana/provisioning/` holds the datasource (`uid: rote-prometheus`, not editable) and the dashboard
     provider. `observability/grafana/dashboards/fleet.json` is the dashboard.
   - **Anonymous `Viewer`**, the login form and basic auth off, and no initial admin user. Nobody can log in, and there
     is no credential to leak. Local demo only: the README says so, and the port is loopback.
-  - Plugin preinstall, update checks, analytics and the news feed are off. `127.0.0.1:3000`. `mem_limit: 300m`.
+  - Plugin preinstall, update checks, analytics and the news feed are off. `127.0.0.1:3000`. `mem_limit: 512m`: Grafana 13 idles at 262 MiB, so 300m left no headroom (measured when the stack first came up).
 
 **The dashboard**, "rote fleet". The brief's panels come first, then the ones the reviewer listed:
 
@@ -137,7 +137,7 @@ The counters die with a killed worker, so every counter panel uses `rate`/`incre
 dashboard's description repeats the README's rule: these panels are for watching, and the evidence comes from the
 oracle.
 
-**Memory.** Limits: 4 × 700m (workers) + 3 × 300m = 3.7 GB against the VM's 3.83 GiB. Postgres, the bank and the API
+**Memory.** Limits: 4 × 700m (workers) + 200m + 256m + 512m = 3 768 MiB against the VM's 3 920 MiB (the config test checks the sum). Postgres, the bank and the API
 have no limit, as today. The measurement is in a chaos run with the full stack and 4 workers. It takes `docker stats`
 every 5 s, records each container's peak and the **sum over all `rote-*` containers at each sample** (its peak is the
 number), and checks `OOMKilled` on every container. The pass criterion is step-13.md section 6's: no OOM, and a total
