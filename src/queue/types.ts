@@ -64,6 +64,15 @@ export const JobRowSchema = z.object({
   reconcile_crashes: z.number().int().nonnegative(),
   /** 0008 (D59): the workers' reconcile pass gave up at the cap (R3); `rote reconcile --since` still re-reads the job. */
   reconcile_abandoned_at: z.date().nullable(),
+  /**
+   * 0009 (D68): the job's root span (the API's job.enqueue), set at enqueue; every span of the job hangs under it.
+   * NULL: a row from before 0009 (the synthetic root). Optional in the type so hand-built rows need not name it.
+   */
+  root_span_id: z
+    .string()
+    .regex(/^[0-9a-f]{16}$/)
+    .nullable()
+    .optional(),
 });
 export type JobRow = z.infer<typeof JobRowSchema>;
 

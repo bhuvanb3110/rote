@@ -126,6 +126,14 @@ describe("jobs constraints", () => {
     expect((await rejection(insertJob({ params: JSON.stringify([1, 2]) }))).code).toBe("23514");
   });
 
+  it("0009 (D68): root_span_id is NULL (a row from before 0009) or 16 lower-case hex, never all zeros", async () => {
+    expect(await insertJob()).toMatchObject({ root_span_id: null });
+    expect(await insertJob({ root_span_id: "00f067aa0ba902b7" })).toMatchObject({ root_span_id: "00f067aa0ba902b7" });
+    for (const bad of ["0000000000000000", "00F067AA0BA902B7", "00f067aa0ba902b", "00f067aa0ba902b7a", "not-a-span-id!!"]) {
+      expect(await rejection(insertJob({ root_span_id: bad })), bad).toEqual({ code: "23514", constraint: "jobs_root_span_id_format" });
+    }
+  });
+
   it("a tenant's max_concurrent stays within 1..100", async () => {
     expect((await rejection(pool.query("UPDATE tenants SET max_concurrent = 0 WHERE id = 'tenant-a'"))).code).toBe("23514");
     expect((await rejection(pool.query("INSERT INTO tenants (id, max_concurrent) VALUES ('Bad Id', 1)"))).code).toBe("23514");

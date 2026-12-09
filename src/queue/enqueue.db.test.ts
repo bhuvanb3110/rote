@@ -78,6 +78,9 @@ describe("enqueue", () => {
       lease_expires_at: null,
     });
     expect(job.trace_id).toMatch(/^[0-9a-f]{32}$/);
+    // 0009 (D68): the trace's root span id, chosen here so the API's job.enqueue span can adopt it.
+    expect(job.root_span_id).toMatch(/^[0-9a-f]{16}$/);
+    expect(job.root_span_id).not.toBe("0000000000000000");
     expect(job.memo_key).toBe(`rote-${job.id}`);
     expect(job.request_hash).toBe(computeRequestHash("tenant-a", "transfer", PARAMS));
   });
@@ -92,6 +95,9 @@ describe("enqueue", () => {
     });
     expect(again.created).toBe(false);
     expect(again.job.id).toBe(first.job.id);
+    // The re-send gets the first row's trace and root: one trace per job, however often it is sent.
+    expect(again.job.trace_id).toBe(first.job.trace_id);
+    expect(again.job.root_span_id).toBe(first.job.root_span_id);
     expect(await count()).toBe(1);
   });
 

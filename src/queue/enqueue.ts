@@ -158,9 +158,20 @@ export function newTraceId(): string {
   return randomBytes(16).toString("hex");
 }
 
+/**
+ * The job's root span id (0009, D68): 8 random bytes as 16 lowercase hex, never all zeros (the W3C invalid id).
+ * The API's job.enqueue span adopts it; every worker's spans hang under it.
+ */
+export function newRootSpanId(): string {
+  for (;;) {
+    const id = randomBytes(8).toString("hex");
+    if (id !== "0000000000000000") return id;
+  }
+}
+
 export const ENQUEUE_SQL = `
-INSERT INTO jobs (idempotency_key, request_hash, tenant_id, capability_id, params, max_attempts, trace_id, max_crashes)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+INSERT INTO jobs (idempotency_key, request_hash, tenant_id, capability_id, params, max_attempts, trace_id, max_crashes, root_span_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 ON CONFLICT (tenant_id, idempotency_key) DO UPDATE
   SET idempotency_key = EXCLUDED.idempotency_key   -- deliberate no-op: lock + return the committed row
 RETURNING *, (xmax = 0) AS created`;
@@ -183,6 +194,7 @@ export async function enqueue(db: Queryable, input: EnqueueInput): Promise<Enque
     input.maxAttempts ?? DEFAULT_MAX_ATTEMPTS,
     newTraceId(),
     input.maxCrashes ?? DEFAULT_MAX_CRASHES,
+    newRootSpanId(),
   ]);
   const { created, ...row } = rows[0] as Record<string, unknown> & { created: boolean };
   const job = JobRowSchema.parse(row);
