@@ -1,0 +1,92 @@
+[
+  {
+    "id": 1,
+    "job_id": "1cdb70c2-df21-4e5c-bb66-444dfdc98c14",
+    "fencing_token": 2,
+    "worker_id": "6b9444411a56-7-347f",
+    "reason": "lease_expired_in_committing",
+    "prior_status": null,
+    "started_at": "2026-12-09T08:44:40.679Z",
+    "ended_at": "2026-12-09T08:44:49.753Z",
+    "lookups": [
+      0,
+      0
+    ],
+    "decision": "resubmitted",
+    "error": "verified not committed (lookups [0,0]): resubmitting as attempt 2/3"
+  },
+  {
+    "id": 2,
+    "job_id": "c9021263-8af0-4566-99f6-7cfb26fd31a5",
+    "fencing_token": 2,
+    "worker_id": "2310c0444a2b-6-81f6",
+    "reason": "lease_expired_in_committing",
+    "prior_status": null,
+    "started_at": "2026-12-09T08:44:59.768Z",
+    "ended_at": "2026-12-09T08:45:29.784Z",
+    "lookups": null,
+    "decision": "crashed",
+    "error": "lease expired in verifying; recovered by 6b9444411a56-7-838f (T6.5 verify)"
+  },
+  {
+    "id": 3,
+    "job_id": "2f2db04d-19f6-4beb-a9f5-61318c1d7197",
+    "fencing_token": 2,
+    "worker_id": "1b52dc7050f2-8-17dc",
+    "reason": "lease_expired_in_committing",
+    "prior_status": null,
+    "started_at": "2026-12-09T08:45:14.156Z",
+    "ended_at": "2026-12-09T08:45:15.680Z",
+    "lookups": [
+      1
+    ],
+    "decision": "already_done",
+    "error": null
+  },
+  {
+    "id": 4,
+    "job_id": "c9021263-8af0-4566-99f6-7cfb26fd31a5",
+    "fencing_token": 3,
+    "worker_id": "6b9444411a56-7-838f",
+    "reason": "lease_expired_in_verifying",
+    "prior_status": null,
+    "started_at": "2026-12-09T08:45:29.784Z",
+    "ended_at": "2026-12-09T08:45:37.561Z",
+    "lookups": [
+      0,
+      0
+    ],
+    "decision": "resubmitted",
+    "error": "verified not committed (lookups [0,0]): resubmitting as attempt 2/3"
+  },
+  {
+    "id": 5,
+    "job_id": "1cdb70c2-df21-4e5c-bb66-444dfdc98c14",
+    "fencing_token": 4,
+    "worker_id": "2310c0444a2b-7-f6c9",
+    "reason": "reconcile",
+    "prior_status": null,
+    "started_at": "2026-12-09T08:45:51.579Z",
+    "ended_at": "2026-12-09T08:45:54.144Z",
+    "lookups": [
+      1
+    ],
+    "decision": "reconciled",
+    "error": null
+  },
+  {
+    "id": 6,
+    "job_id": "c9021263-8af0-4566-99f6-7cfb26fd31a5",
+    "fencing_token": 5,
+    "worker_id": "6b9444411a56-7-838f",
+    "reason": "reconcile",
+    "prior_status": null,
+    "started_at": "2026-12-09T08:46:39.506Z",
+    "ended_at": "2026-12-09T08:46:41.206Z",
+    "lookups": [
+      1
+    ],
+    "decision": "reconciled",
+    "error": null
+  }
+]

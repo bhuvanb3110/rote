@@ -188,3 +188,38 @@ required jobs. Not required in branch protection. The required `crash-matrix` jo
 7. `ci`: the `crash-matrix-telemetry-dead` workflow.
 8. `docs`: D68–D69 and amendments (D63 OTLP/JSON, D65 `run_end`, D66 CI), REPO_NOTES, this plan's "Built".
 9. `evidence`.
+
+## Built (2026-12-09)
+
+| Commit | What | `npm test` |
+| --- | --- | --- |
+| `69b310b` | step-13.md: the reviewer decisions on 13a and 12c | baseline on `main`: 73 files, 787/787 |
+| `8425a3a` | item 9: CI `test` on Node 26, `unit-node22`; D35 amendment | 73 / 787 |
+| `be9637e` | item 11: `worker-inspect.json` redacted; the evidence credential gate (scripts + CI); D67; REPO_NOTES with decision 8's assumptions | 74 / 793 |
+| `22b2faa` | this plan | (docs) |
+| `6ee0e9b` | 0009, `root_span_id` at enqueue, migration and schema tests | 74 / 794 |
+| `c422e0c` | the span seam (parents, forced ids), `jobTrace.ts`, the allowlists, replay's `run_end` confidence; +8 tests | 74 / 802 |
+| `913c9e7` | every worker and API span; `job.attempt.recovered`; `spans.db.test.ts` (mutant 15's guard); the API root's test | 75 / 809 (first run red: a load flake in `fleet.test.ts`, `evidence/step-13b/flakes.md`) |
+| `67f55d0` | the trace test | 76 / 810 |
+| `ee5213e` | mutant 15 | 76 / 810 (with the next commit's file) |
+| `7f01bd9` | the `crash-matrix-telemetry-dead` workflow | (the same run) |
+| `a7598b5` | D68, D69, amendments, REPO_NOTES, README | the final ×3: 76 / 810 each |
+| (evidence) | `evidence/step-13b/` | — |
+
+**The proof** (`evidence/step-13b/README.md`):
+- `npm test` ×3: 810/810 each;
+- the matrix 23/23 twice (telemetry off, and `--telemetry dead`);
+- the mutation check 16/16;
+- chaos seed 412432443 PASS (0 DUPLICATE, 0 LOST), with Compose's telemetry on for the workers and now the API.
+
+**Off-plan:**
+- **The holder-span rule.** The plan said each attempt and verify starts as a child of the root. Built, the
+  holder spans (`job.attempt`, `commit.verify`, `job.reconcile`) have deterministic ids, and the worker or recovery
+  whose write closed the row emits them (D68). Without that, a dead worker's exported children would be orphans, and
+  the trace test asks for none.
+- **The trace test runs in one process** (the in-memory exporter, as instructed), with a modelled death: a frozen pool
+  and spans not ended are dropped. The worker-process version is 13a's `crashSubmit.db.test.ts`.
+- **`spans.db.test.ts` was added** so that mutant 15's guard needs no browser, as the mutation-check CI job has none.
+- **The per-commit test runs ran in a second worktree.** The first attempt at 0009's run tested the wrong tree; it
+  was caught by its test count and rerun (`evidence/step-13b/README.md`).
+- **Found:** there are 37 pre-fix `worker-inspect.json` copies, not 36 (12c's own). None is edited.

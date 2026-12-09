@@ -1,0 +1,6 @@
+The worker image after Step 13b, built by the chaos run (npm run chaos: docker compose up -d --build) on a7598b5.
+
+before (Step 12c, evidence/step-12c/image.txt): rote-fleet:local sha256:00eb171a67a6...  size 3,752,774,474 bytes
+after  (Step 13b):                             rote-fleet:local sha256:b2d7b9f4f74e13577048a62c139b5c7952c992378987c6eba4dccf86ff67d0f9
+                                                created 2026-12-09T08:42:44.919278638Z
+                                                size 3,752,846,959 bytes   (+72,485 bytes: compiled code only; 13b adds no dependency)
