@@ -677,6 +677,12 @@ describe("observe (Step 13a): additive, synchronous, can never change a run", ()
     // Nothing from the run's params or the page is in any event.
     const text = JSON.stringify(events);
     for (const v of ["observe-order", "10001", "10002", "12.34", CREDS.password]) expect(text).not.toContain(v);
+    // Step 13b (D65 amendment): run_end carries the run's confidence, the very number the evidence log's result entry
+    // records (job.complete's `confidence` without an awaited read of the log in the job path).
+    const resultEntry = (await evidenceLog(result)).find((e) => e.kind === "result")!;
+    const runEnd = events[events.length - 1] as Extract<Event, { kind: "run_end" }>;
+    expect(runEnd.confidence).toBeTypeOf("number");
+    expect(runEnd.confidence).toBe(resultEntry.detail.confidence);
   }, 30_000);
 
   it("a business outcome: the step the run ended at ends 'exited', and run_end still comes last", async () => {

@@ -218,7 +218,15 @@ export async function runReplay(options: ReplayOptions): Promise<ReplayResult> {
     if (!options.observe || runEnded) return;
     runEnded = true;
     observeStepEnd(stepEnded);
-    emit({ kind: "run_end", screenshotRetries: surface.screenshotRetries, at: Date.now() });
+    // A run that returns a result ("exited") reports its confidence: the same pure computeRunConfidence the result's
+    // evidence entry records below, computed only when someone observes (D65 amendment, Step 13b).
+    let confidence: number | undefined;
+    try {
+      if (stepEnded === "exited") confidence = computeRunConfidence(stepConfidenceScores);
+    } catch {
+      confidence = undefined;
+    }
+    emit({ kind: "run_end", screenshotRetries: surface.screenshotRetries, ...(confidence === undefined ? {} : { confidence }), at: Date.now() });
   }
 
   async function runHook(name: "before" | "after", step: Step): Promise<void> {

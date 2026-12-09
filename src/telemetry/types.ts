@@ -32,6 +32,20 @@ export interface TelemetrySpan {
 export interface StartSpanOptions {
   /** The job's trace id (jobs.trace_id): 32 lower-case hex. Anything else gets a fresh random trace. */
   traceId: string;
+  /**
+   * The job's root span (jobs.root_span_id, 0009, D68): the parent when `parentSpanId` is not given. null / absent /
+   * invalid: 13a's synthetic root derived from the trace id (rows from before 0009).
+   */
+  rootSpanId?: string | null;
+  /** The parent span id (16 hex) in this trace: a holder span (jobTrace.ts). Default: the root. */
+  parentSpanId?: string;
+  /**
+   * This span's own id (16 hex): the job's root at enqueue, or a holder's deterministic id (jobTrace.ts). Default:
+   * random. An invalid id is ignored.
+   */
+  spanId?: string;
+  /** This span IS the trace's root (no parent): the API's job.enqueue of a new job. */
+  root?: boolean;
   attributes?: SpanAttributes;
   /** Epoch ms; default now. */
   startTime?: number;
