@@ -1,0 +1,287 @@
+// The two proof screenshots of Step 13c (docs/plans/step-13c.md section 5, D72), made from a canonical chaos run:
+//
+//   npm run observability-proof -- [--seed <n>] [--out evidence/step-13c/<dir>]
+//
+//   1. Jaeger, Prometheus and Grafana up; the chaos run (`scripts/chaos.ts --observability --keep-up`) as a child.
+//   2. DURING the run: Prometheus is polled until the fleet has been at 4 workers and then dipped below (a kill showed)
+//      AND recoveries rose; then the Grafana dashboard is screenshotted (dashboard-during-chaos.png), and the query
+//      answers acted on are saved beside it (dashboard-queries.json): the dip and the rise are numbers, not a reading
+//      of the picture. If the conditions never hold before the run ends, the script fails.
+//   3. AFTER the run (it must PASS): the trace's job is picked from the run's own rows and Jaeger's traces
+//      (scripts/lib/proofPick.ts): worker A killed after Submit, worker B's T6.4 verify found it already_done, the job
+//      finished without resubmitting, 1 ledger row, and a trace with no orphan span. Jaeger's trace page is
+//      screenshotted (trace-recovered-job.png) with the recovered attempt and the verify opened; pick.json says why
+//      every near candidate was or was not picked. No qualifying job: a non-zero exit (rerun with a new drawn seed).
+//   4. The credential gate on everything written: each page's text before its screenshot, each PNG's text chunks,
+//      screenshots.json's alt text, then every file under --out.
+//   5. The whole stack is stopped (the 8 GB laptop).
+import "dotenv/config";
+import { spawn } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { chromium, type Page } from "playwright";
+import { drawSeed } from "../src/chaos/schedule.js";
+import { argValue, createDocker, dockerEnv, FAKE_CREDS } from "./lib/compose.js";
+import { describeHits, envExampleCredentials, evidenceCredentialGate } from "./lib/evidenceRedaction.js";
+import { fetchJaegerTrace, type JaegerSpan } from "./lib/jaeger.js";
+import { pngTextChunks } from "./lib/pngText.js";
+import { judgeTrace, rankPicks, rowCandidates, type PickAttempt, type PickEvent, type PickJob, type PickPhase, type RowCandidate, type TraceJudgement } from "./lib/proofPick.js";
+
+const GRAFANA = "http://127.0.0.1:3000";
+const PROMETHEUS = "http://127.0.0.1:9090";
+const JAEGER = "http://127.0.0.1:16686";
+const WORKERS = 4;
+const VIEWPORT = { width: 1600, height: 1160 };
+
+const seed = argValue("seed") !== undefined ? Number(argValue("seed")) : drawSeed();
+if (!Number.isInteger(seed) || seed < 0) throw new Error("--seed must be a non-negative integer");
+const OUT = argValue("out") ?? path.join("evidence", "step-13c", `observability-proof-seed-${seed}`);
+const CHAOS_OUT = path.join(OUT, "chaos");
+
+const { docker } = createDocker(dockerEnv(WORKERS));
+const lines: string[] = [];
+function log(line: string): void {
+  console.log(line);
+  lines.push(line);
+}
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitOk(url: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    try {
+      const res = await fetch(url);
+      await res.arrayBuffer();
+      if (res.ok) return;
+    } catch {
+      // not up yet
+    }
+    if (Date.now() > deadline) throw new Error(`${url} did not answer 200 within ${timeoutMs} ms`);
+    await sleep(1000);
+  }
+}
+
+/** One instant PromQL value (the first series), or null when the result is empty. */
+async function promValue(query: string): Promise<number | null> {
+  const res = await fetch(`${PROMETHEUS}/api/v1/query?query=${encodeURIComponent(query)}`);
+  const body = (await res.json()) as { status: string; data?: { result?: Array<{ value: [number, string] }> } };
+  if (body.status !== "success") throw new Error(`PromQL failed: ${query}`);
+  const v = body.data?.result?.[0]?.value?.[1];
+  return v === undefined ? null : Number(v);
+}
+
+async function promRange(query: string, fromS: number, toS: number): Promise<unknown> {
+  const res = await fetch(`${PROMETHEUS}/api/v1/query_range?query=${encodeURIComponent(query)}&start=${fromS}&end=${toS}&step=5`);
+  return res.json();
+}
+
+/** The page's visible text must hold no credential value (checked before each screenshot is saved). */
+async function pageTextGate(page: Page, what: string, credentials: Record<string, string>): Promise<void> {
+  const text = await page.locator("body").innerText();
+  const hits = Object.entries(credentials).filter(([, v]) => v && text.includes(v)).map(([k]) => k);
+  if (hits.length > 0) throw new Error(`credential values on the ${what} page (${hits.join(", ")}): not saved`);
+  log(`credential gate, ${what} page text (${text.length} chars): none`);
+}
+
+/** Every dashboard panel loaded: 13 panel headers, no loading bar, then a settle for the canvases to paint. */
+async function waitForDashboard(page: Page): Promise<void> {
+  const deadline = Date.now() + 60_000;
+  for (;;) {
+    const headers = await page.locator('[data-testid^="data-testid Panel header"]').count();
+    const loading = await page.locator('[aria-label="Panel loading bar"], [data-testid="Panel loading bar"]').count();
+    if (headers >= 13 && loading === 0) break;
+    if (Date.now() > deadline) throw new Error(`dashboard not loaded: ${headers} panel headers, ${loading} loading`);
+    await sleep(500);
+  }
+  await sleep(5000);
+}
+
+async function readJson<T>(file: string): Promise<T> {
+  return JSON.parse(await readFile(file, "utf8")) as T;
+}
+
+async function main(): Promise<void> {
+  await mkdir(OUT, { recursive: true });
+  const credentials = { ...(await envExampleCredentials()), ...FAKE_CREDS };
+  log(`Observability proof, seed ${seed}, out ${OUT} (started ${new Date().toISOString()})`);
+
+  // 1. The stack, then the chaos child.
+  await docker(["compose", "--profile", "observability", "up", "-d", "jaeger", "prometheus", "grafana"]);
+  await Promise.all([waitOk(`${GRAFANA}/api/health`, 180_000), waitOk(`${PROMETHEUS}/-/ready`, 180_000), waitOk(`${JAEGER}/`, 180_000)]);
+  log("stack up: Grafana, Prometheus and Jaeger answer");
+  const startedAt = Date.now();
+  const tsxCli = path.resolve("node_modules", "tsx", "dist", "cli.mjs");
+  const child = spawn(process.execPath, [tsxCli, "scripts/chaos.ts", "--seed", String(seed), "--observability", "--keep-up", "--out", CHAOS_OUT], {
+    stdio: "inherit",
+    env: process.env,
+  });
+  let childExit: number | null = null;
+  const childDone = new Promise<number>((resolve) => child.on("exit", (code) => resolve((childExit = code ?? 1))));
+
+  // 2. The dashboard during the run.
+  const browser = await chromium.launch();
+  try {
+    let fourAt: number | null = null;
+    let answers: Record<string, unknown> | null = null;
+    while (childExit === null) {
+      await sleep(5000);
+      try {
+        const alive = await promValue("rote_workers_alive");
+        if (fourAt === null && alive === WORKERS) {
+          fourAt = Date.now();
+          log(`dashboard watch: ${WORKERS} workers alive at ${new Date(fourAt).toISOString()}`);
+        }
+        if (fourAt === null) continue;
+        const since = `${Math.max(10, Math.ceil((Date.now() - fourAt) / 1000))}s`;
+        const sinceStart = `${Math.ceil((Date.now() - startedAt) / 1000)}s`;
+        const minAlive = await promValue(`min_over_time(rote_workers_alive[${since}])`);
+        const recoveries = await promValue(`sum(increase(rote_recoveries_total[${sinceStart}]))`);
+        if (minAlive !== null && minAlive < WORKERS && recoveries !== null && recoveries >= 1) {
+          answers = { at: new Date().toISOString(), fourWorkersAt: new Date(fourAt).toISOString(), queries: { [`min_over_time(rote_workers_alive[${since}])`]: minAlive, [`sum(increase(rote_recoveries_total[${sinceStart}]))`]: recoveries } };
+          break;
+        }
+      } catch (err) {
+        log(`dashboard watch: ${(err as Error).message}`);
+      }
+    }
+    if (!answers) throw new Error("the run ended before the dashboard showed a kill (workers alive < 4) and a recovery: no dashboard screenshot");
+    const page = await browser.newPage({ viewport: VIEWPORT });
+    const from = startedAt - 60_000;
+    const url = `${GRAFANA}/d/rote-fleet?from=${from}&to=now&kiosk`;
+    await page.goto(url, { waitUntil: "networkidle" });
+    await waitForDashboard(page);
+    await pageTextGate(page, "dashboard", credentials);
+    const dashPng = path.join(OUT, "dashboard-during-chaos.png");
+    await page.screenshot({ path: dashPng });
+    const shotAt = new Date().toISOString();
+    const nowS = Math.floor(Date.now() / 1000);
+    const series = {
+      workersAlive: await promRange("rote_workers_alive", Math.floor(from / 1000), nowS),
+      recoveriesByResultAndKind: await promRange("sum by (result, kind) (increase(rote_recoveries_total[5m]))", Math.floor(from / 1000), nowS),
+      workerCrashesByKind: await promRange("sum by (kind) (increase(rote_worker_crashes_total[5m]))", Math.floor(from / 1000), nowS),
+    };
+    await writeFile(path.join(OUT, "dashboard-queries.json"), JSON.stringify({ url, screenshotAt: shotAt, conditions: answers, series }, null, 2));
+    log(`dashboard screenshot at ${shotAt}: ${JSON.stringify(answers.queries)}`);
+    await page.close();
+
+    // 3. The run must pass; then the trace's job.
+    const code = await childDone;
+    log(`chaos child exited ${code}${code === 0 ? " (PASS)" : code === 3 ? " (PASS WITH AN ATTRIBUTED ESCALATION)" : " (FAIL)"}`);
+    if (code !== 0 && code !== 3) throw new Error(`the chaos run did not pass (exit ${code}); see ${CHAOS_OUT}/check.txt`);
+    const jobs = await readJson<PickJob[]>(path.join(CHAOS_OUT, "jobs.json"));
+    const attempts = await readJson<PickAttempt[]>(path.join(CHAOS_OUT, "attempts.json"));
+    const phases = await readJson<PickPhase[]>(path.join(CHAOS_OUT, "verifications.json"));
+    const ledger = (await readJson<{ entries: Array<{ memo: string }> }>(path.join(CHAOS_OUT, "ledger.json"))).entries;
+    const events = (await readFile(path.join(CHAOS_OUT, "events.jsonl"), "utf8"))
+      .split("\n")
+      .filter((l) => l.trim())
+      .map((l) => JSON.parse(l) as PickEvent);
+    const hostnameOfReplica = new Map<number, string>();
+    for (let i = 1; i <= WORKERS; i += 1) hostnameOfReplica.set(i, (await docker(["inspect", "--format", "{{.Config.Hostname}}", `rote-worker-${i}`])).trim());
+    const { candidates, rejected } = rowCandidates({ jobs, attempts, phases, ledger, events, hostnameOfReplica });
+    const judged: Array<RowCandidate & { judgement: TraceJudgement; raw: unknown; spans: JaegerSpan[] }> = [];
+    for (const c of candidates) {
+      const got = await fetchJaegerTrace(JAEGER, c.traceId);
+      const spans = got?.spans ?? [];
+      const judgement = got ? judgeTrace(c, spans) : { ok: false, why: ["no trace in Jaeger"], submitShown: false, spansOfA: 0, spans: 0, orphans: 0 };
+      judged.push({ ...c, judgement, raw: got?.raw, spans });
+    }
+    const ranked = rankPicks(judged);
+    const picked = ranked[0];
+    await writeFile(
+      path.join(OUT, "pick.json"),
+      JSON.stringify(
+        {
+          rules: "scripts/lib/proofPick.ts",
+          picked: picked ? { jobId: picked.jobId, traceId: picked.traceId, workerA: picked.workerA, workerB: picked.workerB, killedBy: picked.killedBy, judgement: picked.judgement } : null,
+          ranked: ranked.map((r) => ({ jobId: r.jobId, submitShown: r.judgement.submitShown, spansOfA: r.judgement.spansOfA })),
+          candidatesByRows: judged.map((j) => ({ jobId: j.jobId, workerA: j.workerA, workerB: j.workerB, killedBy: j.killedBy, trace: j.judgement })),
+          rejectedByRows: rejected,
+        },
+        null,
+        2,
+      ),
+    );
+    log(`trace pick: ${candidates.length} job(s) qualify by their rows, ${ranked.length} by their trace too; ${rejected.length} near job(s) rejected (pick.json)`);
+    if (!picked) throw new Error("no job qualifies for the trace screenshot: rerun with a new drawn seed (plan section 5)");
+    log(`picked ${picked.jobId}: killed ${picked.workerA} (${picked.killedBy.container} at ${picked.killedBy.tMs} ms), verified by ${picked.workerB}; Submit shown: ${picked.judgement.submitShown}; ${picked.judgement.spans} spans, 0 orphans`);
+    await writeFile(path.join(OUT, "trace-recovered-job.json"), JSON.stringify(picked.raw, null, 2));
+    await writeFile(
+      path.join(OUT, "job-rows.json"),
+      JSON.stringify(
+        {
+          job: jobs.find((j) => j.id === picked.jobId),
+          attempts: attempts.filter((a) => a.job_id === picked.jobId),
+          phases: phases.filter((p) => p.job_id === picked.jobId),
+          ledgerRows: ledger.filter((r) => r.memo === jobs.find((j) => j.id === picked.jobId)!.memo_key),
+          kill: events.find((e) => e.kind === "kill" && (e.heldJobs ?? []).some((h) => h.id === picked.jobId)),
+        },
+        null,
+        2,
+      ),
+    );
+
+    // The trace page: the recovered attempt and the verify opened (their tags show commit_intent, synthesized,
+    // decision). A selector that fails fails the step; a half-loaded page is never saved.
+    const tracePage = await browser.newPage({ viewport: { width: 1600, height: 1400 } });
+    await tracePage.goto(`${JAEGER}/trace/${picked.traceId}`, { waitUntil: "networkidle" });
+    await tracePage.getByText("job.attempt.recovered", { exact: true }).first().waitFor({ timeout: 30_000 });
+    for (const name of ["job.attempt.recovered", "commit.verify"]) {
+      await tracePage.getByText(name, { exact: true }).first().click();
+      await sleep(500);
+    }
+    await sleep(1500);
+    await pageTextGate(tracePage, "trace", credentials);
+    const tracePng = path.join(OUT, "trace-recovered-job.png");
+    // Clipped just below the last span row (each row starts with its service name), not the empty page below.
+    const lastRow = await tracePage.getByText(/^rote-(worker|api)$/).last().boundingBox();
+    if (!lastRow) throw new Error("the trace page shows no span row");
+    await tracePage.screenshot({ path: tracePng, fullPage: true, clip: { x: 0, y: 0, width: 1600, height: Math.ceil(lastRow.y + lastRow.height + 24) } });
+    log(`trace screenshot: ${JAEGER}/trace/${picked.traceId}`);
+    await tracePage.close();
+
+    // 4. The credential gate: PNG text chunks, the alt texts, then every file under OUT.
+    const shots = [
+      {
+        file: "dashboard-during-chaos.png",
+        alt: `Grafana "rote fleet" dashboard during chaos run seed ${seed}: workers alive dips below 4 as workers are killed and restarted, and recoveries by result and kind rise.`,
+        url,
+        takenAt: shotAt,
+      },
+      {
+        file: "trace-recovered-job.png",
+        alt: `Jaeger trace of one job from chaos run seed ${seed}: worker A was killed after Submit (its attempt recovered and synthesized), worker B's T6.4 verify found the transfer already done, and the job completed without resubmitting.`,
+        url: `${JAEGER}/trace/${picked.traceId}`,
+        jobId: picked.jobId,
+      },
+    ];
+    for (const s of shots) {
+      const chunks = pngTextChunks(await readFile(path.join(OUT, s.file)));
+      const leaked = chunks.filter((c) => Object.values(credentials).some((v) => v && (c.text.includes(v) || c.keyword.includes(v))));
+      if (leaked.length > 0) throw new Error(`credential values in ${s.file}'s PNG text chunks`);
+      log(`credential gate, ${s.file}: ${chunks.length} PNG text chunk(s)${chunks.length ? ` (${chunks.map((c) => c.keyword).join(", ")})` : ""}, no credential value`);
+      if (Object.values(credentials).some((v) => v && s.alt.includes(v))) throw new Error(`credential values in ${s.file}'s alt text`);
+    }
+    await writeFile(path.join(OUT, "screenshots.json"), JSON.stringify(shots, null, 2));
+    const gate = await evidenceCredentialGate(OUT, FAKE_CREDS, new Set(["proof.txt"]));
+    log(`evidence credential gate (D67): ${gate.scanned} file(s) under ${OUT}: ${gate.hits.length === 0 ? "none found" : `FOUND in ${describeHits(gate.hits).join("; ")}`}`);
+    if (gate.hits.length > 0) throw new Error("credential values in the evidence written");
+    log("RESULT: PASS (both screenshots taken from the run's own data)");
+  } finally {
+    await browser.close().catch(() => undefined);
+    if (childExit === null) {
+      child.kill();
+      await childDone.catch(() => undefined);
+    }
+    // 5. Everything down.
+    await docker(["compose", "stop", "worker", "api", "bank", "jaeger", "prometheus", "grafana"]).catch((err) => log(`stop: ${(err as Error).message}`));
+    await writeFile(path.join(OUT, "proof.txt"), lines.join("\n") + "\n");
+  }
+}
+
+main().catch(async (err) => {
+  log(`ERROR: ${(err as Error).stack ?? String(err)}`);
+  log("RESULT: FAIL");
+  await writeFile(path.join(OUT, "proof.txt"), lines.join("\n") + "\n").catch(() => undefined);
+  process.exitCode = 1;
+});
