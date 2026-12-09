@@ -1,0 +1,72 @@
+# The crash-point matrix with telemetry ON and pointed at a dead collector (step-13.md reviewer decision 7, 2026-12-09;
+# D66 amendment). The proof that telemetry never changes behaviour, on Linux with real signals: every worker exports
+# OTLP to a closed port and serves /metrics, and all 23 scenarios must still end as --expect step-10 says.
+#
+# NOT a required check, and not part of ci.yml: the required crash-matrix job stays one invocation. It runs
+#   - nightly (schedule runs on the default branch only);
+#   - on demand (workflow_dispatch);
+#   - on pull requests whose changes touch src/telemetry/** (a path filter applies to a whole workflow, so it lives in
+#     its own file).
+# Actions pinned by commit SHA, as in ci.yml (D35 amendment).
+name: crash-matrix-telemetry-dead
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    branches: ["main", "fleet/**"]
+    paths: ["src/telemetry/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crash-matrix-telemetry-dead-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  crash-matrix-telemetry-dead:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: rote
+          POSTGRES_PASSWORD: rote_dev_only
+          POSTGRES_DB: rote
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rote -d rote" --health-interval 2s
+          --health-timeout 3s --health-retries 30
+    env:
+      ROTE_TEST_DATABASE_URL: postgres://rote:rote_dev_only@127.0.0.1:55432/rote_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: crash-point matrix, telemetry on and dead
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run crash-matrix -- --lease-seconds 5 --heartbeat-seconds 2 --expect step-10 --reconcile-margin-seconds 5 --drain-timeout 90s --telemetry dead --out crash-matrix-report 2>&1 | tee crash-matrix-stdout.txt
+      # The report CI just wrote holds no ROTE_CRED_* value (D67).
+      - name: evidence credential gate (the matrix report)
+        run: npm run check:evidence-creds -- --dir crash-matrix-report
+      - if: always()
+        name: matrix to the job summary
+        shell: bash
+        run: cat crash-matrix-report/matrix.md >> "$GITHUB_STEP_SUMMARY" || echo "no matrix.md" >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crash-matrix-telemetry-dead-report
+          path: |
+            crash-matrix-report/
+            crash-matrix-stdout.txt
+          if-no-files-found: warn
