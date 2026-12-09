@@ -2583,6 +2583,20 @@ could make a call slow, throw, or keep the process alive ends inside `otel.ts`, 
 
 **Date.** 2026-11-19
 
+**Amendment (Step 13b, 2026-12-09; step-13.md reviewer decisions 1, 3 and 4 on 13a): accepted as built, and
+documented.**
+- **OTLP over JSON is accepted.**
+  - `@opentelemetry/exporter-trace-otlp-http` sends OTLP/HTTP with a JSON body to `<endpoint>/v1/traces`.
+  - step-13.md section 3 said HTTP/protobuf, but it named this package. The proto exporter would add `protobufjs` to
+    the image.
+  - Jaeger v2 accepts both on 4318, so 13c needs nothing different.
+- **The timing criterion is accepted:** every call's median under 1 ms, and every call under 1 s, against exporters
+  that hang 5 s.
+- **A hanging collector logs a rate-limited warning, not an error.** It is the same `telemetry: degraded` line, at
+  most once per 60 s.
+- **13b's span seam** (D68): `StartSpanOptions` gains `rootSpanId`, `parentSpanId`, `spanId` and `root`. Ids are
+  forced through a one-shot `IdGenerator`. Without them a span behaves as in 13a.
+
 ## D64: Metrics: `rote_` names, counted where the state changes, and the API's DB gauges on a dedicated pool
 
 (Step 13a; step-13.md section 5; reviewer decisions 2 and 4, 2026-11-19.)
@@ -2678,6 +2692,15 @@ it already waited for.
 
 **Date.** 2026-11-19
 
+**Amendment (Step 13b, 2026-12-09): `run_end` carries the run's confidence.**
+- `run_end` gains an optional `confidence`. For a run that returns a result it is the same pure
+  `computeRunConfidence(stepConfidenceScores)` that the evidence log's result entry records. It is absent for a run
+  that threw.
+- It is computed inside `observeRunEnd`, which returns at once without `observe`, so a run without an observer runs
+  no new code.
+- The worker puts it on `job.complete` (D69) instead of reading the evidence log back in the job path.
+- Test: `fleet.test.ts`'s full transfer asserts it equals the log's number.
+
 ## D66: The equivalence test, in two halves; the crash matrix's `--telemetry dead`; Compose turns telemetry on
 
 (Step 13a; step-13.md section 7 row 3; the reviewer's 13a instruction pulled the equivalence test and the matrix flag
@@ -2725,6 +2748,26 @@ forward from 13b.)
 with collectors that fail in the two ways real ones do: refused at once, and silent forever.
 
 **Date.** 2026-11-19
+
+**Amendment (Step 13b, 2026-12-09; step-13.md reviewer decisions 2 and 7 on 13a): the dead-collector matrix in its
+own CI workflow; mutant 15.**
+- **The crash modes running one after another is accepted.**
+- **CI:**
+  - There is no second invocation in the required `crash-matrix` job.
+  - A new workflow, `.github/workflows/crash-matrix-telemetry-dead.yml`, has one job, **`crash-matrix-telemetry-dead`**.
+    It runs the same matrix with `--telemetry dead`, then the evidence credential gate (D67) on its report.
+  - It runs nightly, on `workflow_dispatch`, and on pull requests to `main` / `fleet/**` whose changes touch
+    `src/telemetry/**`.
+  - It is a separate workflow because `on.pull_request.paths` filters a whole workflow, and the required jobs must
+    run on every PR.
+  - It is not required in branch protection.
+- **Mutant 15** (`15-await-flush-after-commit-intent.patch`): the worker `await`s `telemetry.flush(2000)` right after
+  `commit.intent`.
+  - It is caught by `src/worker/spans.db.test.ts`. Against a telemetry whose flush never resolves, the commit-intent
+    hook must return within 1.5 s, and the job path must call `flush` zero times.
+  - That test needs Postgres and no browser, as the `mutation-check` job has. The target is 16/16.
+- **13b's spans ride the equivalence test unchanged:** the four modes now carry every section 4 span, and the
+  in-memory mode checks each one against its allowlist.
 
 ## D67: The harnesses redact the workers' environment by an allowlist, and a gate fails any new evidence that holds a `.env.example` credential value
 
@@ -2788,5 +2831,138 @@ else, and it passes on 12c's committed crash-matrix report (274 files).
 
 **Why.** The harness is where the environment turns into a file, so the redaction goes there. The gate catches what
 the redaction misses, before the evidence can be committed.
+
+**Date.** 2026-12-09
+
+## D68: One trace per job: the root is chosen at enqueue, and a holder span's deterministic id is emitted by whoever closed its row
+
+(Step 13b; `docs/plans/step-13b.md` section 2; step-13.md section 4 and reviewer decision 1.)
+
+**Context.**
+- Every span of a job must land in one trace, across the API, attempts and workers.
+- A killed worker never ends its open spans. Its finished ones may or may not have been exported: the batch delay is
+  500 ms, and the kill comes whenever it comes.
+- A span whose parent is missing is an orphan, which Jaeger shows as a broken trace.
+
+**Decision.**
+- **The root.** Migration `0009_trace_root.sql`: `jobs.root_span_id` (16 hex, CHECKed, NULL before 0009).
+  - `enqueue` generates it in its one INSERT, like `trace_id`.
+  - The API's `job.enqueue` span adopts it, as a root span with the row's trace id (forced ids, below). A re-send's
+    span is a child of that root, `deduplicated=true`.
+  - The plan said the span would write its own id into the row. Choosing the id first means nothing is read back from
+    telemetry (rule 8), and the row has a root even when the API's tracing is off.
+- **Holder spans have deterministic ids:**
+  - `job.attempt` = SHA-256 prefix of (`attempt`, `trace_id`, the attempt's fencing token);
+  - `commit.verify` / `job.reconcile` = the same over (`phase`, `trace_id`, the phase's token)
+    (`src/telemetry/jobTrace.ts`).
+  - Children (steps, intent, lookups, completion) hang under that id from the start, as a remote parent. The holder
+    span itself is emitted at the end, with its recorded start.
+- **Whoever closed the row emits it.**
+  - The live holder emits it with the deterministic id only if its own fenced write closed the row: T4/T5 the attempt
+    row, T7/T8 the phase row, R2 the reconcile's.
+  - The recovering worker emits it only if its own transaction closed the row `crashed`, after that transaction
+    committed. It uses the dead holder's id and `synthesized=true`:
+    - `job.attempt.recovered` (T6.1/T6.2/T6.4/T6.6 from `running`/`committing`);
+    - a `commit.verify` (T6.5/T6.6 from `verifying`);
+    - a `job.reconcile` (a re-claim or R3 that closed a dead reconciler).
+  - Its times are the database's: the row's `started_at` and the `lease_expires_at` that T6.0 read. Its attributes are
+    the dead holder's worker, token, attempt, whether it wrote an intent, and the T6 label.
+  - Fencing lets exactly one write close a row, so each deterministic id is emitted at most once. A holder that did
+    not close its row (lease lost, `illegal_transition`, stopped) emits its own view under a fresh id, with the event
+    `lease.lost` or `illegal_transition`.
+- **The SQL changes are reads only:**
+  - `CLAIM_EXPIRED_SQL` and the reconcile claim select `trace_id`, `root_span_id` and `lease_expires_at`;
+  - `CLOSE_DEAD_ATTEMPT_SQL`, `CLOSE_DEAD_PHASE_SQL` and `CLOSE_DEAD_RECONCILE_SQL` return the closed row;
+  - `PICK_JOB_SQL` returns `ready_at` (`queue_wait_ms`), through a new `dequeueWithInfo`.
+  - No `WHERE`, `SET` or lock changed. The model (D39) and the mutation patches are untouched.
+- **Forced ids** (`otel.ts`): a one-shot `IdGenerator` is set right before the synchronous `Tracer.startSpan` and
+  cleared right after it. OTel draws both ids inside that call, so nothing can interleave. An invalid id is ignored.
+
+**Known gap:** a kill inside the export window *after* a holder's own closing write loses the holder span. Nothing
+synthesizes it, because the row is already closed, so its exported children show a missing parent. The crash
+matrix's `after-complete` point is that kill. The job's rows and the evidence still say what happened.
+
+**Tests:**
+- `src/worker/spans.db.test.ts` (6, no browser):
+  - one attempt's tree;
+  - mutant 15's guard;
+  - a worker dead after its intent, recovered at T6.4, plus the worst case (nothing exported);
+  - a dead verifier;
+  - a lease-lost zombie (a fresh id, `lease.lost`, no id twice);
+  - a dead reconciler.
+- `src/worker/trace.db.test.ts`: the trace test, through the API, in a real browser.
+- `asyncApi.db.test.ts`: the root and a re-send's child.
+- `telemetry.test.ts`: roots, parents, forced ids.
+
+**Alternatives considered.**
+- **No migration, the synthetic root only:** reviewer decision 1 chose 0009.
+- **The span writes its id into the row:** that reads telemetry back into the request path (rule 8).
+- **Random holder ids, children under the root:** no orphans, but no structure: a trace of 40 siblings.
+- **Children under the root, with an attempt span alongside:** the steps would not show under the attempt that ran
+  them.
+- **Flush right after the intent,** so the dead worker's spans always arrive: that is mutant 15, a behaviour change
+  in the job path.
+- **The recovering worker re-emits the dead worker's children:** it cannot know which steps ran, and a duplicate id
+  is worse than a missing span.
+
+**Why.** "Who closed the row" is already decided by the fencing token in one fenced write, so tying the span to it
+adds no new coordination and cannot disagree with the database.
+
+**Date.** 2026-12-09
+
+## D69: The span catalogue: section 4's spans, an allowlist each, the client's key as a SHA-256 prefix, and confidence from replay
+
+(Step 13b; `docs/plans/step-13b.md` section 3; reviewer decision 3.)
+
+**Decision.**
+- **Section 4's spans, each with its allowlist in `names.ts`:**
+  - `job.enqueue`, `job.dequeue`, `job.attempt`, `browser.acquire`, `capability.step`;
+  - `commit.intent`, `commit.verify`, `verify.lookup`;
+  - `job.recover`, `job.attempt.recovered`;
+  - `job.reconcile`, `reconcile.lookup`;
+  - `job.complete`.
+
+  The events are `lease.lost`, `illegal_transition` and `screenshot.retry`.
+- **`commit.intent`** carries:
+  - `idempotency_key` = `sha256:` + the first 16 hex of SHA-256(the client's Idempotency-Key), never the key;
+  - `memo_key` raw (reviewer decision 3);
+  - the token, and `result` (`written` / `fenced` / `unknown`).
+- **No span carries** a param, an amount, a member id, a credential, the raw key, a URL, page text or an error
+  message. The memo appears only as `commit.intent.memo_key`. 13a's value rule still applies on top: numbers,
+  booleans and identifiers only.
+- **`commit.verify.result`** is what the history said, mapped from the D43 decision: `already_done`; `not_found`
+  ([0, 0]: resubmitted, exhausted, not committed final); `ambiguous` (escalated); `unavailable` (deferred). The exact
+  `decision` and `outcome` are attributes too. A phase that did not decide says `lease_lost`, `stopped`,
+  `illegal_transition` or (synthesized) `crashed`.
+- **`job.complete.confidence` comes from replay** (D65 amendment): `run_end` carries the run's confidence, the same
+  pure `computeRunConfidence` the evidence log's result entry records, computed only when `observe` is set.
+  Reading it back from the log would be an awaited file read in the job path.
+- **`browser.acquire`** times the worker's `getBrowser()` (its one browser, relaunched if dead, D13). The context
+  itself opens inside replay.
+- **`queue_wait_ms`** = lease − `COALESCE(not_before, updated_at)`: from the job's due time after a backoff, else
+  from its enqueue or requeue.
+- **The API** (`catalog serve --queue`) builds its telemetry from the environment for traces (`--metrics` still gates
+  metrics). It flushes once, capped at 2 s, after the server closes on SIGTERM. Compose gives it
+  `OTEL_EXPORTER_OTLP_ENDPOINT`, unresolvable until 13c.
+
+**Tests.**
+- `redaction.test.ts` (+4):
+  - every section 4 span has an allowlist and nothing else has one;
+  - no allowlist names a forbidden key;
+  - every span, offered params, credentials, memo, raw key, URL and error, exports none of them;
+  - `commit.intent`'s digest.
+- `spans.db.test.ts` and the trace test apply the same check to every span they produce.
+- The equivalence test (13a) checks the new spans against their allowlists in its in-memory mode.
+- `fleet.test.ts`: `run_end`'s confidence equals the evidence log's.
+
+**Alternatives considered.**
+- **The raw key** (the brief's wording): reviewer decision 3 chose the prefix.
+- **A 64-hex full digest:** longer than the attribute rule's 64 characters with the prefix, and 64 bits already
+  identify a key within a tenant.
+- **`readRunConfidence` after the run, not awaited:** a file read racing the next job, for one attribute.
+- **`confidence` on a separate span:** `job.complete` is where the brief's dashboard looks.
+
+**Why.** The allowlist is the only thing that can't leak what it was never told to copy. Every new attribute is a
+decision recorded in one file, checked by a test that offers every span everything a careless caller could give it.
 
 **Date.** 2026-12-09
