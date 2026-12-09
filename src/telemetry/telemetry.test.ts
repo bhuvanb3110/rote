@@ -13,6 +13,12 @@ import { describe, expect, it } from "vitest";
 import {
   NO_TELEMETRY,
   OtelTelemetry,
+  attemptSpanId,
+  holderSpanId,
+  idempotencyKeyDigest,
+  isSpanId,
+  jobTraceOf,
+  phaseSpanId,
   syntheticRootSpanId,
   telemetrySettingsFromEnv,
   telemetryShutdownCapMs,
@@ -260,6 +266,68 @@ describe("spans", () => {
     expect(s).toMatchObject({ name: "capability.step", traceId: TRACE, parentSpanId: syntheticRootSpanId(TRACE), events: ["screenshot.retry"] });
     expect(s!.attributes).toEqual({ step_index: 3, step_id: "step-03", irreversible: false, locator_strategy: "roleName", retries: 0 });
     await t.shutdown(100);
+  });
+
+  // Step 13b (D68): one trace per job. The root is jobs.root_span_id (job.enqueue adopts it), holder spans have
+  // deterministic ids, and children hang under an explicit parent.
+  const ROOT = "a1b2c3d4e5f60718";
+  const HOLDER = attemptSpanId(TRACE, 7);
+
+  it("a root span (job.enqueue) takes the job's trace id and the forced root id, and has no parent", async () => {
+    const t = new OtelTelemetry({ serviceName: "rote-api", traces: { kind: "memory" }, metrics: false });
+    t.startSpan("job.enqueue", { traceId: TRACE, root: true, spanId: ROOT, attributes: { job_id: "j1", deduplicated: false } }).end();
+    await t.flush(1000);
+    const [s] = t.finishedSpans();
+    expect(s).toMatchObject({ name: "job.enqueue", traceId: TRACE, spanId: ROOT, parentSpanId: undefined });
+    await t.shutdown(100);
+  });
+
+  it("a span hangs under the job's root (rootSpanId), or an explicit parent, or the synthetic root when the row has none", async () => {
+    const t = new OtelTelemetry({ serviceName: "rote-worker", instanceId: "w-1", traces: { kind: "memory" }, metrics: false });
+    t.startSpan("job.recover", { traceId: TRACE, rootSpanId: ROOT }).end();
+    t.startSpan("commit.intent", { traceId: TRACE, rootSpanId: ROOT, parentSpanId: HOLDER }).end();
+    t.startSpan("job.recover", { traceId: TRACE, rootSpanId: null }).end();
+    t.startSpan("job.recover", { traceId: TRACE, rootSpanId: "not-a-span-id" }).end();
+    await t.flush(1000);
+    const spans = t.finishedSpans();
+    expect(spans.map((s) => [s.name, s.traceId, s.parentSpanId])).toEqual([
+      ["job.recover", TRACE, ROOT],
+      ["commit.intent", TRACE, HOLDER],
+      ["job.recover", TRACE, syntheticRootSpanId(TRACE)],
+      ["job.recover", TRACE, syntheticRootSpanId(TRACE)],
+    ]);
+    expect(spans.every((s) => s.instanceId === "w-1")).toBe(true);
+    await t.shutdown(100);
+  });
+
+  it("a holder span gets its deterministic id; the next span is random again; an invalid forced id is ignored", async () => {
+    const t = new OtelTelemetry({ serviceName: "rote-worker", traces: { kind: "memory" }, metrics: false });
+    t.startSpan("job.attempt", { traceId: TRACE, rootSpanId: ROOT, spanId: HOLDER, startTime: Date.now() - 50 }).end();
+    t.startSpan("job.attempt", { traceId: TRACE, rootSpanId: ROOT }).end();
+    t.startSpan("job.attempt", { traceId: TRACE, rootSpanId: ROOT, spanId: "0000000000000000" }).end();
+    t.startSpan("job.attempt", { traceId: TRACE, rootSpanId: ROOT, spanId: "XYZ" }).end();
+    await t.flush(1000);
+    const ids = t.finishedSpans().map((s) => s.spanId);
+    expect(ids[0]).toBe(HOLDER);
+    expect(new Set(ids).size).toBe(4);
+    for (const id of ids) expect(id).toMatch(/^[0-9a-f]{16}$/);
+    expect(ids).not.toContain("0000000000000000");
+    const [first] = t.finishedSpans();
+    expect(first!.endMs - first!.startMs).toBeGreaterThanOrEqual(40);
+    await t.shutdown(100);
+  });
+
+  it("the deterministic ids: the same for every worker, distinct per kind and token; the key digest never shows the key", () => {
+    expect(attemptSpanId(TRACE, 3)).toBe(holderSpanId("attempt", TRACE, 3));
+    expect(attemptSpanId(TRACE, 3)).toBe(attemptSpanId(TRACE, 3));
+    expect(attemptSpanId(TRACE, 3)).not.toBe(attemptSpanId(TRACE, 4));
+    expect(attemptSpanId(TRACE, 3)).not.toBe(phaseSpanId(TRACE, 3));
+    for (const id of [attemptSpanId(TRACE, 3), phaseSpanId(TRACE, 3)]) expect(isSpanId(id)).toBe(true);
+    expect(idempotencyKeyDigest("client-key-Secret-123")).toMatch(/^sha256:[0-9a-f]{16}$/);
+    expect(idempotencyKeyDigest("client-key-Secret-123")).not.toContain("Secret");
+    expect(jobTraceOf({ trace_id: TRACE, root_span_id: ROOT })).toEqual({ traceId: TRACE, rootSpanId: ROOT });
+    expect(jobTraceOf({ trace_id: TRACE, root_span_id: null })).toEqual({ traceId: TRACE, rootSpanId: null });
+    expect(jobTraceOf({ trace_id: TRACE })).toEqual({ traceId: TRACE, rootSpanId: null });
   });
 });
 

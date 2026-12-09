@@ -1,4 +1,4 @@
-// Guards `npm run test:unit` (and CI's Node 25 job): with vitest projects, a CLI `--exclude` does not
+// Guards `npm run test:unit` (and CI's unit-node22 job, Node 25 until Step 13b): with vitest projects, a CLI `--exclude` does not
 // reach a project's own exclude list, so the old `vitest run --exclude "**/*.db.test.ts"` silently ran
 // the DB files anyway (CI's unit-node25 job failed on them, Step 7). vitest.config.ts now drops them
 // itself when npm_lifecycle_event is "test:unit" or ROTE_SKIP_DB_TESTS=1. This lists the files vitest

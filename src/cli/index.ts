@@ -11,7 +11,7 @@ import { commitUncertainWarning, deserializeCapability, type Capability, type Re
 import { EscalationController, createOperatorConsole } from "../escalation/index.js";
 import { resolveTenant, type TenantOverride } from "../tenant/index.js";
 import { createApiGaugePool, createCatalogApp, findCapability, invokeCapability, listCapabilities, registerApiGauges, DEFAULT_ARTIFACTS_DIR } from "../catalog/index.js";
-import { createTelemetry, telemetrySettingsFromEnv, type Telemetry } from "../telemetry/index.js";
+import { createTelemetry, NO_TELEMETRY, telemetrySettingsFromEnv, TELEMETRY_FLUSH_CAP_MS, type Telemetry } from "../telemetry/index.js";
 import { approvalKeyWithOverrides, approveCapability, readRunConfidence } from "../confidence/index.js";
 import { createPool, databaseUrlFromEnv, migrate, redactDatabaseUrl } from "../queue/index.js";
 import { collectAndCheck, DEFAULT_BANK_URL, oracleJson, readJobIdsFile } from "../oracle/index.js";
@@ -399,6 +399,7 @@ catalogCommand
   )
   .action(async (opts: { port: number; queue?: boolean; metrics?: boolean }) => {
     let app;
+    let apiTelemetry: Telemetry = NO_TELEMETRY;
     // A failed request is logged as its redacted summary only (D62).
     const logError = (summary: ErrorSummary) => logger.error(summary, "catalog: request failed");
     if (opts.metrics && !opts.queue) {
@@ -420,18 +421,21 @@ catalogCommand
         await pool.end();
         return;
       }
+      // Telemetry never stops the API (rule 5): a bad OTEL_* setting is a warning, and the gauge pool connects lazily,
+      // on the first scrape. Traces (job.enqueue, the trace root, Step 13b) are on when OTEL_EXPORTER_OTLP_ENDPOINT is
+      // set; metrics with --metrics. Neither: the no-op.
+      const { settings, warnings } = telemetrySettingsFromEnv(process.env, { serviceName: "rote-api", metrics: opts.metrics ? "on" : "off" });
+      for (const warning of warnings) logger.warn({}, `telemetry: ${warning}`);
+      const telemetry = createTelemetry(settings, { log: logger });
       let metrics: { telemetry: Telemetry } | undefined;
       if (opts.metrics) {
-        // Telemetry never stops the API (rule 5): a bad OTEL_* setting is a warning, and the gauge pool connects
-        // lazily, on the first scrape.
-        const { settings, warnings } = telemetrySettingsFromEnv(process.env, { serviceName: "rote-api", metrics: "on" });
-        for (const warning of warnings) logger.warn({}, `telemetry: ${warning}`);
-        const telemetry = createTelemetry(settings, { log: logger });
         registerApiGauges(telemetry, createApiGaugePool(url, (err) => logger.warn({ err: err.message }, "catalog: idle metrics connection dropped")));
         metrics = { telemetry };
         logger.info({}, "catalog: serving /metrics (DB gauges on a dedicated pool)");
       }
-      app = createCatalogApp({ queue: { pool }, logError, metrics });
+      if (telemetry.enabled.traces) logger.info({}, "catalog: traces on (job.enqueue is each job's trace root)");
+      app = createCatalogApp({ queue: { pool }, logError, metrics, telemetry });
+      apiTelemetry = telemetry;
       logger.info({ database: redactDatabaseUrl(url) }, "catalog: async mode enabled");
     } else {
       app = createCatalogApp({ logError });
@@ -439,8 +443,9 @@ catalogCommand
     const server = app.listen(opts.port, () => {
       logger.info({ port: opts.port }, `catalog: serving on http://localhost:${opts.port}`);
     });
-    // docker stop sends SIGTERM: stop accepting, let in-flight requests finish, exit.
-    process.once("SIGTERM", () => server.close(() => process.exit(0)));
+    // docker stop sends SIGTERM: stop accepting, let in-flight requests finish, then one flush of the spans capped at
+    // 2 s (step-13.md rule 6; it never rejects, and it is the no-op without telemetry), exit.
+    process.once("SIGTERM", () => server.close(() => void apiTelemetry.shutdown(TELEMETRY_FLUSH_CAP_MS).finally(() => process.exit(0))));
   });
 
 const dbCommand = program.command("db").description("The fleet's Postgres job queue (docker compose up -d postgres)");

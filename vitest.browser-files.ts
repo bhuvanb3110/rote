@@ -31,6 +31,7 @@ export const SLOW_TEST_FILES = [
   "src/worker/lease.db.test.ts",
   "src/worker/reconcileBank.db.test.ts",
   "src/worker/telemetry.db.test.ts",
+  "src/worker/trace.db.test.ts",
   "src/worker/verify.db.test.ts",
 ];
 

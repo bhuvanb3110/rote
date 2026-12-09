@@ -64,12 +64,42 @@ export type TelemetryErrorKind = "span_export" | "span_dropped" | "gauge_query" 
 // --- Spans -----------------------------------------------------------------------------------------------
 // The attribute ALLOWLIST per span name (step-13.md section 2 rule 10, section 4's table). Anything else a
 // caller offers is dropped before the span sees it: params, credentials, memo text, URLs and error messages
-// are never copied in. 13a emits capability.step only; 13b adds the rest of section 4.
+// are never copied in. 13a emitted capability.step only; 13b adds the rest of section 4 (docs/plans/step-13b.md
+// section 3). No span carries a param, an amount, a member id, a credential, the client's raw Idempotency-Key, a URL
+// or an error message. The memo appears once, as commit.intent's memo_key (reviewer decision 3: raw), and the
+// client's key only as its "sha256:" prefix (jobTrace.ts idempotencyKeyDigest).
 export const SPAN_ATTRIBUTES = {
+  /** API, POST ?mode=async: the trace's root (its id is jobs.root_span_id); a re-send is its child. */
+  "job.enqueue": ["job_id", "tenant", "capability_id", "deduplicated"],
+  /** Worker, the lease transaction; a child of job.attempt. queue_wait_ms = lease - ready (not_before, or the requeue). */
+  "job.dequeue": ["job_id", "tenant", "capability_id", "attempt", "queue_wait_ms"],
+  /** Worker, one attempt (a lease); its id is deterministic when this worker's T4/T5 closed the attempt row. */
+  "job.attempt": ["attempt", "worker_id", "fencing_token", "outcome"],
+  /** Worker, getting its one browser (D13); a child of job.attempt. */
+  "browser.acquire": ["pool_size", "wait_ms"],
   "capability.step": ["step_index", "step_id", "irreversible", "locator_strategy", "retries", "ended"],
+  /** Worker, T3 right before the Submit; a child of job.attempt. */
+  "commit.intent": ["idempotency_key", "memo_key", "fencing_token", "result"],
+  /** Worker, one verify phase (T5, T6.4, T6.5, T6.7), or a dead verifier's, synthesized by its recoverer. */
+  "commit.verify": ["phase", "result", "decision", "outcome", "worker_id", "fencing_token", "synthesized"],
+  /** Each history read of a verify phase; a child of commit.verify. */
+  "verify.lookup": ["lookup_index", "classification", "count"],
+  /** Worker, a T6.x transition it won. */
+  "job.recover": ["transition", "crashes", "lease_crashes", "result", "worker_id"],
+  /** The recovering worker's record of a killed worker's attempt (its deterministic id), always synthesized=true. */
+  "job.attempt.recovered": ["attempt", "worker_id", "fencing_token", "commit_intent", "transition", "synthesized"],
+  /** Worker, one reconcile (R1 -> R2), or a dead reconciler's, synthesized by the next claim. */
+  "job.reconcile": ["decision", "state", "reconcile_crashes", "worker_id", "fencing_token", "synthesized"],
+  /** The reconcile's history read; a child of job.reconcile. */
+  "reconcile.lookup": ["lookup_index", "classification", "count"],
+  /** Worker, a terminal write: T4 (a child of job.attempt) or T7 (a child of commit.verify). */
+  "job.complete": ["outcome", "state", "confidence"],
 } as const;
 
 export type SpanName = keyof typeof SPAN_ATTRIBUTES;
+
+/** Span events (step-13.md section 4): names only, never attributes. */
+export const SPAN_EVENTS = ["lease.lost", "illegal_transition", "screenshot.retry"] as const;
 
 /** Attribute values allowed through: numbers, booleans, and strings that are plain identifiers. */
 export const ATTRIBUTE_STRING_RE = /^[A-Za-z0-9_.:-]{1,64}$/;

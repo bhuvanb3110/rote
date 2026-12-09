@@ -99,6 +99,60 @@ Recorded as found; each names its planned fix or the step that owns it.
    empty and poll again. Correctness is unaffected (the cap is never exceeded); the cost is one poll
    interval. The Day-3 load test measures whether it matters.
 
+## Fleet Step 13b: traces; the reviewer decisions on 13a and 12c (2026-12-09)
+
+Branch `feat/day3-13b`. The decisions: `docs/plans/step-13.md`, "Reviewer decisions on 13a and 12c". The plan:
+`docs/plans/step-13b.md`.
+- **Recheck if the bank gains one** (reviewer decision 8: the Playwright 1.65 stop-rule reading, D61's 12c amendment).
+  These three facts about the mock bank (`mock-app/`) are why 1.65's ⚠️ changes did not apply here. If any stops being
+  true, recheck that release's notes:
+  1. no element is `inert` (1.65: actions wait for an element to be not `inert`);
+  2. no iframe (1.64: elements in hidden iframes are hidden for actions and `isVisible()`);
+  3. no text the browser doesn't render: no `<details>`, `<slot>`, `hidden` or `display:none` (1.65: such text leaves
+     accessible names and aria snapshots, which the `roleName` strategy and `perceive` use).
+- **CI's Node** (decision 9, D35 amendment): `test` runs on Node 26 (the image's), `unit-node22` on the engines
+  minimum. The four required checks keep their names.
+- **`worker-inspect.json` is redacted now** (decision 11, D67).
+  - `Config.Env` is written through an allowlist (`scripts/lib/evidenceRedaction.ts`). Credential values and the
+    database URL read `KEY=[redacted]`.
+  - **The 37 committed before the fix are not edited.** They hold the public fakes of `.env.example`, and the
+    dev database password inside `ROTE_DATABASE_URL`. 12c counted 36; its own chaos folder is the 37th.
+  - **The evidence credential gate:**
+    - chaos and the Day-1 exit fail if a `.env.example` `ROTE_CRED_*` value is in a file they wrote;
+    - CI's `test` job fails if one is in an `evidence/` file the branch adds or changes;
+    - CI's `crash-matrix` job fails if one is in its own report.
+  - **Run it by hand** before committing evidence: `npm run check:evidence-creds -- --dir <folder>` or
+    `-- --base origin/main`. It matches whole tokens, so the tests' `fleet-op-a-x91` is not `fleet-op-a`.
+- **Nine migrations now:** `0009_trace_root.sql` adds `jobs.root_span_id` (D68). Tests that list migrations name all
+  nine. `enqueue` sets it; a row from before 0009 has NULL and keeps 13a's synthetic root.
+- **One trace per job** (D68, D69).
+  - The API's `job.enqueue` is the root. Every worker's span hangs under `(trace_id, root_span_id)`.
+  - `job.attempt` / `commit.verify` / `job.reconcile` have deterministic ids (`src/telemetry/jobTrace.ts`). Their
+    children hang under them from the start.
+  - **The span with the deterministic id is emitted by whoever closed the row:** the holder's own fenced write, or the
+    recovery that closed it `crashed`. The recovery's version is `job.attempt.recovered` (or a synthesized
+    `commit.verify` / `job.reconcile`), `synthesized=true`. Anyone else (a zombie, a bug, a stop) emits its view
+    under a fresh id. **Adding a write that closes an attempt or phase row?** Emit the holder span there too, or
+    recovery and the holder may both, or neither, emit it.
+  - **A new span:** its allowlist in `names.ts` first (the redaction test fails on a span name without one), and its
+    emitter in `src/worker/telemetryEvents.ts`, called after the write it describes has committed and never awaited.
+- **The worker's span code** is `AttemptSpans` (loop), `PhaseSpans` (verify, reconcile), `recordRecoverySpans` and
+  `recordReconcileClaimSpans` (`telemetryEvents.ts`). It does nothing when traces are off.
+- **The API now builds its telemetry whenever `--queue` is on:** traces from `OTEL_EXPORTER_OTLP_ENDPOINT` (Compose
+  sets it), metrics with `--metrics`. `createCatalogApp({ telemetry })` is optional.
+- **Mutant 15** (await a flush after the intent) is guarded by `src/worker/spans.db.test.ts` (no browser). The
+  mutation check has 16 mutants, 01–16.
+- **The trace test** is `src/worker/trace.db.test.ts` (slow project). Its in-process "death" freezes a worker's pool
+  (a Proxy) and drops the spans it had not ended. Reuse that pattern for in-process crash tests that need the dead
+  worker's telemetry.
+- **CI:** `crash-matrix-telemetry-dead` is its own workflow (`.github/workflows/crash-matrix-telemetry-dead.yml`):
+  nightly, on demand, and on PRs touching `src/telemetry/**`. It is not required.
+- **Running the suite while building:** a full `npm test` in a second worktree (`git worktree add ../rote-test`, with
+  `node_modules` as a junction) lets the next commit be written while the last one is tested. **Don't run tsc or
+  other tests in the main checkout meanwhile:** that load timed out `fleet.test.ts`'s two `onStep` tests at vitest's
+  default 5 s (`evidence/step-13b/flakes.md`). Never run DB tests in both checkouts at once: the test schemas have
+  fixed names.
+
 ## Fleet Step 12c: Playwright 1.65.1, fast-check 4.11.0 (2026-12-08)
 
 Branch `chore/playwright-12c`. The plan: `docs/plans/step-12c.md`. The decisions: D61 and D28 amendments. The evidence:
@@ -131,7 +185,8 @@ Branch `chore/playwright-12c`. The plan: `docs/plans/step-12c.md`. The decisions
 - **`worker-inspect.json` in every chaos and Day-1 folder holds the workers' environment, with the fake
   `ROTE_CRED_*` values.** That is true of all 36 committed before this step, and of this step's. The values are the public fakes
   from `.env.example`, so nothing secret is committed. But the harnesses don't redact `Config.Env`. That is an open
-  question for the reviewer (the Step 12c handoff).
+  question for the reviewer (the Step 12c handoff). *(Answered in 13b: redacted since, D67. The count is 37 with
+  12c's own folder.)*
 - **The suite:** 73 files, 787 tests (7 new: the pin). 258–298 s.
 
 ## Fleet Step 13a: the telemetry core (2026-11-19)

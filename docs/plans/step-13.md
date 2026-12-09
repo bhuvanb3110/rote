@@ -292,3 +292,55 @@ The plan is approved. The answers to section 10:
   Step 12b's PR goes ahead without it.
 - **Step 12b took mutant 13** (the error handler logs `err.message`). This plan's mutants are renumbered 14–16;
   the target is 16/16.
+
+## Reviewer decisions on 13a and 12c (2026-12-09)
+
+Given with the Step 13b instruction, after PR #5 (12c) merged into `main` (`344f759`). They were not recorded anywhere
+before this section.
+
+**On 13a (PR #4):**
+1. **The timing criterion is accepted:** every call's median under 1 ms, and every call under 1 s, against a 5 s
+   export.
+2. **The crash modes run one after another: accepted** (D66, `evidence/step-13a/flakes.md`).
+3. **A hanging collector logs a rate-limited WARNING, not an error: accepted.**
+4. **OTLP over JSON: accepted.** `@opentelemetry/exporter-trace-otlp-http` sends OTLP/HTTP with a JSON body, not
+   protobuf as section 3 said (`docs/plans/step-13a.md` section 2). Document it (D63 amendment, 13b).
+5. **The counting is accepted as built:**
+   - `rote_jobs_completed_total` includes `crash_limit` endings, under the `outcome` label;
+   - `rote_recoveries_total` includes a worker's verify of its own run (T5) ("kind label", in the reviewer's words);
+   - the closed label sets start at 0.
+
+   Note: as built, `rote_recoveries_total` has only the `result` label (`names.ts`), so it does not tell an own-run
+   verify from a recovering worker's. The Step 13b handoff asks whether a label should be added. Nothing is changed
+   before that answer.
+6. **Evidence screenshots:** only the failing scenarios, plus one canonical run per judge. Already applied in 12c.
+7. **CI:** no second invocation in the required `crash-matrix` job. Instead, a separate job
+   **`crash-matrix-telemetry-dead`**, NOT required. It runs:
+   - on a nightly schedule;
+   - on `workflow_dispatch`;
+   - on pull requests whose changes touch `src/telemetry/**`.
+
+**On 12c (PR #5):**
+
+8. **The stop-rule reading is correct.** Its three assumptions go in REPO_NOTES as "recheck if the bank gains one":
+   the mock bank has no `inert` element, no iframe, and no text the browser doesn't render.
+9. **Node:**
+   - The required `test` job runs on **Node 26** (what the image ships). It keeps the job name `test`, so branch
+     protection is unchanged.
+   - `unit-node25` becomes **`unit-node22`** and runs on Node 22, the `engines` minimum.
+   - The PR confirms that the four required check names are unchanged.
+10. **Playwright 1.65.2: skipped.**
+11. **`worker-inspect.json` writes credentials: fix it now.**
+    - Redact the environment values where the chaos and Day-1 scripts write them. Mask the values of credential-like
+      keys (any `ROTE_CRED_*`, `*PASSWORD*`, `*SECRET*`, `*TOKEN*`, `*KEY*`), or use an allowlist of keys if that is
+      simpler.
+    - Add a test.
+    - Add a gate, in the evidence scripts and in CI, that fails if any `ROTE_CRED_*` value from `.env.example`
+      appears in newly written evidence.
+    - **Do NOT edit the 36 existing committed copies.** They hold fake values only, and past evidence stays as
+      recorded.
+    - Note it in REPO_NOTES, with a D-entry.
+
+**Order for 13b:** branch `feat/day3-13b` from `main`, commit items 9 and 11 first (each with `npm test`), then write
+`docs/plans/step-13b.md` and build 13b as section 9 scopes it, with 13a's moves (`docs/plans/step-13a.md` section 1).
+Its last item is decision 7's CI job, which replaces section 9's "the matrix `--telemetry dead` flag in CI".

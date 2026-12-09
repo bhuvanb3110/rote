@@ -60,7 +60,10 @@ import { deferVerify, markPhaseFencedOut, readVerifyCycle, writeVerifyResult } f
 import type { FencedOutReason } from "./complete.js";
 import { NO_TELEMETRY, type Telemetry } from "../telemetry/index.js";
 import type { ReplayObservation } from "../replay/index.js";
-import { recordVerifyDecision } from "./telemetryEvents.js";
+import { PhaseSpans, recordVerifyDecision, verifyResult } from "./telemetryEvents.js";
+
+/** The states T7 ends a job in (job.complete); `queued` (resubmitted) and `verifying` (deferred) are not endings. */
+const TERMINAL_STATES_FOR_SPANS = new Set(["succeeded", "failed", "business_outcome", "needs_human"]);
 
 export const LOOKUP_CAPABILITY_ID = "transfer-history-lookup";
 
@@ -124,12 +127,26 @@ export function createLookup(
   claim: LookupClaim,
   controller: AbortController,
   faultPoints: Record<string, string> = {},
+  /** Step 13b: told about each reading (its index, counting retries, and when it started), for the lookup's span. Never awaited. */
+  onReading?: (index: number, startedAt: number, reading: LookupReading) => void,
 ): { once(): Promise<LookupReading>; withRetry(): Promise<LookupReading> } {
   const fault = ctx.fault ?? NO_FAULT;
   const redact = ctx.redact ?? ((s: string) => s);
   const { job } = claim;
   let lookupsRun = 0;
   const once = async (): Promise<LookupReading> => {
+    const startedAt = Date.now();
+    const reading = await readOnce();
+    if (onReading) {
+      try {
+        onReading(lookupsRun, startedAt, reading);
+      } catch {
+        // Telemetry never changes a verify.
+      }
+    }
+    return reading;
+  };
+  const readOnce = async (): Promise<LookupReading> => {
     lookupsRun += 1;
     if (ctx.invokeLookup) {
       let end: LookupEnd;
@@ -250,7 +267,9 @@ export async function runVerifyPhase(
     ...rest,
   });
 
-  const lookupWithRetry = createLookup(ctx, claim, controller, LOOKUP_FAULT_POINTS).withRetry;
+  // Step 13b (D68): the phase's spans, under its deterministic commit.verify id. Only ever called, never awaited.
+  const spans = new PhaseSpans(ctx.telemetry ?? NO_TELEMETRY, "commit.verify", claim.trace, fencingToken, ctx.workerId, started);
+  const lookupWithRetry = createLookup(ctx, claim, controller, LOOKUP_FAULT_POINTS, (index, startedAt, reading) => spans.lookup(index, startedAt, reading)).withRetry;
 
   try {
     readings.push(await lookupWithRetry());
@@ -263,6 +282,7 @@ export async function runVerifyPhase(
     const cycle = await retryTransient(() => readVerifyCycle(ctx.pool, job.id), { signal: hardSignal });
     if (cycle === null) {
       ctx.log?.error(log, "verify: stopped while Postgres was unavailable; the phase dies and recovery re-verifies");
+      spans.notClosed({ phase: claim.label, result: "stopped" });
       return done({ decision: null, recorded: false });
     }
     const decision = verifyDecision({
@@ -301,20 +321,26 @@ export async function runVerifyPhase(
     );
     if (written === null) {
       ctx.log?.error({ ...log, decision: decision.decision }, "verify: stopped before the decision could be recorded; the phase dies and recovery re-verifies");
+      spans.notClosed({ phase: claim.label, result: "stopped", decision: decision.decision });
       return done({ decision, recorded: false });
     }
     if (!written.recorded) {
       if (written.reason === "illegal_transition") {
         metrics.inc("illegal_transitions_total");
         ctx.log?.error({ ...log, illegal_transition: true, detail: written.detail }, "verify: illegal_transition: the state guard refused this decision (a bug)");
+        spans.notClosed({ phase: claim.label, result: "illegal_transition", decision: decision.decision }, "illegal_transition");
       } else {
         ctx.log?.warn({ ...log, decision: decision.decision, detail: written.detail }, "verify: lease lost; decision NOT recorded on the job");
+        spans.notClosed({ phase: claim.label, result: "lease_lost", decision: decision.decision }, "lease.lost");
       }
       return done({ decision, recorded: false, fencedOut: written.reason });
     }
     if (decision.decision === "resubmitted") fault.at("verify-after-requeue"); // T7 (queued) committed
     metrics.inc("verify_decisions_total", { decision: decision.decision });
     recordVerifyDecision(ctx.telemetry ?? NO_TELEMETRY, decision, job.created_at);
+    // T7 / T8 closed the phase row: the terminal write's job.complete, then the phase with its deterministic id (D68).
+    if (TERMINAL_STATES_FOR_SPANS.has(decision.to)) spans.completed(decision.outcome, decision.to);
+    spans.closed({ phase: claim.label, result: verifyResult(decision.decision), decision: decision.decision, ...(decision.outcome ? { outcome: decision.outcome } : {}) });
     const fields = { ...log, decision: decision.decision, to: decision.to, lookups: write.lookups, ms: Date.now() - started };
     if (decision.decision === "escalated") ctx.log?.warn({ ...fields, outcome: decision.outcome, error: decision.error }, "verify: escalated to a human");
     else ctx.log?.info(fields, decision.decision === "deferred" ? `verify: deferred ${decision.backoffSeconds} s (bank unavailable)` : "verify: decided");
@@ -332,11 +358,13 @@ export async function runVerifyPhase(
         { signal: hardSignal },
       );
       ctx.log?.warn({ ...log, err: reason.message, readings: lookupsColumn(readings) }, "verify: lease lost; phase aborted, nothing recorded on the job");
+      spans.notClosed({ phase: claim.label, result: "lease_lost" }, "lease.lost");
       return done({ decision: null, recorded: false, fencedOut: "lease_lost" });
     }
     if (controller.signal.aborted) {
       // Shutdown: the phase stays open; its lease expires and recovery re-verifies (T6.5).
       ctx.log?.warn({ ...log, err: String((reason as Error)?.message ?? reason) }, "verify: stopped (shutdown); recovery will re-verify after the lease expires");
+      spans.notClosed({ phase: claim.label, result: "stopped" });
       return done({ decision: null, recorded: false });
     }
     throw err;

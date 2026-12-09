@@ -6,7 +6,7 @@
 // in-memory mode (src/worker/telemetry.db.test.ts).
 import { describe, expect, it } from "vitest";
 import type { ReplayObservation } from "../replay/index.js";
-import { OtelTelemetry, SPAN_ATTRIBUTES, allowedAttributes, stepObserver, type SpanRecord } from "./index.js";
+import { OtelTelemetry, SPAN_ATTRIBUTES, allowedAttributes, idempotencyKeyDigest, stepObserver, type SpanRecord } from "./index.js";
 
 const TRACE = "fedcba9876543210fedcba9876543210";
 /** A transfer job's params, the tenant's fake credentials, and its memo key: none may reach a span. */
@@ -74,6 +74,77 @@ describe("span attributes: the allowlist", () => {
     expect(spans.filter((s) => s.attributes.irreversible === true).map((s) => s.attributes.step_id)).toEqual(["step-11"]);
     expect(spans.find((s) => s.attributes.step_index === 3)!.events).toEqual(["screenshot.retry"]);
     expect(await t.metricsText()).toMatch(/^rote_screenshot_retries_total 1$/m);
+    await t.shutdown(100);
+  });
+});
+
+// Step 13b (D69): every span of step-13.md section 4. A span carries no param, amount, member id, credential, raw
+// client Idempotency-Key, URL or error message, whoever offers them; the memo only as commit.intent's memo_key.
+const SECTION_4 = [
+  "job.enqueue",
+  "job.dequeue",
+  "job.attempt",
+  "browser.acquire",
+  "capability.step",
+  "commit.intent",
+  "commit.verify",
+  "verify.lookup",
+  "job.recover",
+  "job.attempt.recovered",
+  "job.reconcile",
+  "reconcile.lookup",
+  "job.complete",
+] as const;
+const RAW_KEY = "client-Idem-Key-8f2c-SECRET";
+/** Everything a careless caller could spread onto a span. */
+const OFFERED = { ...PARAMS, ...CREDS, memo: MEMO, params: PARAMS, idempotencyKey: RAW_KEY, idempotency_key_raw: RAW_KEY, url: "http://localhost:4100/member/10001?q=1", error: "boom", message: "refused", body: "{}", amount: "1.00" };
+/** Keys no allowlist may ever name. */
+const NEVER_ALLOWED = ["memberId", "toMemberId", "amount", "params", "memo", "username", "password", "url", "error", "message", "body", "idempotencyKey", "idempotency_key_raw", "request", "headers"];
+
+describe("Step 13b: every span's allowlist", () => {
+  it("every section 4 span has an allowlist, and nothing else has one", () => {
+    expect(Object.keys(SPAN_ATTRIBUTES).sort()).toEqual([...SECTION_4].sort());
+  });
+
+  it("no allowlist names a param, an amount, a credential, the memo text, a URL, an error or the raw key", () => {
+    for (const name of SECTION_4) {
+      const allowed: readonly string[] = SPAN_ATTRIBUTES[name];
+      for (const key of NEVER_ALLOWED) expect(allowed, `${name} allows ${key}`).not.toContain(key);
+    }
+    // The memo appears once: commit.intent's memo_key (reviewer decision 3: raw).
+    expect(SECTION_4.filter((n) => (SPAN_ATTRIBUTES[n] as readonly string[]).includes("memo_key"))).toEqual(["commit.intent"]);
+    expect(SECTION_4.filter((n) => (SPAN_ATTRIBUTES[n] as readonly string[]).includes("idempotency_key"))).toEqual(["commit.intent"]);
+  });
+
+  it("every span, offered the params, credentials, memo, raw key, a URL and an error, exports none of them", async () => {
+    const t = new OtelTelemetry({ serviceName: "t", traces: { kind: "memory" }, metrics: false });
+    for (const name of SECTION_4) {
+      const span = t.startSpan(name, { traceId: TRACE, attributes: { ...OFFERED, job_id: "job-1" } });
+      span.setAttributes({ ...OFFERED, worker_id: "w-1" });
+      span.addEvent(`key ${RAW_KEY}`);
+      span.end();
+    }
+    await t.flush(1000);
+    const spans = t.finishedSpans();
+    expect(spans.map((s) => s.name).sort()).toEqual([...SECTION_4].sort());
+    expectClean(spans);
+    for (const span of spans) {
+      const text = JSON.stringify({ attributes: span.attributes, events: span.events });
+      expect(text, span.name).not.toContain(RAW_KEY);
+      expect(text, span.name).not.toContain(MEMO);
+    }
+    await t.shutdown(100);
+  });
+
+  it("commit.intent carries the key's sha256 prefix and the memo_key, and nothing it was not given", async () => {
+    const t = new OtelTelemetry({ serviceName: "t", traces: { kind: "memory" }, metrics: false });
+    const memoKey = "rote-6f1c2a9e-0000-4000-8000-000000000001";
+    t.startSpan("commit.intent", { traceId: TRACE, attributes: { idempotency_key: idempotencyKeyDigest(RAW_KEY), memo_key: memoKey, fencing_token: 3, result: "written", ...PARAMS } }).end();
+    await t.flush(1000);
+    const [s] = t.finishedSpans();
+    expect(s!.attributes).toEqual({ idempotency_key: idempotencyKeyDigest(RAW_KEY), memo_key: memoKey, fencing_token: 3, result: "written" });
+    expect(String(s!.attributes.idempotency_key)).toMatch(/^sha256:[0-9a-f]{16}$/);
+    expect(JSON.stringify(s!.attributes)).not.toContain(RAW_KEY);
     await t.shutdown(100);
   });
 });

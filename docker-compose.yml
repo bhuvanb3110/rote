@@ -68,6 +68,9 @@ services:
     environment:
       ROTE_DATABASE_URL: postgres://rote:${ROTE_PG_PASSWORD:-rote_dev_only}@postgres:5432/rote
       OTEL_SERVICE_NAME: rote-api
+      # Step 13b (D68): the API's job.enqueue span is each job's trace root. Unresolvable until 13c adds Jaeger, like
+      # the workers': one rate-limited "telemetry: degraded" warning, nothing else.
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

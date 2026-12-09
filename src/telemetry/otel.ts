@@ -18,7 +18,7 @@
 //   8 one-way          nothing here returns data to the caller except the /metrics text and test helpers
 //  10 redaction        span attributes pass the per-span allowlist (names.ts): unknown keys, and values that are
 //                      not numbers, booleans or plain identifiers, are dropped
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { ROOT_CONTEXT, TraceFlags, trace, type Attributes, type Counter, type Histogram, type ObservableGauge, type UpDownCounter } from "@opentelemetry/api";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { PrometheusExporter, PrometheusSerializer } from "@opentelemetry/exporter-prometheus";
@@ -51,6 +51,7 @@ import {
   type UpDownName,
 } from "./names.js";
 import type { GaugeReading, Labels, MetricsHandler, SpanAttributes, StartSpanOptions, Telemetry, TelemetryLog, TelemetrySpan } from "./types.js";
+import { isSpanId } from "./jobTrace.js";
 
 /** A span sink with OTel's SpanExporter shape, so tests can plant one that throws or hangs without importing OTel. */
 export interface SpanSink {
@@ -93,7 +94,45 @@ export interface SpanRecord {
   parentSpanId: string | undefined;
   attributes: Record<string, unknown>;
   events: string[];
+  /** The resource's service.instance.id (the worker id), if set. */
+  instanceId: string | undefined;
+  /** Epoch ms. */
+  startMs: number;
+  endMs: number;
 }
+
+/**
+ * Random ids, except for the ONE span a caller asked a fixed id for (startSpan's `spanId`, and a root's trace id):
+ * set right before a synchronous Tracer.startSpan and cleared right after it (OTel draws both ids inside that call),
+ * so nothing can interleave.
+ */
+class ForcedIdGenerator {
+  next: { traceId?: string; spanId?: string } | null = null;
+  generateTraceId(): string {
+    const forced = this.next?.traceId;
+    if (forced) {
+      this.next!.traceId = undefined;
+      return forced;
+    }
+    return ForcedIdGenerator.random(16);
+  }
+  generateSpanId(): string {
+    const forced = this.next?.spanId;
+    if (forced) {
+      this.next!.spanId = undefined;
+      return forced;
+    }
+    return ForcedIdGenerator.random(8);
+  }
+  private static random(bytes: number): string {
+    for (;;) {
+      const id = randomBytes(bytes).toString("hex");
+      if (!/^0+$/.test(id)) return id;
+    }
+  }
+}
+
+const hrMs = (t: readonly [number, number]): number => t[0] * 1000 + t[1] / 1e6;
 
 const TRACE_ID_RE = /^[0-9a-f]{32}$/;
 const EVENT_NAME_RE = /^[a-z][a-z0-9_.]{0,63}$/;
@@ -229,6 +268,7 @@ export class OtelTelemetry implements Telemetry {
 
   private readonly tracerProvider: TracerProvider | null = null;
   private readonly tracer: ReturnType<TracerProvider["getTracer"]> | null = null;
+  private readonly ids = new ForcedIdGenerator();
   private readonly guard: GuardProcessor | null = null;
   private readonly memory: InMemorySpanExporter | null = null;
 
@@ -275,7 +315,7 @@ export class OtelTelemetry implements Telemetry {
       });
       guard = new GuardProcessor(bsp, batch.maxQueueSize, () => this.degraded("span_dropped", new TelemetryTimeoutError("span queue full", 0)));
       this.guard = guard;
-      this.tracerProvider = new TracerProvider({ resource, sampler: new AlwaysOnSampler(), spanProcessors: [guard] });
+      this.tracerProvider = new TracerProvider({ resource, sampler: new AlwaysOnSampler(), spanProcessors: [guard], idGenerator: this.ids });
       this.tracer = this.tracerProvider.getTracer("rote");
     }
 
@@ -360,10 +400,21 @@ export class OtelTelemetry implements Telemetry {
     let span: ReturnType<NonNullable<OtelTelemetry["tracer"]>["startSpan"]> | null = null;
     this.guarded(() => {
       if (!this.tracer) return;
-      const parent = TRACE_ID_RE.test(options.traceId) && !/^0+$/.test(options.traceId)
-        ? trace.setSpanContext(ROOT_CONTEXT, { traceId: options.traceId, spanId: syntheticRootSpanId(options.traceId), traceFlags: TraceFlags.SAMPLED, isRemote: true })
-        : ROOT_CONTEXT;
-      span = this.tracer.startSpan(name, { attributes: allowedAttributes(name, options.attributes), startTime: options.startTime }, parent);
+      const traceOk = TRACE_ID_RE.test(options.traceId) && !/^0+$/.test(options.traceId);
+      // The parent (D68): an explicit span in the job's trace, else the job's root (jobs.root_span_id), else 13a's
+      // synthetic root (a row from before 0009). A root span (job.enqueue of a new job) has none: its trace id is
+      // forced to the job's instead.
+      let parent = ROOT_CONTEXT;
+      if (traceOk && !options.root) {
+        const parentId = isSpanId(options.parentSpanId) ? options.parentSpanId : isSpanId(options.rootSpanId) ? options.rootSpanId : syntheticRootSpanId(options.traceId);
+        parent = trace.setSpanContext(ROOT_CONTEXT, { traceId: options.traceId, spanId: parentId, traceFlags: TraceFlags.SAMPLED, isRemote: true });
+      }
+      this.ids.next = { traceId: traceOk && options.root ? options.traceId : undefined, spanId: isSpanId(options.spanId) ? options.spanId : undefined };
+      try {
+        span = this.tracer.startSpan(name, { attributes: allowedAttributes(name, options.attributes), startTime: options.startTime, root: options.root === true }, parent);
+      } finally {
+        this.ids.next = null;
+      }
     });
     const live = span as ReturnType<NonNullable<OtelTelemetry["tracer"]>["startSpan"]> | null;
     if (!live) return { setAttributes() {}, addEvent() {}, end() {} };
@@ -479,6 +530,9 @@ export class OtelTelemetry implements Telemetry {
       parentSpanId: s.parentSpanContext?.spanId,
       attributes: { ...s.attributes },
       events: s.events.map((e) => e.name),
+      instanceId: (s.resource?.attributes["service.instance.id"] as string | undefined) ?? undefined,
+      startMs: hrMs(s.startTime),
+      endMs: hrMs(s.endTime),
     }));
   }
 

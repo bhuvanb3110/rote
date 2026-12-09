@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "job_id": "0dfbeb92-2035-4bf2-8d66-f75c5975e3cf",
+    "attempt": 1,
+    "worker_id": "fault-before-submit",
+    "fencing_token": 1,
+    "started_at": "2026-12-09T08:37:29.701Z",
+    "ended_at": "2026-12-09T08:37:36.252Z",
+    "outcome": "crashed",
+    "commit_uncertain": false,
+    "trace_id": "6e0d363b8b3c242a8b1f08630b451720",
+    "error": "lease expired in committing; recovered by fault-verify-after-count (T6.4 verify)",
+    "commit_intent_at": "2026-12-09T08:37:31.179Z"
+  },
+  {
+    "id": 2,
+    "job_id": "0dfbeb92-2035-4bf2-8d66-f75c5975e3cf",
+    "attempt": 2,
+    "worker_id": "clean-before-submit>verify-after-count",
+    "fencing_token": 4,
+    "started_at": "2026-12-09T08:37:49.833Z",
+    "ended_at": "2026-12-09T08:37:51.157Z",
+    "outcome": "success",
+    "commit_uncertain": false,
+    "trace_id": "6e0d363b8b3c242a8b1f08630b451720",
+    "error": null,
+    "commit_intent_at": "2026-12-09T08:37:50.909Z"
+  }
+]

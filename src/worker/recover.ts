@@ -43,14 +43,15 @@ import type { WorkerMetrics } from "./metrics.js";
 import { claimReconcile, type ReconcileClaim } from "./reconcile.js";
 import { INSERT_PHASE_SQL, readVerifyCycle } from "./verifySql.js";
 import { NO_FAULT, type FaultInjector } from "./fault.js";
-import { NO_TELEMETRY, type Telemetry } from "../telemetry/index.js";
-import { recordReconcileClaim, recordRecovery } from "./telemetryEvents.js";
+import { NO_TELEMETRY, jobTraceOf, type JobTrace, type Telemetry } from "../telemetry/index.js";
+import { recordReconcileClaim, recordReconcileClaimSpans, recordRecovery, recordRecoverySpans } from "./telemetryEvents.js";
 
 export const DEFAULT_RECOVER_PER_ITERATION = 10;
 
 /** T6.0: one expired lease, oldest first (served by the partial index jobs_lease_expiry). */
 export const CLAIM_EXPIRED_SQL = `
-SELECT id, state, attempt, max_attempts, crashes, max_crashes, lease_crashes, fencing_token, lease_owner, commit_intent_at, tenant_id, params, memo_key, created_at
+SELECT id, state, attempt, max_attempts, crashes, max_crashes, lease_crashes, fencing_token, lease_owner, commit_intent_at, tenant_id, params, memo_key, created_at,
+       trace_id, root_span_id, lease_expires_at
 FROM jobs
 WHERE state IN ('running', 'committing', 'verifying') AND lease_expires_at < now()
 ORDER BY lease_expires_at, id
@@ -89,17 +90,22 @@ SET state = 'verifying', outcome = 'commit_uncertain', error = $6, crashes = cra
 WHERE id = $1 AND fencing_token = $2 AND state = $3 AND lease_expires_at < now()
 RETURNING fencing_token`;
 
-/** The dead holder's attempt row. */
+/** The dead holder's attempt row. RETURNING (13b, D68): what its synthesized span (job.attempt.recovered) says. */
 export const CLOSE_DEAD_ATTEMPT_SQL = `
 UPDATE job_attempts
 SET ended_at = now(), outcome = 'crashed', error = $3
-WHERE job_id = $1 AND fencing_token = $2 AND ended_at IS NULL`;
+WHERE job_id = $1 AND fencing_token = $2 AND ended_at IS NULL
+RETURNING attempt, worker_id, started_at, commit_intent_at`;
 
-/** The dead verifier's phase row (only an open one: a deferred or handed-off phase is already closed). */
+/**
+ * The dead verifier's phase row (only an open one: a deferred or handed-off phase is already closed). RETURNING (13b,
+ * D68): what its synthesized commit.verify says.
+ */
 export const CLOSE_DEAD_PHASE_SQL = `
 UPDATE job_verifications
 SET ended_at = now(), decision = 'crashed', error = $3
-WHERE job_id = $1 AND fencing_token = $2 AND ended_at IS NULL`;
+WHERE job_id = $1 AND fencing_token = $2 AND ended_at IS NULL
+RETURNING worker_id, started_at, reason`;
 
 /** The job a recovery claimed to verify: what the verify phase needs. */
 export interface VerifyClaim {
@@ -113,6 +119,8 @@ export interface VerifyClaim {
   /** How the phase began. */
   label: "T5" | "T6.4" | "T6.5" | "T6.7";
   priorStatus: PriorStatus;
+  /** Where the phase's spans hang (13b, D68): the job's trace and root. Absent: no spans for this phase. */
+  trace?: JobTrace;
 }
 
 export interface RecoveredJob {
@@ -136,6 +144,11 @@ export interface RecoveredJob {
   createdAt?: Date;
   /** T6.4/T6.5/T6.7: this worker now holds the job to verify it. */
   claim?: VerifyClaim;
+  /** 13b (D68): the job's trace; the lease expiry T6.0 read; the rows this recovery closed `crashed`, for their spans. */
+  trace?: JobTrace;
+  leaseExpiresAt?: Date | null;
+  deadAttempt?: { attempt: number; workerId: string; startedAt: Date; commitIntent: boolean };
+  deadPhase?: { workerId: string; startedAt: Date; reason: string };
 }
 
 export interface RecoverOptions {
@@ -165,6 +178,9 @@ export async function recoverOne(pool: Pool, options: RecoverOptions): Promise<R
       params: Record<string, unknown>;
       memo_key: string;
       created_at: Date;
+      trace_id: string;
+      root_span_id: string | null;
+      lease_expires_at: Date | null;
     }>(CLAIM_EXPIRED_SQL);
     const row = claimed.rows[0];
     if (!row) return null;
@@ -211,8 +227,11 @@ export async function recoverOne(pool: Pool, options: RecoverOptions): Promise<R
     }
     const token = updated.rows[0]!.fencing_token;
     const dead = `lease expired in ${row.state}; recovered by ${options.workerId} (${action.label} ${action.kind})`;
-    await client.query(CLOSE_DEAD_ATTEMPT_SQL, [row.id, row.fencing_token, dead]);
-    await client.query(CLOSE_DEAD_PHASE_SQL, [row.id, row.fencing_token, dead]);
+    const deadAttempt = (
+      await client.query<{ attempt: number; worker_id: string; started_at: Date; commit_intent_at: Date | null }>(CLOSE_DEAD_ATTEMPT_SQL, [row.id, row.fencing_token, dead])
+    ).rows[0];
+    const deadPhase = (await client.query<{ worker_id: string; started_at: Date; reason: string }>(CLOSE_DEAD_PHASE_SQL, [row.id, row.fencing_token, dead])).rows[0];
+    const trace = jobTraceOf(row);
     let claim: VerifyClaim | undefined;
     if (action.kind === "verify") {
       const priorStatus = action.reason === "lease_expired_in_committing" ? null : cycle.priorStatus;
@@ -222,6 +241,7 @@ export async function recoverOne(pool: Pool, options: RecoverOptions): Promise<R
         fencingToken: token,
         label: action.label,
         priorStatus,
+        trace,
       };
     }
     // Crash point: everything written, nothing committed. The kill drops the connection: rollback.
@@ -240,6 +260,12 @@ export async function recoverOne(pool: Pool, options: RecoverOptions): Promise<R
       verifyCycle: row.state === "verifying" ? cycle : undefined,
       claim,
       createdAt: row.created_at,
+      trace,
+      leaseExpiresAt: row.lease_expires_at,
+      ...(deadAttempt
+        ? { deadAttempt: { attempt: deadAttempt.attempt, workerId: deadAttempt.worker_id, startedAt: deadAttempt.started_at, commitIntent: deadAttempt.commit_intent_at !== null } }
+        : {}),
+      ...(deadPhase ? { deadPhase: { workerId: deadPhase.worker_id, startedAt: deadPhase.started_at, reason: deadPhase.reason } } : {}),
     };
   });
 }
@@ -314,6 +340,8 @@ export function createRecoverySweep(options: {
             r.claim ? "worker: recovered an expired lease and claimed the job to verify it" : "worker: recovered an expired lease",
           );
           recordRecovery(telemetry, r);
+          // After its transaction committed: job.recover, and the dead holder's span under its own id (D68).
+          recordRecoverySpans(telemetry, r, options.workerId);
           options.onRecovered?.(r);
         },
       });
@@ -324,9 +352,15 @@ export function createRecoverySweep(options: {
         leaseSeconds: options.leaseSeconds,
         log: options.log,
         metrics: options.metrics,
-        onAbandoned: (a) => recordReconcileClaim(telemetry, a),
+        onAbandoned: (a) => {
+          recordReconcileClaim(telemetry, a);
+          recordReconcileClaimSpans(telemetry, a);
+        },
       });
-      if (due) recordReconcileClaim(telemetry, due);
+      if (due) {
+        recordReconcileClaim(telemetry, due);
+        recordReconcileClaimSpans(telemetry, due);
+      }
       if (due) options.log?.info({ workerId: options.workerId, jobId: due.job.id, fencingToken: due.fencingToken }, "worker: a terminal job a verify once read [0, 0] on is due; reconciling it (R1)");
       return due;
     } catch (err) {

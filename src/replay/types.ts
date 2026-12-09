@@ -69,8 +69,12 @@ export type ReplayObservation =
       screenshotRetries: number;
       at: number;
     }
-  /** Once per run that launched a surface, last: the run's total screenshot retries. */
-  | { kind: "run_end"; screenshotRetries: number; at: number };
+  /**
+   * Once per run that launched a surface, last: the run's total screenshot retries, and (Step 13b, D65 amendment) the
+   * run's confidence when it returned a result: the same computeRunConfidence the evidence log's result entry records.
+   * Absent for a run that threw.
+   */
+  | { kind: "run_end"; screenshotRetries: number; confidence?: number; at: number };
 
 export interface ReplayOptions {
   capability: Capability;
