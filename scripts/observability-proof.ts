@@ -32,6 +32,8 @@ const PROMETHEUS = "http://127.0.0.1:9090";
 const JAEGER = "http://127.0.0.1:16686";
 const WORKERS = 4;
 const VIEWPORT = { width: 1600, height: 1160 };
+/** A job's trace is ~20-40 rows plus two opened details: 2400 px renders all of them. */
+const TRACE_VIEWPORT = { width: 1600, height: 2400 };
 
 const seed = argValue("seed") !== undefined ? Number(argValue("seed")) : drawSeed();
 if (!Number.isInteger(seed) || seed < 0) throw new Error("--seed must be a non-negative integer");
@@ -223,7 +225,7 @@ async function main(): Promise<void> {
 
     // The trace page: the recovered attempt and the verify opened (their tags show commit_intent, synthesized,
     // decision). A selector that fails fails the step; a half-loaded page is never saved.
-    const tracePage = await browser.newPage({ viewport: { width: 1600, height: 1400 } });
+    const tracePage = await browser.newPage({ viewport: TRACE_VIEWPORT });
     await tracePage.goto(`${JAEGER}/trace/${picked.traceId}`, { waitUntil: "networkidle" });
     await tracePage.getByText("job.attempt.recovered", { exact: true }).first().waitFor({ timeout: 30_000 });
     for (const name of ["job.attempt.recovered", "commit.verify"]) {
@@ -233,10 +235,21 @@ async function main(): Promise<void> {
     await sleep(1500);
     await pageTextGate(tracePage, "trace", credentials);
     const tracePng = path.join(OUT, "trace-recovered-job.png");
-    // Clipped just below the last span row (each row starts with its service name), not the empty page below.
-    const lastRow = await tracePage.getByText(/^rote-(worker|api)$/).last().boundingBox();
-    if (!lastRow) throw new Error("the trace page shows no span row");
-    await tracePage.screenshot({ path: tracePng, fullPage: true, clip: { x: 0, y: 0, width: 1600, height: Math.ceil(lastRow.y + lastRow.height + 24) } });
+    // Clipped just below the lowest span row, not the empty page below: the lowest bottom edge over every element
+    // showing one of the trace's own span names (from Jaeger's API above). The viewport is tall enough that Jaeger's
+    // list renders every row.
+    let bottom = 0;
+    for (const name of new Set(picked.spans.map((s) => s.name))) {
+      for (const row of await tracePage.getByText(name, { exact: true }).all()) {
+        const box = await row.boundingBox();
+        if (box) bottom = Math.max(bottom, box.y + box.height);
+      }
+    }
+    if (bottom === 0) throw new Error("the trace page shows no span row");
+    for (const name of ["verify.lookup", "job.complete"]) {
+      if ((await tracePage.getByText(name, { exact: true }).count()) === 0) throw new Error(`the trace page does not show ${name}`);
+    }
+    await tracePage.screenshot({ path: tracePng, clip: { x: 0, y: 0, width: TRACE_VIEWPORT.width, height: Math.min(TRACE_VIEWPORT.height, Math.ceil(bottom + 24)) } });
     log(`trace screenshot: ${JAEGER}/trace/${picked.traceId}`);
     await tracePage.close();
 
