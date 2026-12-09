@@ -2,7 +2,8 @@
 //
 //   npm run observability-proof -- [--seed <n>] [--out evidence/step-13c/<dir>]
 //
-//   1. Jaeger, Prometheus and Grafana up; the chaos run (`scripts/chaos.ts --observability --keep-up`) as a child.
+//   1. Jaeger, Prometheus and Grafana recreated (empty: no earlier run's data); the chaos run
+//      (`scripts/chaos.ts --observability --keep-up`) as a child.
 //   2. DURING the run: Prometheus is polled until the fleet has been at 4 workers and then dipped below (a kill showed)
 //      AND recoveries rose; then the Grafana dashboard is screenshotted (dashboard-during-chaos.png), and the query
 //      answers acted on are saved beside it (dashboard-queries.json): the dip and the rise are numbers, not a reading
@@ -107,8 +108,10 @@ async function main(): Promise<void> {
   const credentials = { ...(await envExampleCredentials()), ...FAKE_CREDS };
   log(`Observability proof, seed ${seed}, out ${OUT} (started ${new Date().toISOString()})`);
 
-  // 1. The stack, then the chaos child.
-  await docker(["compose", "--profile", "observability", "up", "-d", "jaeger", "prometheus", "grafana"]);
+  // 1. The stack, then the chaos child. RECREATED, not just started: Prometheus keeps its TSDB in the container
+  // (no volume), so a stopped-then-started one still holds the previous run's samples. Its last values linger for
+  // the 5-minute lookback and would show on this run's dashboard (found in the third attempt, D72).
+  await docker(["compose", "--profile", "observability", "up", "-d", "--force-recreate", "jaeger", "prometheus", "grafana"]);
   await Promise.all([waitOk(`${GRAFANA}/api/health`, 180_000), waitOk(`${PROMETHEUS}/-/ready`, 180_000), waitOk(`${JAEGER}/`, 180_000)]);
   log("stack up: Grafana, Prometheus and Jaeger answer");
   const startedAt = Date.now();
