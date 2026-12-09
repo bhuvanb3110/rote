@@ -56,9 +56,9 @@ so the Compose bank must be stopped.
 ### CI
 
 GitHub Actions (`.github/workflows/ci.yml`, D35) on every push and pull request to `main` and
-`fleet/**`: **test** (Node 22, a `postgres:17` service, Playwright Chromium from the lockfile,
-`npm run typecheck`, the full `npm test`, the full log uploaded as the `npm-test-log` artifact on every
-run), **unit-node25** (the pure unit tests on Node 25), **docker** (builds the fleet image, never
+`fleet/**`: **test** (Node 26, the worker image's Node, a `postgres:17` service, Playwright Chromium
+from the lockfile, `npm run typecheck`, the full `npm test`, the full log uploaded as the `npm-test-log`
+artifact on every run), **unit-node22** (the pure unit tests on Node 22, the engines minimum), **docker** (builds the fleet image, never
 pushed, with the Actions cache), **crash-matrix** (the crash-point matrix on Linux with real signals,
 `--expect step-10`; since Step 10a no longer report-only: a red matrix fails the workflow; the report is
 uploaded as the `crash-matrix-report` artifact and shown in the job summary) and **mutation-check**

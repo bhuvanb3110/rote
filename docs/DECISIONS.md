@@ -1054,6 +1054,22 @@ the whole report (per-point logs, jobs, ledgers, oracle reports) is uploaded as 
 required. Alternatives considered: wait for Step 10 to add it (the first Linux run would then also be
 the gating one); run it only on `main` (Day 2 is built on `fleet/day-1`).
 
+**Amendment (2026-12-09, Step 13b; step-13.md reviewer decision 9): `test` on Node 26, `unit-node22` on the engines
+minimum.**
+- **Context.** Since Playwright 1.65 (Step 12c) the worker image ships Node 26 (v26.13.1). CI tested on 22 and 25, so
+  the Node every worker runs was tested nowhere but in chaos.
+- **Decision.**
+  - The required **`test`** job runs on **Node 26**. It keeps its name, so branch protection's four required checks
+    (`test`, `docker`, `crash-matrix`, `mutation-check`) are unchanged.
+  - **`unit-node25` becomes `unit-node22`**: the same pure unit tests (`unit-db` without the DB files), on Node 22,
+    `engines.node`'s minimum. It is not a required check, as before.
+  - `crash-matrix` and `mutation-check` stay on Node 22. Their child workers run under the same Node as the job.
+- **Alternatives considered:**
+  - a third Node job (26 for `test`, plus 22 and 25): 25 is no LTS and the builder's laptop already runs it;
+  - Node 26 in every job: then nothing in CI would run the engines minimum through the matrix;
+  - renaming `test` to `test-node26`: branch protection names its checks, so a rename would need a settings change
+    outside the repo.
+
 ## D36: A 30 s lease kept alive by a 10 s heartbeat that never revives an expired lease; a lost lease aborts the run and writes nothing to `jobs`
 
 (Step 8, plan section 2; reviewer decision 2.)

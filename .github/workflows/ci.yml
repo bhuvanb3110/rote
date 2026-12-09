@@ -1,7 +1,8 @@
 # CI (docs/plans/step-07.md section 4, reviewer decisions B2/B3, docs/DECISIONS.md D35).
-#   test        Node 22 LTS, postgres:17 service, Playwright Chromium from the lockfile, typecheck,
-#               the full npm test; the full log is uploaded on every run, pass or fail.
-#   unit-node25 the pure unit tests (no browser, no Postgres) on Node 25, the builder's local Node.
+#   test        Node 26 (what the worker image ships since Playwright 1.65, step-13.md reviewer decision 9),
+#               postgres:17 service, Playwright Chromium from the lockfile, typecheck, the full npm test; the full
+#               log is uploaded on every run, pass or fail. The job keeps its name: branch protection requires it.
+#   unit-node22 the pure unit tests (no browser, no Postgres) on Node 22, package.json's engines minimum.
 #   docker      builds the fleet image (build only, never pushed), with the GitHub Actions build cache,
 #               so a broken Dockerfile fails fast.
 #   crash-matrix the crash-point matrix (Step 10: no longer report-only, D54); report uploaded.
@@ -49,7 +50,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          # The image's Node (mcr.microsoft.com/playwright:v1.65.1-noble ships v26; evidence/step-12c). Node 22, the
+          # engines minimum, is covered by unit-node22.
+          node-version: 26
           cache: npm
       - run: node --version && npm --version
       - run: npm ci
@@ -72,14 +75,16 @@ jobs:
           path: npm-test.txt
           if-no-files-found: warn
 
-  unit-node25:
+  # The engines minimum (package.json "node": ">=22"), now that `test` runs on the image's Node 26 (step-13.md
+  # reviewer decision 9; was unit-node25, the builder's local Node). Not a required check.
+  unit-node22:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 25
+          node-version: 22
           cache: npm
       - run: node --version
       - run: npm ci
@@ -87,12 +92,12 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ROTE_SKIP_DB_TESTS=1 npx vitest run --project unit-db 2>&1 | tee unit-node25.txt
+          ROTE_SKIP_DB_TESTS=1 npx vitest run --project unit-db 2>&1 | tee unit-node22.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: unit-node25-log
-          path: unit-node25.txt
+          name: unit-node22-log
+          path: unit-node22.txt
           if-no-files-found: warn
 
   # The crash-point matrix on Linux, where the fault worker's SIGKILL is a real signal (Step 8 reviewer
