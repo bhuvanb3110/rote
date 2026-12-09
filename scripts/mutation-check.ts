@@ -118,7 +118,12 @@ export const MUTANTS: Mutant[] = [
     what: "Step 13a (D63): the OTel wrapper rethrows an exporter error from flush/shutdown (a worker would exit 1 over telemetry at shutdown)",
     tests: ["src/telemetry/telemetry.test.ts"],
   },
-  // 15 is Step 13b's (the worker awaits forceFlush after commit.intent), once commit.intent exists.
+  {
+    id: "15",
+    patch: "15-await-flush-after-commit-intent.patch",
+    what: "Step 13b (D66 amendment): the worker awaits a telemetry flush right after commit.intent, before the Submit (telemetry in the job path: a slow or dead collector delays the click)",
+    tests: ["src/worker/spans.db.test.ts"],
+  },
   {
     id: "16",
     patch: "16-span-attributes-not-allowlisted.patch",

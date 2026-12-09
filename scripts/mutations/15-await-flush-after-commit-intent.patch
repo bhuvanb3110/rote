@@ -1,0 +1,12 @@
+diff --git a/src/worker/loop.ts b/src/worker/loop.ts
+index fa3a4f6..423b3e5 100644
+--- a/src/worker/loop.ts
++++ b/src/worker/loop.ts
+@@ -275,6 +275,7 @@ export class Worker {
+             // The span is handed to the exporter and the click goes out at once: nothing here waits for telemetry
+             // (step-13.md rule 2; mutant 15 awaits a flush right here and must turn spans.db.test.ts red).
+             spans.intent(intentStartedAt, "written");
++            await telemetry.flush(2000);
+             this.log.info(log, "worker: commit intent written; clicking Submit");
+             // TEST-ONLY stall fault (stall-after-intent, D52): a frozen process runs no timers, so the
+             // heartbeat stops; after the stall the click goes out at once (the zombie window's worst case).
