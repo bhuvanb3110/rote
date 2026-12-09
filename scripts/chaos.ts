@@ -51,6 +51,10 @@ import { checkLedger, fetchLedger, readJobs } from "../src/oracle/index.js";
 import { createPool, databaseUrlFromEnv, redactDatabaseUrl } from "../src/queue/index.js";
 import { argFlag, argValue, createDocker, dockerEnv, FAKE_CREDS, http, parseDuration, toMiB } from "./lib/compose.js";
 import { gitCommitStamp } from "./lib/git.js";
+import { describeHits, envExampleCredentials, evidenceCredentialGate, redactContainerInspect, scanFilesForCredentials } from "./lib/evidenceRedaction.js";
+
+/** Written after the evidence credential gate's directory scan (they carry its result); scanned on their own. */
+const GATE_WRITTEN_LAST: ReadonlySet<string> = new Set(["check.txt", "summary.json"]);
 
 const API = "http://127.0.0.1:8080";
 const BANK = "http://127.0.0.1:4100";
@@ -457,6 +461,25 @@ async function main(): Promise<void> {
       log(`  ${d.row} ${d.n} of ${d.holder} (${d.recovery}), held ${d.startedAt} .. ${d.endedAt ?? "open"}: ${d.event ? `${d.event.kind} of ${d.event.container} at ${d.event.tMs === null ? d.event.at : `${(d.event.tMs / 1000).toFixed(1)} s`}` : "NO scheduled kill or pause"}`);
     }
   }
+  // The evidence files first, so the credential gate (D67) reads them as written. worker-inspect.json's Config.Env is
+  // redacted by an allowlist (it held the fake ROTE_CRED_* values and the database URL since Day 1).
+  await writeFile(path.join(OUT, "events.jsonl"), events.join("\n") + "\n");
+  const { text: _text, ...reportJson } = report;
+  await writeFile(path.join(OUT, "oracle.json"), JSON.stringify(reportJson, null, 2));
+  await writeFile(path.join(OUT, "jobs.json"), JSON.stringify(jobs, null, 2));
+  await writeFile(path.join(OUT, "attempts.json"), JSON.stringify(attempts, null, 2));
+  await writeFile(path.join(OUT, "verifications.json"), JSON.stringify(verifications, null, 2));
+  await writeFile(path.join(OUT, "ledger.json"), JSON.stringify({ entries: ledger }, null, 2));
+  await writeFile(path.join(OUT, "submitted.json"), JSON.stringify(submitted, null, 2));
+  await writeFile(path.join(OUT, "docker-stats.jsonl"), statsLines.join("\n") + "\n");
+  if (GZIP_LOGS) await writeFile(path.join(OUT, "compose-logs.txt.gz"), gzipSync(composeLogs));
+  else await writeFile(path.join(OUT, "compose-logs.txt"), composeLogs);
+  await writeFile(path.join(OUT, "worker-inspect.json"), JSON.stringify(inspect.map((c) => redactContainerInspect(c)), null, 2));
+  await writeFile(path.join(OUT, "compose-ps-end.txt"), await docker(["compose", "ps", "--all"]));
+  const gate = await evidenceCredentialGate(OUT, FAKE_CREDS, GATE_WRITTEN_LAST);
+  log(
+    `evidence credential gate (D67): ${gate.scanned} file(s) in ${OUT} scanned for the .env.example ROTE_CRED_* values: ${gate.hits.length === 0 ? "none found" : `FOUND in ${describeHits(gate.hits).join("; ")}`}`,
+  );
   const problems = judgeFamily(spec, {
     oraclePass: report.pass,
     oracleBad,
@@ -472,6 +495,7 @@ async function main(): Promise<void> {
     crashLimitEscalations,
     reconcileAbandoned,
   });
+  if (gate.hits.length > 0) problems.push(`credential values in the evidence written: ${gate.hits.length} file(s)`);
   const accepted = acceptedEscalations(spec, { crashLimitEscalations });
   log("");
   log(`family judge (${family}; src/chaos/families.ts): ${problems.length === 0 ? "every expectation met" : problems.join("; ")}`);
@@ -529,27 +553,20 @@ async function main(): Promise<void> {
     pass,
   };
 
-  await writeFile(path.join(OUT, "events.jsonl"), events.join("\n") + "\n");
-  const { text: _text, ...reportJson } = report;
-  await writeFile(path.join(OUT, "oracle.json"), JSON.stringify(reportJson, null, 2));
-  await writeFile(path.join(OUT, "jobs.json"), JSON.stringify(jobs, null, 2));
-  await writeFile(path.join(OUT, "attempts.json"), JSON.stringify(attempts, null, 2));
-  await writeFile(path.join(OUT, "verifications.json"), JSON.stringify(verifications, null, 2));
-  await writeFile(path.join(OUT, "ledger.json"), JSON.stringify({ entries: ledger }, null, 2));
-  await writeFile(path.join(OUT, "submitted.json"), JSON.stringify(submitted, null, 2));
-  await writeFile(path.join(OUT, "docker-stats.jsonl"), statsLines.join("\n") + "\n");
-  if (GZIP_LOGS) await writeFile(path.join(OUT, "compose-logs.txt.gz"), gzipSync(composeLogs));
-  else await writeFile(path.join(OUT, "compose-logs.txt"), composeLogs);
-  await writeFile(path.join(OUT, "worker-inspect.json"), JSON.stringify(inspect, null, 2));
-  await writeFile(path.join(OUT, "compose-ps-end.txt"), await docker(["compose", "ps", "--all"]));
   await writeFile(path.join(OUT, "check.txt"), lines.join("\n") + "\n");
   await pool.end();
   if (pausedReplica !== null) await docker(["unpause", replicaName(pausedReplica)]).catch(() => undefined);
   if (!KEEP_UP) await docker(["compose", "stop", "worker", "api", "bank"]);
   // Last: chaos-seeds.ts treats a folder with summary.json as finished.
   await writeFile(path.join(OUT, "summary.json"), JSON.stringify(summary, null, 2));
+  // The two files written after the gate, checked the same way (they hold only this script's own lines).
+  const late = await scanFilesForCredentials([...GATE_WRITTEN_LAST].map((f) => path.join(OUT, f)), await envExampleCredentials());
+  if (late.length > 0) {
+    lines.push(`evidence credential gate (D67): FOUND in ${describeHits(late).join("; ")}`, "RESULT: FAIL (credential values in the evidence written)");
+    await writeFile(path.join(OUT, "check.txt"), lines.join("\n") + "\n");
+  }
   // 3: passed its family judge with an attributed escalation by the crash cap (D58), not a plain pass.
-  if (!pass) process.exitCode = 1;
+  if (!pass || late.length > 0) process.exitCode = 1;
   else if (accepted.length > 0) process.exitCode = 3;
 }
 

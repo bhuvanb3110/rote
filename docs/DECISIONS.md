@@ -2725,3 +2725,68 @@ forward from 13b.)
 with collectors that fail in the two ways real ones do: refused at once, and silent forever.
 
 **Date.** 2026-11-19
+
+## D67: The harnesses redact the workers' environment by an allowlist, and a gate fails any new evidence that holds a `.env.example` credential value
+
+(Step 13b, before its traces; step-13.md reviewer decision 11, 2026-12-09.)
+
+**Context.**
+- `scripts/chaos.ts` and `scripts/evidence-day1-exit.ts` saved `docker inspect` of every worker as
+  `worker-inspect.json`. That includes `Config.Env`, verbatim:
+  - the six fake `ROTE_CRED_*` values;
+  - `ROTE_DATABASE_URL`, with the dev database password.
+- **37 committed folders have one:** the 36 that 12c's REPO_NOTES counted, plus 12c's own chaos folder. Found while
+  checking 12c's evidence (12c open question 4).
+- The values are the public fakes of `.env.example`, so nothing secret is committed. But against a real bank the same
+  code would commit real credentials. CLAUDE.md: credentials never land in artifacts, logs or screenshots.
+
+**Decision.**
+- **An allowlist** (`scripts/lib/evidenceRedaction.ts`).
+  - `redactContainerInspect` keeps the value of plain configuration keys only: the worker's and Compose's settings,
+    and the image's `PATH`, `NODE_ENV`, `PLAYWRIGHT_VERSION` and the like.
+  - Every other value is written `KEY=[redacted]`, so the file still shows which keys were set.
+  - A credential-shaped key (`ROTE_CRED_*`, `*PASSWORD*`, `*SECRET*`, `*TOKEN*`, `*KEY*`, `*_URL`…) is masked even
+    if someone adds it to the allowlist.
+  - Both harnesses write `worker-inspect.json` through it.
+- **A gate on what a run writes.**
+  - The values of every `ROTE_CRED_*` line in `.env.example` (plus any the run itself used) are searched for, as
+    whole tokens, in every file the run wrote. `.gz` files are read unzipped.
+  - Chaos: every file in the seed folder after the data files are written. A hit is a family-judge problem, so
+    `RESULT: FAIL` and exit 1. `check.txt` and `summary.json` are checked after they are written.
+  - Day-1: the same, as one more `check(...)`.
+  - The report names the file and the KEY, never the value.
+- **A gate in CI** (`npm run check:evidence-creds`, `scripts/check-evidence-credentials.ts`):
+  - **`test`** (required): every file under `evidence/` that the branch adds or modifies, diffed against its base
+    (the PR's base, or the push's previous head). The checkout is `fetch-depth: 0` for that diff.
+  - **`crash-matrix`** (required): every file in the report the job just wrote.
+- **The committed copies are not edited.** Past evidence stays as recorded, so the CI gate reads only the diff.
+- **Whole tokens, not substrings.** The values are matched only where the characters around them are not
+  `[A-Za-z0-9_-]`. A substring match flagged the mutation check's output: mutant 16's failing test prints the
+  test-only `fleet-op-a-x91`, which contains `.env.example`'s `fleet-op-a`.
+
+**Tests** (`scripts/lib/evidenceRedaction.test.ts`, 6):
+- every Env key of a real worker: values masked or kept as listed, nothing dropped, the input unchanged;
+- an unknown key is masked, and a credential-shaped key is masked even when allowlisted;
+- `.env.example`'s values are exactly the harnesses' `FAKE_CREDS`;
+- whole-token matching;
+- a hit found in a plain file and inside a `.gz`, with keys reported, never values;
+- **the control:** the gate finds all six values in 13a's committed `worker-inspect.json`, and none once that file
+  goes through `redactContainerInspect`.
+
+By hand: the CI script on the whole `evidence/` tree flags exactly the 37 `worker-inspect.json` files and nothing
+else, and it passes on 12c's committed crash-matrix report (274 files).
+
+**Alternatives considered.**
+- **Drop `Env` from the file:** simpler, but the file would stop showing how each worker was configured (lease,
+  heartbeat, telemetry endpoint), which chaos reviews have used.
+- **A denylist of credential-shaped keys only:** it misses `ROTE_DATABASE_URL` (the password is inside the value)
+  and any future secret with an unexpected name.
+- **Rewrite the 37 committed files:** the reviewer ruled it out; past evidence stays as recorded.
+- **A substring gate:** it false-positives on the test-only credentials (above).
+- **The CI gate as its own job:** a separate, non-required job could be red without blocking a merge. Inside `test`
+  and `crash-matrix` it is part of the required checks.
+
+**Why.** The harness is where the environment turns into a file, so the redaction goes there. The gate catches what
+the redaction misses, before the evidence can be committed.
+
+**Date.** 2026-12-09

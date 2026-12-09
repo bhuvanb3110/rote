@@ -19,6 +19,7 @@ import { checkLedger, fetchLedger, readJobs, type LedgerRow } from "../src/oracl
 import { createPool, databaseUrlFromEnv, redactDatabaseUrl } from "../src/queue/index.js";
 import { argValue, createDocker, dockerEnv, FAKE_CREDS, http, toMiB, type PsRow } from "./lib/compose.js";
 import { dockerfilePlaywrightVersion, playwrightBaseImage } from "./lib/playwrightPin.js";
+import { credentialKeysIn, describeHits, envExampleCredentials, evidenceCredentialGate, redactContainerInspect } from "./lib/evidenceRedaction.js";
 
 // --out: where the evidence goes. Step 6's run is evidence/fleet-day1-exit/; the Step 7 re-run on the
 // oracle (D32) writes evidence/fleet-day1-exit-oracle/.
@@ -254,7 +255,8 @@ async function main(): Promise<void> {
   await writeFile(path.join(OUT, "submitted.json"), JSON.stringify(submitted, null, 2));
   await writeFile(path.join(OUT, "docker-stats.jsonl"), statsLines.join("\n") + "\n");
   await writeFile(path.join(OUT, "compose-logs.txt"), composeLogs);
-  await writeFile(path.join(OUT, "worker-inspect.json"), JSON.stringify(inspect, null, 2));
+  // Config.Env redacted by an allowlist (D67): it held the fake ROTE_CRED_* values and the database URL since Day 1.
+  await writeFile(path.join(OUT, "worker-inspect.json"), JSON.stringify(inspect.map((c) => redactContainerInspect(c)), null, 2));
   // The Playwright base is not tagged in the local store (BuildKit); its resolved digest is in
   // evidence/step-06/docker/first-build.txt. Each inspect is non-fatal. The tag is read from the Dockerfile's
   // PLAYWRIGHT_VERSION (D28, Step 12c amendment), never repeated here.
@@ -289,10 +291,19 @@ async function main(): Promise<void> {
   await writeFile(path.join(OUT, "timings.json"), JSON.stringify({ ...timings, succeededJobLatencyMs: latency }, null, 2));
 
   await pool.end();
+  // The evidence credential gate (D67): every file this run wrote but check.txt, as written.
+  const gate = await evidenceCredentialGate(OUT, CREDS, new Set(["check.txt"]));
+  check(
+    gate.hits.length === 0,
+    `no .env.example ROTE_CRED_* value in the ${gate.scanned} evidence file(s) written${gate.hits.length ? ` -- FOUND in ${describeHits(gate.hits).join("; ")}` : ""}`,
+  );
   log("");
   log("ledger oracle report (D32):");
   for (const line of oracleText.split("\n")) log(`  ${line}`);
   log("");
+  // check.txt holds only this script's own lines; it is checked before it is written.
+  const late = credentialKeysIn(lines.join("\n"), await envExampleCredentials());
+  if (late.length > 0) failures.push(`check.txt would carry the value of ${late.join(", ")}`);
   log(failures.length === 0 ? "RESULT: PASS" : `RESULT: FAIL (${failures.length} failed check(s))`);
   await writeFile(path.join(OUT, "check.txt"), lines.join("\n") + "\n");
   if (failures.length > 0) process.exitCode = 1;

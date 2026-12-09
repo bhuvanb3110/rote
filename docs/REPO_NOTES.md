@@ -99,6 +99,31 @@ Recorded as found; each names its planned fix or the step that owns it.
    empty and poll again. Correctness is unaffected (the cap is never exceeded); the cost is one poll
    interval. The Day-3 load test measures whether it matters.
 
+## Fleet Step 13b: traces; the reviewer decisions on 13a and 12c (2026-12-09)
+
+Branch `feat/day3-13b`. The decisions: `docs/plans/step-13.md`, "Reviewer decisions on 13a and 12c". The plan:
+`docs/plans/step-13b.md`.
+- **Recheck if the bank gains one** (reviewer decision 8: the Playwright 1.65 stop-rule reading, D61's 12c amendment).
+  These three facts about the mock bank (`mock-app/`) are why 1.65's ⚠️ changes did not apply here. If any stops being
+  true, recheck that release's notes:
+  1. no element is `inert` (1.65: actions wait for an element to be not `inert`);
+  2. no iframe (1.64: elements in hidden iframes are hidden for actions and `isVisible()`);
+  3. no text the browser doesn't render: no `<details>`, `<slot>`, `hidden` or `display:none` (1.65: such text leaves
+     accessible names and aria snapshots, which the `roleName` strategy and `perceive` use).
+- **CI's Node** (decision 9, D35 amendment): `test` runs on Node 26 (the image's), `unit-node22` on the engines
+  minimum. The four required checks keep their names.
+- **`worker-inspect.json` is redacted now** (decision 11, D67).
+  - `Config.Env` is written through an allowlist (`scripts/lib/evidenceRedaction.ts`). Credential values and the
+    database URL read `KEY=[redacted]`.
+  - **The 37 committed before the fix are not edited.** They hold the public fakes of `.env.example`, and the
+    dev database password inside `ROTE_DATABASE_URL`. 12c counted 36; its own chaos folder is the 37th.
+  - **The evidence credential gate:**
+    - chaos and the Day-1 exit fail if a `.env.example` `ROTE_CRED_*` value is in a file they wrote;
+    - CI's `test` job fails if one is in an `evidence/` file the branch adds or changes;
+    - CI's `crash-matrix` job fails if one is in its own report.
+  - **Run it by hand** before committing evidence: `npm run check:evidence-creds -- --dir <folder>` or
+    `-- --base origin/main`. It matches whole tokens, so the tests' `fleet-op-a-x91` is not `fleet-op-a`.
+
 ## Fleet Step 12c: Playwright 1.65.1, fast-check 4.11.0 (2026-12-08)
 
 Branch `chore/playwright-12c`. The plan: `docs/plans/step-12c.md`. The decisions: D61 and D28 amendments. The evidence:
@@ -131,7 +156,8 @@ Branch `chore/playwright-12c`. The plan: `docs/plans/step-12c.md`. The decisions
 - **`worker-inspect.json` in every chaos and Day-1 folder holds the workers' environment, with the fake
   `ROTE_CRED_*` values.** That is true of all 36 committed before this step, and of this step's. The values are the public fakes
   from `.env.example`, so nothing secret is committed. But the harnesses don't redact `Config.Env`. That is an open
-  question for the reviewer (the Step 12c handoff).
+  question for the reviewer (the Step 12c handoff). *(Answered in 13b: redacted since, D67. The count is 37 with
+  12c's own folder.)*
 - **The suite:** 73 files, 787 tests (7 new: the pin). 258–298 s.
 
 ## Fleet Step 13a: the telemetry core (2026-11-19)

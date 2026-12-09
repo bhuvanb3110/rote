@@ -48,6 +48,9 @@ jobs:
       ROTE_TEST_DATABASE_URL: postgres://rote:rote_dev_only@127.0.0.1:55432/rote_test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The evidence credential gate below diffs the branch against its base.
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           # The image's Node (mcr.microsoft.com/playwright:v1.65.1-noble ships v26; evidence/step-12c). Node 22, the
@@ -59,6 +62,13 @@ jobs:
       # The lockfile's playwright / playwright-core must equal the Dockerfile's PLAYWRIGHT_VERSION, the worker image's
       # base tag (D28, Step 12c amendment). First, so a bump that forgets the image fails before any browser install.
       - run: npm run check:playwright-pin
+      # No ROTE_CRED_* value from .env.example in evidence this branch adds or changes (D67, step-13.md reviewer
+      # decision 11). Evidence committed before the fix stays as recorded, so only the diff is read.
+      - name: evidence credential gate
+        env:
+          # A PR: its base. A push: the previous head (all zeros for a new branch: the script uses origin/main).
+          GATE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
+        run: npm run check:evidence-creds -- --base "$GATE_BASE"
       # The playwright package installed by npm ci (package-lock.json) decides the browser build.
       - run: npx playwright --version
       - run: npx playwright install --with-deps chromium
@@ -134,6 +144,9 @@ jobs:
         run: |
           set -o pipefail
           npm run crash-matrix -- --lease-seconds 5 --heartbeat-seconds 2 --expect step-10 --reconcile-margin-seconds 5 --drain-timeout 90s --out crash-matrix-report 2>&1 | tee crash-matrix-stdout.txt
+      # The report CI just wrote (worker logs, jobs, ledgers) holds no ROTE_CRED_* value (D67).
+      - name: evidence credential gate (the matrix report)
+        run: npm run check:evidence-creds -- --dir crash-matrix-report
       - if: always()
         name: matrix to the job summary
         shell: bash
