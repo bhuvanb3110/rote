@@ -2,7 +2,7 @@
 //
 //   npm run observability-proof -- [--seed <n>] [--out evidence/step-13c/<dir>]
 //
-//   1. Jaeger, Prometheus and Grafana recreated (empty: no earlier run's data); the chaos run
+//   1. Jaeger, Prometheus and Grafana removed with their anonymous volumes and brought up empty (checked); the chaos run
 //      (`scripts/chaos.ts --observability --keep-up`) as a child.
 //   2. DURING the run: Prometheus is polled until the fleet has been at 4 workers and then dipped below (a kill showed)
 //      AND recoveries rose; then the Grafana dashboard is screenshotted (dashboard-during-chaos.png), and the query
@@ -108,12 +108,19 @@ async function main(): Promise<void> {
   const credentials = { ...(await envExampleCredentials()), ...FAKE_CREDS };
   log(`Observability proof, seed ${seed}, out ${OUT} (started ${new Date().toISOString()})`);
 
-  // 1. The stack, then the chaos child. RECREATED, not just started: Prometheus keeps its TSDB in the container
-  // (no volume), so a stopped-then-started one still holds the previous run's samples. Its last values linger for
-  // the 5-minute lookback and would show on this run's dashboard (found in the third attempt, D72).
-  await docker(["compose", "--profile", "observability", "up", "-d", "--force-recreate", "jaeger", "prometheus", "grafana"]);
+  // 1. The stack, then the chaos child. REMOVED WITH ITS ANONYMOUS VOLUMES first, not just restarted: the Prometheus
+  // image declares VOLUME /prometheus, and Compose keeps a container's anonymous volumes across a stop and even a
+  // --force-recreate. The previous run's samples would linger for the 5-minute lookback on this run's dashboard
+  // (found in the third and fourth attempts, D72). Then checked empty, not assumed.
+  await docker(["compose", "--profile", "observability", "rm", "--stop", "--force", "--volumes", "jaeger", "prometheus", "grafana"]);
+  await docker(["compose", "--profile", "observability", "up", "-d", "jaeger", "prometheus", "grafana"]);
   await Promise.all([waitOk(`${GRAFANA}/api/health`, 180_000), waitOk(`${PROMETHEUS}/-/ready`, 180_000), waitOk(`${JAEGER}/`, 180_000)]);
-  log("stack up: Grafana, Prometheus and Jaeger answer");
+  const leftover = await promValue(`count({__name__=~"rote_.+", __name__!="rote_workers_alive"})`);
+  const aliveBefore = await promValue("max_over_time(rote_workers_alive[1h])");
+  if ((leftover ?? 0) > 0 || (aliveBefore ?? 0) > 0) {
+    throw new Error(`Prometheus is not empty before the run (${leftover ?? 0} rote_ series, workers alive up to ${aliveBefore ?? 0} in the last hour)`);
+  }
+  log("stack up and empty: Grafana, Prometheus and Jaeger answer; Prometheus holds no rote_ series and no workers in the last hour");
   const startedAt = Date.now();
   const tsxCli = path.resolve("node_modules", "tsx", "dist", "cli.mjs");
   const child = spawn(process.execPath, [tsxCli, "scripts/chaos.ts", "--seed", String(seed), "--observability", "--keep-up", "--out", CHAOS_OUT], {
