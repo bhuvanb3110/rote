@@ -479,8 +479,8 @@ The full before / after, step by step, is in the [evidence index](evidence/READM
 
 Step 13a adds the telemetry core: metrics, the OpenTelemetry wiring and one span. The plan is
 `docs/plans/step-13a.md` (and `step-13.md`), the decisions are D63–D66, and the evidence is in
-[`evidence/step-13a/`](evidence/step-13a/README.md). Traces across workers (13b) and Jaeger, Prometheus and Grafana
-in Compose (13c) are still to come.
+[`evidence/step-13a/`](evidence/step-13a/README.md). Traces across workers came in 13b (D68, D69). Jaeger, Prometheus
+and Grafana came in 13c: see [Fleet (Day 3): observability](#fleet-day-3-observability) below.
 
 **The rule above all others: telemetry never changes behaviour.** With the collector down, hanging or absent, jobs,
 timings and results are the same. The equivalence test proves it. It runs the same scenarios with telemetry off,
@@ -499,7 +499,7 @@ for the worker-process crashes, `crashSubmit.db.test.ts`).
 
 | Setting | Where | What it does |
 | --- | --- | --- |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | worker, API | Spans go to `<endpoint>/v1/traces` (OTLP/HTTP). Compose: `http://jaeger:4318`, which does not resolve until 13c adds Jaeger. That is the "collector absent" case, and it costs nothing |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | worker, API | Spans go to `<endpoint>/v1/traces` (OTLP/HTTP). Compose: `http://jaeger:4318`, Jaeger since 13c. With Jaeger stopped, it is the "collector absent" case, and it costs nothing |
 | `ROTE_METRICS_PORT`, `ROTE_METRICS_HOST` | worker | `/metrics`. Compose: 9464 on 0.0.0.0. A port that can't be bound is one warning, and the worker runs on |
 | `catalog serve --queue --metrics` | API | `/metrics` on the API's port, with the DB gauges on their own 1-connection pool (`statement_timeout` 1 s) |
 | `OTEL_SERVICE_NAME` | both | `rote-worker` / `rote-api`. The worker id is `service.instance.id` |
@@ -511,7 +511,7 @@ for the worker-process crashes, `crashSubmit.db.test.ts`).
 | `rote_jobs_completed_total{outcome}` | `jobs_completed_total` | counter | worker: T4, T7, T6.2, T6.6 |
 | `rote_job_duration_seconds` | `job_duration_seconds` | histogram | worker: `created_at` → the terminal write |
 | `rote_job_retries_total` | `job_retries_total` | counter | worker: T4's requeue, T6.1 |
-| `rote_recoveries_total{result}` | `recoveries_total` | counter | worker: `already_done`, `resubmitted`, `escalated` |
+| `rote_recoveries_total{result, kind}` | `recoveries_total` | counter | worker: `result` is `already_done`, `resubmitted` or `escalated`; `kind` is `own_verify` (T5) or `recovered` (T6.4/T6.5/T6.7, T6.6), 13c |
 | `rote_queue_depth{tenant}` | `queue_depth` | gauge | API, per scrape |
 | `rote_workers_alive` | `workers_alive` | recording rule | Prometheus, `sum(up{job="worker"})` (13c) |
 | `rote_browser_contexts_in_use` | `browser_contexts_in_use` | gauge | worker |
@@ -524,6 +524,108 @@ for the worker-process crashes, `crashSubmit.db.test.ts`).
 
 **The numbers on a dashboard are for watching. Evidence comes from the oracle and the database.** A killed
 worker's counters die with it, and what happened between its last scrape and its death is not counted.
+
+## Fleet (Day 3): observability
+
+Step 13c puts the telemetry on screen: Jaeger for one job's story across workers, Prometheus and Grafana for the
+fleet as a whole. The plan is `docs/plans/step-13c.md`, the decisions are D70–D72 (and amendments to D35, D64 and
+D68), and the evidence is in [`evidence/step-13c/`](evidence/step-13c/README.md).
+
+**Opening it.** `docker compose up -d --build` brings the fleet and the three tools. There is no profile: the memory
+measurement below says it fits. Then:
+
+| Tool | URL | What it shows |
+| --- | --- | --- |
+| Grafana | <http://127.0.0.1:3000> (the "rote fleet" dashboard is the home page; no login) | The fleet over time: jobs per minute, p95/p50 latency, queue depth per bank, workers alive, recoveries by result and kind, crash budget, the must-be-zero counters, telemetry's own drops |
+| Jaeger | <http://127.0.0.1:16686> (search service `rote-api`, or open `/trace/<jobs.trace_id>`) | One job's trace: the API's enqueue, every attempt with its steps, intent and completion, recoveries, verifies with their lookups, reconciles; across every worker that touched it |
+| Prometheus | <http://127.0.0.1:9090> | The raw series and the `rote_workers_alive` recording rule; every worker replica and the API scraped every 5 s |
+
+To watch chaos happen, run `npm run chaos -- --observability`, or `npm run observability-proof` to regenerate the
+two pictures below. Stop everything after: `docker compose stop worker api bank jaeger prometheus grafana`.
+
+**The two proof screenshots.** A script makes both (`scripts/observability-proof.ts`, D72) from the canonical chaos
+run (seed 2079684057, 100 jobs, 13 kills and a 45 s pause; ledger oracle 100/100 ok, 0 duplicates).
+
+![Grafana "rote fleet" dashboard during chaos run seed 2079684057: workers alive dips below 4 as workers are killed and restarted, and recoveries by result and kind rise.](evidence/step-13c/observability-proof-seed-2079684057/dashboard-during-chaos.png)
+
+- **The dashboard, taken during the run.** The script waited until Prometheus said both things had happened:
+  workers alive had dipped below 4 (a kill), and recoveries had risen (`dashboard-queries.json` holds the numbers it
+  acted on). The workers come up at 23:00, then dip twice to 3. The orange `already_done / recovered` line climbs
+  to 1: a dead worker's job, verified done by another. Duplicates, illegal transitions and reconciles abandoned read 0.
+
+![Jaeger trace of one job from chaos run seed 2079684057: worker A was killed after Submit (its attempt recovered and synthesized), worker B's T6.4 verify found the transfer already done, and the job completed without resubmitting.](evidence/step-13c/observability-proof-seed-2079684057/trace-recovered-job.png)
+
+- **The trace, one job's whole story** (job `5e424a93…`, picked by rules from the run's own rows, never by hand;
+  `pick.json` says why):
+  - **Worker A** (`03bd91a12347-…`, on `rote-worker-1`) dequeued the job and ran its steps. It was killed by chaos at
+    27.9 s, after Submit.
+  - **Worker B** (`054cc35b8a2b-…`, another replica) found the expired lease in `committing` (T6.4). It emitted
+    `job.attempt.recovered` under A's attempt id: `synthesized = true`, `commit_intent = true` (from the database),
+    so A's exported spans have their parent.
+  - **B's `commit.verify`** read the bank's history once (`verify.lookup`): the transfer was there, so
+    `decision = already_done`. `job.complete` closed the job with no second attempt. The bank's ledger has exactly
+    1 row for its memo.
+  - **A's last spans are missing on purpose:** its `commit.intent` and Submit step were in the export batch that the
+    kill took (500 ms). The trace shows what was exported. The database (`commit_intent_at`) and the bank say what
+    happened. Neither qualifying job of this run had its Submit span; in an earlier attempt's job, it did.
+
+**Telemetry never changes behaviour: two chaos runs, both PASS the oracle.**
+
+| Run | Seed | Telemetry | Oracle | Family judge | Orphan spans |
+| --- | --- | --- | --- | --- | --- |
+| Canonical (the screenshots) | 2079684057 | stack up from the start | 100/100 ok, 0 duplicates | PASS | 0 (measured) |
+| Collector killed mid-run | 2079684057 | `jaeger` and `prometheus` stopped at 75 s | 100/100 ok, 0 duplicates | PASS | not measured (Jaeger's store went with it) |
+
+In the second run, the workers and the API logged `telemetry: degraded` 7 times after the stop (rate-limited), and
+carried on: 13 kills, 3 jobs verified `already_done`, every job settled.
+
+**Metric names, as the dashboard uses them** (every series is in the table above; counters go through
+`rate`/`increase` because a killed worker's counter resets):
+
+| Panel | Query |
+| --- | --- |
+| Jobs per minute, by outcome | `sum by (outcome) (rate(rote_jobs_completed_total[1m])) * 60` |
+| Job duration p95 / p50 | `histogram_quantile(0.95, sum by (le) (rate(rote_job_duration_seconds_bucket[2m])))` (and 0.5) |
+| Queue depth per bank | `sum by (tenant) (rote_queue_depth)` |
+| Workers alive | `rote_workers_alive` (recording rule: `sum(up{job="worker"}) or vector(0)`), against `count(up{job="worker"})` |
+| Recoveries by result and kind | `sum by (result, kind) (increase(rote_recoveries_total[5m]))` |
+| Crash budget in use | `sum(rote_jobs_crashes_sum)`, and `sum by (kind) (increase(rote_worker_crashes_total[5m]))` |
+| Duplicates / illegal transitions / reconciles abandoned | `sum(increase(rote_<name>_total[$__range]))`; the first two must read 0 |
+| Breaker state | `rote_breaker_state` ("no breakers yet" until Day 4) |
+| Telemetry drops and errors | `sum by (kind) (increase(rote_telemetry_errors_total[5m]))` |
+| Retries, browser contexts | `rote_job_retries_total`, `rote_screenshot_retries_total`, `rote_browser_contexts_in_use` |
+
+**Memory on the 8 GB laptop** (Docker VM: 3 920 MiB). The canonical run sampled `docker stats` every 5 s over all
+10 containers. The whole stack peaked at **1 504 MiB**, and nothing was OOM-killed.
+
+| Container | Limit | Peak in the canonical run |
+| --- | --- | --- |
+| 4 workers | 700m each | 211–230 MiB each |
+| Grafana 13 | 512m | 406 MiB (idle 262; the first 300m limit would have been OOM-killed) |
+| API | none | 150 MiB |
+| Postgres | none | 72 MiB |
+| Prometheus | 256m | 52 MiB |
+| bank | none | 43 MiB |
+| Jaeger (one run's ~100 traces) | 200m | 24 MiB |
+
+The limits add up to 3 768 MiB with 4 workers, inside the VM, and the config test checks the sum.
+
+**Honest limits.**
+- **Orphan spans exist, from one window only** (D68's amendment). A worker killed in the export window right after
+  its own closing write loses its holder span, so its exported children show a missing parent. Nothing can
+  synthesize it: the row is already closed, and the process that would emit it is dead.
+  - Every chaos run with the stack up measures this. Each orphan must be explained by that rule, and by a kill of
+    that worker within 3 s of its close; an unexplained one fails the run.
+  - Measured: 0 in the canonical run. 30 on 2 jobs in an earlier attempt of the same seed, every one explained by a
+    kill 0.16 s and 0.06 s after the worker's own `success` write.
+  - A second, rarer gap (a worker that closes its own row `lease_lost` first) would surface as unexplained. It never
+    has.
+- **Grafana is anonymous and read-only, LOCAL DEMO ONLY.** No login and no admin user, on 127.0.0.1. Never publish
+  this configuration on a network.
+- **Jaeger keeps traces in memory:** a stop loses them. **Prometheus keeps its data in an anonymous volume:** it
+  survives restarts, and the last samples show for 5 minutes. For a clean dashboard, run
+  `docker compose rm --stop --force --volumes prometheus` first, as the proof script does.
+- **The dashboard is for watching, not evidence** (above). The ledger oracle and the database decide.
 
 ## Saved demonstration runs
 

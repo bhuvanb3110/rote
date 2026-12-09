@@ -265,3 +265,36 @@ peak under 3.2 GiB. **If it fails:** the three services move under `profiles: ["
   interleaving is not deterministic (D33), so the fallback is a new seed, never a hand-picked job.
 - **Jaeger's UI markup** decides the selectors used to expand spans. If a selector fails, the screenshot step fails; it
   never saves a half-loaded page.
+
+## Built (2026-12-09)
+
+| Commit | What | `npm test` |
+| --- | --- | --- |
+| (`main`, `76e2990`) | baseline | 76 files, 810/810 |
+| `05914bd` | step-13.md: reviewer decisions on 13b (decision 2 corrected the same day) | (docs) |
+| `7162dbf` | this plan | (docs) |
+| `69018e1` | decision 1: `rote_recoveries_total{result, kind}`; D64 amendment's code | 77 / 815 |
+| `06fee3c` | decision 3: the two `onStep` tests get 30 s | 77 / 815 (with the next commit) |
+| `7ed6848` | decision 5: crash-matrix, mutation-check (and telemetry-dead) on Node 26 | (the same run) |
+| `fe53e21` | decision 2 as corrected: `orphans.ts`, its test, the after-complete case in `spans.db.test.ts` | 78 / 829 |
+| `a6748c3` | Jaeger, Prometheus, Grafana; the config and dashboard; the config test | 79 / 841 |
+| `5f44e09` | chaos: `--observability`, `--stop-telemetry-at`, the orphan measurement, the memory total | 80 / 856 |
+| `526afd9` | `observability-proof`, the picker, PNG text chunks | 82 / 880 |
+| `78c831a` | fix: the trace screenshot shows the verify's children | 82 / 880 |
+| `c4e0bbe` | fix: the proof recreates the stack; the breaker tile's empty text | 82 / 880 |
+| `81b7437` | fix: the proof removes the anonymous volumes and checks Prometheus is empty | 82 / 880 |
+| (docs commit) | D70–D72, the amendments, REPO_NOTES, README, this section | the final ×3: see `evidence/step-13c/README.md` |
+| (evidence) | `evidence/step-13c/` | — |
+
+**Off-plan:**
+- **Memory limits.** The plan said 300m for each of the three. Grafana 13 idles at 262 MiB and peaked at 406 MiB with
+  the dashboard open, so its limit is 512m. Jaeger has 200m and Prometheus 256m. The sum with 4 workers (3 768 MiB)
+  is still inside the VM, and the config test checks it.
+- **No profile:** the whole stack peaked at 1 504 MiB in the canonical run (at most 1 543 MiB in any 100-job run).
+- **The trace job's "B" is any other worker process.** Worker ids are the fleet's identity. In attempt 4, B was the
+  restarted process on A's own replica; in the canonical run, B is on another replica.
+- **Five proof attempts** (D72): no qualifying job; the trace image clipped; the dashboard stale twice (Prometheus's
+  anonymous volume); then the canonical run. Each attempt's records are kept, along with the failing images.
+- **Jaeger 2.23 dropped `/api/services`.** Nothing here needs it: the harnesses read `/api/traces/<id>`.
+- **`tsconfig.json` (the image's build) has no DOM types,** but `tsconfig.typecheck.json` does. A `document` in a
+  script passed the typecheck and broke `docker compose up --build`. It is fixed, and noted in REPO_NOTES.
