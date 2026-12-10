@@ -112,6 +112,11 @@ Branch `docs/readme`, before Day 4. D73. Docs only, plus `scripts/check-links.ts
 - **Two stale pointers left in code, on purpose (docs-only step):** the Grafana dashboard's description
   (`observability/grafana/dashboards/fleet.json`) says "README, Fleet Day 3", and `src/telemetry/names.ts` mentions
   "the README's metric table". Both now live in `docs/FLEET_DESIGN.md`.
+- **The trace image's alt text** in the README no longer says "T6.4" (reviewer fix), so it differs from the
+  committed `evidence/step-13c/observability-proof-seed-2079684057/screenshots.json`, which stays as the proof wrote
+  it. D72's "the README uses the same text" holds for the dashboard image only.
+- **Multi-machine** is now sketched in `docs/FLEET_DESIGN.md`, "Beyond one machine" (design only). REPORT.md never had
+  it, and CLAUDE.md now says so.
 
 ## Fleet Step 13c: Jaeger, Prometheus, Grafana; the proof screenshots; the reviewer decisions on 13b (2026-12-09)
 

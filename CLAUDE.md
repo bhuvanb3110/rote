@@ -30,7 +30,8 @@ session when stuck -> stay inside safety guardrails.
 - Scope: a SINGLE-MACHINE fleet, specified in docs/FLEET_BRIEF.md: Postgres job queue
   (`SELECT … FOR UPDATE SKIP LOCKED`), worker processes, leases and fencing tokens, Docker
   Compose. Multi-machine (Kubernetes, autoscaling, distributed anything) stays OUT of scope, as
-  do desktop surfaces; those remain DESIGN-ONLY, addressed in REPORT.md. (Reverses the earlier
+  do desktop surfaces; those remain DESIGN-ONLY: multi-machine in docs/FLEET_DESIGN.md ("Beyond one
+  machine"), desktop surfaces in REPORT.md. (Reverses the earlier
   "single process, no queues" rule for the fleet only -- see docs/DECISIONS.md D1.)
 
 ## Repo layout

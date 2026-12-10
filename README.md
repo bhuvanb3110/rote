@@ -88,7 +88,7 @@ stateDiagram-v2
 
 The Grafana dashboard during a chaos run: workers alive dips as workers are killed, and a recovery is counted.
 
-![Jaeger trace of one job from chaos run seed 2079684057: worker A was killed after Submit (its attempt recovered and synthesized), worker B's T6.4 verify found the transfer already done, and the job completed without resubmitting.](evidence/step-13c/observability-proof-seed-2079684057/trace-recovered-job.png)
+![Jaeger trace of one job from chaos run seed 2079684057: worker A was killed after Submit (its attempt recovered and synthesized), worker B's verify found the transfer already done, and the job completed without resubmitting.](evidence/step-13c/observability-proof-seed-2079684057/trace-recovered-job.png)
 
 One job's trace: worker A was killed after Submit; worker B found the transfer in the bank's history and finished
 the job without paying again. Both pictures are made by a script from the run's own data
@@ -122,7 +122,7 @@ The chaos run takes a few minutes and ends with `RESULT: PASS` or `RESULT: FAIL`
 - **A mock bank, not a real one.** It has fake data and an in-memory ledger. Real back-office apps will differ in
   their history pages, session rules and failure modes.
 - **One machine.** Docker Compose and one Postgres, with no authentication (a tenant name is not a credential).
-  Multiple machines, Kubernetes and autoscaling are out of scope.
+  Multiple machines are a design only ([what carries over, what would change](docs/FLEET_DESIGN.md#beyond-one-machine)).
 - **The zombie window is detected, not closed.** A worker frozen after its intent, past its lease and the settle
   period, can wake and click after another worker resubmitted. The bank has no lease to check. The window is
   [staged and shown to be caught](evidence/zombie-window-limit/summary.md) by the reconcile pass.

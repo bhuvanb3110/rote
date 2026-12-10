@@ -279,6 +279,34 @@ Not guaranteed:
 - **Outages longer than the backoff schedule** (about 32 s across the attempts) can still fail jobs before an intent.
   There is no circuit breaker yet.
 
+## Beyond one machine
+
+A design only: nothing here is built or measured. Multiple machines, Kubernetes and autoscaling stay out of scope.
+
+**What already carries over.** Postgres is the only coordinator. Workers share nothing else, so any host that
+reaches Postgres and the bank can run one. `SKIP LOCKED` dequeue and recovery work the same from many hosts. Leases
+and fencing are judged on the database clock, so clock skew between machines changes nothing. The per-tenant cap is
+enforced inside the dequeue transaction, so it holds fleet-wide however many machines dequeue. The trace id lives on
+the job row, so a trace already spans workers.
+
+**What would change.**
+- **Worker identity.** A worker names itself `<hostname>-<pid>-<random>` (or `ROTE_WORKER_ID`). Correctness rests on
+  the fencing token, not the name, but operators and the chaos attribution map a lease owner to a container by its
+  hostname. Across machines the id needs the machine in it, and unique ids per host.
+- **Postgres becomes the single point of failure.** A shared, managed Postgres needs a failover that never loses a
+  committed intent. A promoted asynchronous replica could forget an intent whose click already happened. So either
+  replicate synchronously, or treat every active job after a failover as "may have committed" and verify it.
+- **The bank's capacity per tenant.** The cap still counts every machine's jobs. But a real back office may also
+  limit sessions per user, or requests per source address, across hosts. Credentials would come from a secret
+  store, not each host's `.env`.
+- **Telemetry collection.** Prometheus would find workers by service discovery instead of Compose DNS, and each host
+  would send spans to a collector rather than straight to Jaeger.
+- **Supervision.** The chaos harness is today's supervisor. A real one would restart dead workers; the lease still
+  bounds how long a dead worker's job waits.
+
+**Still not guaranteed.** A network partition looks like a frozen worker: the same zombie window, caught the same
+way by the reconcile pass.
+
 ## Reading a job's state
 
 - **`settled`.** `GET /jobs/:id` returns `settled: true` once the job is terminal and no automatic reconcile is still
