@@ -1,0 +1,7 @@
+#	command	exit	wall_seconds
+1	git clone --branch docs/readme https://github.com/bhuvanb3110/rote.git	0	9.9
+2	cd rote	0	0
+3	npm ci	0	8
+4	cp .env.example .env	0	0
+5	docker compose up -d --build	0	31.5
+6	npm run chaos -- --observability --keep-up	0	203.9
