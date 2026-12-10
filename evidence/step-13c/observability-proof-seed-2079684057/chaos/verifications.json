@@ -1,0 +1,63 @@
+[
+  {
+    "id": 1,
+    "job_id": "b6265b64-2b41-4785-9e9e-bb1178133ba9",
+    "fencing_token": 2,
+    "worker_id": "8541a3cc3387-7-bb2a",
+    "reason": "lease_expired_in_committing",
+    "prior_status": null,
+    "started_at": "2026-12-09T23:00:43.319Z",
+    "ended_at": "2026-12-09T23:00:45.904Z",
+    "lookups": [
+      1
+    ],
+    "decision": "already_done",
+    "error": null
+  },
+  {
+    "id": 2,
+    "job_id": "5e424a93-4eb9-4a40-849c-78e763e955e7",
+    "fencing_token": 2,
+    "worker_id": "054cc35b8a2b-7-cc11",
+    "reason": "lease_expired_in_committing",
+    "prior_status": null,
+    "started_at": "2026-12-09T23:00:50.052Z",
+    "ended_at": "2026-12-09T23:00:53.945Z",
+    "lookups": [
+      1
+    ],
+    "decision": "already_done",
+    "error": null
+  },
+  {
+    "id": 3,
+    "job_id": "94b2d20b-375b-4b1f-96a5-497d4f639645",
+    "fencing_token": 2,
+    "worker_id": "054cc35b8a2b-7-cc11",
+    "reason": "lease_expired_in_committing",
+    "prior_status": null,
+    "started_at": "2026-12-09T23:01:20.605Z",
+    "ended_at": "2026-12-09T23:01:28.361Z",
+    "lookups": [
+      0,
+      0
+    ],
+    "decision": "resubmitted",
+    "error": "verified not committed (lookups [0,0]): resubmitting as attempt 2/3"
+  },
+  {
+    "id": 4,
+    "job_id": "94b2d20b-375b-4b1f-96a5-497d4f639645",
+    "fencing_token": 4,
+    "worker_id": "8541a3cc3387-7-bb2a",
+    "reason": "reconcile",
+    "prior_status": null,
+    "started_at": "2026-12-09T23:02:29.933Z",
+    "ended_at": "2026-12-09T23:02:31.282Z",
+    "lookups": [
+      1
+    ],
+    "decision": "reconciled",
+    "error": null
+  }
+]

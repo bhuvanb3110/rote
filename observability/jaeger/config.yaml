@@ -1,0 +1,53 @@
+# Jaeger v2 (2.23.0) for the fleet's traces (docs/plans/step-13c.md section 3, D70). Trimmed from the image's own
+# all-in-one.yaml (github.com/jaegertracing/jaeger, v2.23.0, cmd/jaeger/internal/all-in-one.yaml): only what the fleet
+# uses. OTLP over HTTP (the workers' and the API's exporter, D63: OTLP/HTTP with a JSON body), in-memory storage, the
+# query UI/API. No gRPC, Thrift or Zipkin receivers, no sampling, MCP, expvar or zpages listeners, and Jaeger's own
+# metrics off: fewer ports, less memory on the 8 GB laptop.
+#
+# Local demo only. The UI and API (16686) are published on 127.0.0.1; OTLP (4318) stays on the Compose network.
+service:
+  extensions: [jaeger_storage, jaeger_query, healthcheckv2]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [jaeger_storage_exporter]
+  telemetry:
+    metrics:
+      level: none
+    logs:
+      level: warn
+
+extensions:
+  jaeger_query:
+    storage:
+      traces: memstore
+    http:
+      endpoint: 0.0.0.0:16686
+    grpc:
+      endpoint: 127.0.0.1:16685
+
+  jaeger_storage:
+    backends:
+      memstore:
+        memory:
+          # 100 jobs per chaos run, one trace each: 10 000 is many runs, and it bounds memory (the default is 100 000).
+          max_traces: 10000
+
+  healthcheckv2:
+    use_v2: true
+    http:
+      endpoint: 0.0.0.0:13133
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+
+exporters:
+  jaeger_storage_exporter:
+    trace_storage: memstore

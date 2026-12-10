@@ -99,6 +99,46 @@ Recorded as found; each names its planned fix or the step that owns it.
    empty and poll again. Correctness is unaffected (the cap is never exceeded); the cost is one poll
    interval. The Day-3 load test measures whether it matters.
 
+## Fleet Step 13c: Jaeger, Prometheus, Grafana; the proof screenshots; the reviewer decisions on 13b (2026-12-09)
+
+Branch `feat/day3-13c`. The decisions: `docs/plans/step-13.md`, "Reviewer decisions on 13b" (decision 2 corrected the
+same day). The plan: `docs/plans/step-13c.md`. D70–D72, plus amendments to D35, D64 and D68.
+- **`docker compose up -d` brings the stack too, with no profile** (D70). The memory measurement said it fits: a
+  whole-stack peak under 1.6 GiB of the VM's 3.83 GiB. It publishes:
+  - Grafana on <http://127.0.0.1:3000> (anonymous, read-only, no login: LOCAL DEMO ONLY);
+  - Jaeger on <http://127.0.0.1:16686>;
+  - Prometheus on <http://127.0.0.1:9090>.
+
+  None of the fleet's services depends on them. Stop them with the fleet:
+  `docker compose stop worker api bank jaeger prometheus grafana`.
+- **Images are pinned by version AND digest.** Bumping one is a dependency upgrade under D61: the tag must be at least
+  7 days old, and the digest is the multi-arch index's (`docker buildx imagetools inspect <name>:<tag>`).
+  `scripts/lib/observabilityConfig.test.ts` fails on a tag-only image.
+- **The dashboard is `observability/grafana/dashboards/fleet.json`**, provisioned read-only (`allowUiUpdates: false`).
+  To change it, edit the JSON. The config test checks every query's metric names against `src/telemetry/names.ts`, so
+  **renaming a metric means updating the dashboard in the same commit.** A counter panel must use `rate`/`increase`.
+- **Prometheus keeps its data in an anonymous volume** (the image's `VOLUME /prometheus`). It survives
+  `docker compose stop` and even `up --force-recreate`, and the last samples show for the 5-minute lookback. For a
+  clean dashboard, run `docker compose rm --stop --force --volumes prometheus` first (observability-proof does).
+  Jaeger is in-memory: a stop loses every trace.
+- **Jaeger 2.23's query API:** `/api/traces/<id>` (legacy JSON, what `scripts/lib/jaeger.ts` reads) and `/api/v3/*`.
+  `/api/services` is gone.
+- **`rote_recoveries_total{result, kind}`** (D64 amendment): `kind` is `own_verify` (T5) or `recovered` (T6.4, T6.5,
+  T6.7, T6.6). **A new transition that records a recovery** must pass its phase label to `recordVerifyDecision`.
+- **Orphan spans** (D68 amendment, D71): `src/telemetry/orphans.ts` is the rule. `chaos --observability` measures
+  every run and fails on an unexplained orphan. **Adding a write that closes an attempt or phase row** (see 13b's note
+  below) also needs `closedByHolder`'s lists checked, or a legitimate close will read as unexplained.
+- **`chaos` flags** (additive): `--observability` and `--stop-telemetry-at <d>`. Every run now also reports the
+  whole-stack memory and checks `OOMKilled` on every container.
+- **`npm run observability-proof -- --seed <n>`** makes the two README screenshots from a chaos run. It needs no
+  suite running and about 1.6 GiB free in Docker, and takes about 6 minutes. A seed may produce no qualifying job
+  (attempt 1 of 13c); then rerun.
+- **Two compilers, two configs:** `npm run typecheck` (`tsconfig.typecheck.json`) has the DOM types, but the image's
+  `npm run build` (`tsconfig.json`) does not. A `scripts/*.ts` using `document` passes the typecheck and breaks
+  `docker compose up --build`. Use Playwright locators (`locator("body").innerText()`), and run
+  `npx tsc -p tsconfig.json --noEmit` before a Docker run.
+- **CI's crash-matrix, mutation-check and telemetry-dead jobs run on Node 26** (D35 amendment).
+
 ## Fleet Step 13b: traces; the reviewer decisions on 13a and 12c (2026-12-09)
 
 Branch `feat/day3-13b`. The decisions: `docs/plans/step-13.md`, "Reviewer decisions on 13a and 12c". The plan:

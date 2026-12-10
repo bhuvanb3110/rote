@@ -1,0 +1,28 @@
+# Prometheus for the fleet (docs/plans/step-13c.md section 3, D70). Metrics are pulled (step-13.md section 2 rule 4):
+# a Prometheus that is down or absent means nobody reads the numbers, and no worker does anything differently.
+#
+# Local demo only: the UI is published on 127.0.0.1:9090.
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+  evaluation_interval: 5s
+
+rule_files:
+  - /etc/prometheus/rules.yml
+
+scrape_configs:
+  # Every worker replica: Compose's DNS answers the service name `worker` with one A record per RUNNING container,
+  # so a killed worker drops out at the next refresh and a restarted one comes back. A paused (frozen) one stays
+  # listed and fails its scrape (up = 0). Port 9464 is ROTE_METRICS_PORT (docker-compose.yml).
+  - job_name: worker
+    dns_sd_configs:
+      - names: [worker]
+        type: A
+        port: 9464
+        refresh_interval: 5s
+
+  # The API's /metrics (catalog serve --queue --metrics): its DB gauges, read on every scrape from their own
+  # 1-connection pool (D64): rote_queue_depth, rote_breaker_state, rote_jobs_crashes_sum.
+  - job_name: api
+    static_configs:
+      - targets: ["api:8080"]

@@ -1,0 +1,6 @@
+The worker image after Step 13c, built by the canonical run (attempt 5: observability-proof's chaos child, docker compose up -d --build) on 81b7437; the stop run reused it.
+
+before (Step 13b, evidence/step-13b/image.txt): rote-fleet:local sha256:b2d7b9f4f74e...  size 3,752,846,959 bytes
+after  (Step 13c):                             rote-fleet:local sha256:cca189bfbcdc6b612d337dd72bc1e7e8bd90c9ae6b10a360daddc34322146f1a
+                                                created 2026-12-09T22:59:28.153691136Z
+                                                size 3,752,931,326 bytes   (+84,367 bytes: compiled code only; 13c adds no npm dependency)

@@ -1,0 +1,16 @@
+# Loads every dashboard JSON committed in observability/grafana/dashboards/ (mounted read-only at
+# /var/lib/grafana/dashboards), so the dashboard is there on `docker compose up` with no clicks (the brief).
+# Not editable in the UI: the JSON in the repo is the dashboard.
+apiVersion: 1
+
+providers:
+  - name: rote
+    orgId: 1
+    folder: ""
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

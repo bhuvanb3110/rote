@@ -150,6 +150,18 @@ export interface SeedSummary {
   }>;
   /** Jobs whose reconcile the workers' pass abandoned (R3, D59); any fails the seed. Absent before D59. */
   reconcileAbandoned?: string[];
+  /**
+   * Step 13c (D70, D71): a run with --observability. The orphan measurement (null: not measured, with the reason),
+   * the whole-stack memory, and the degraded warnings logged after --stop-telemetry-at. Absent without the flag;
+   * the tally ignores it.
+   */
+  observability?: {
+    up: boolean;
+    stoppedAtMs: number | null;
+    orphans: { measured: boolean; notMeasuredBecause?: string; count: number; explained: number; unexplained: number; jobs: string[]; tracesMissing: string[]; rootsMissing: string[] };
+    memory: { peakTotalMiB: number; peakTotalAt: string | null; vmMemTotalMiB: number | null; samples: number };
+    degradedAfterStop: number | null;
+  };
   workerProtections: Record<string, number>;
   leaks: string[];
   oom: string[];

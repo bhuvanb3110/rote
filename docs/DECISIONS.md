@@ -1070,6 +1070,21 @@ minimum.**
   - renaming `test` to `test-node26`: branch protection names its checks, so a rename would need a settings change
     outside the repo.
 
+**Amendment (2026-12-09, Step 13c; step-13.md "Reviewer decisions on 13b", decision 5): `crash-matrix` and
+`mutation-check` on Node 26 too.**
+- **Decision.**
+  - Both required jobs move to Node 26, keeping their names, so the four required checks are unchanged. Each prints
+    `node --version` as a step.
+  - The manual `crash-matrix-telemetry-dead` workflow (D66) moves with `crash-matrix`. It runs the same matrix and
+    should test the same Node.
+  - `unit-node22` stays: the engines minimum is still tested somewhere.
+- **Why.** The child workers of the matrix and the mutation check run under the job's Node. On 22 they tested a Node
+  that no worker image ships since Step 12c.
+- **Alternatives considered:**
+  - leaving the telemetry-dead workflow on 22: it would then judge the dead-collector case on a different Node from
+    the matrix it is compared with;
+  - a Node matrix (22 and 26) for the crash matrix: twice the CI minutes, for a Node no worker runs.
+
 ## D36: A 30 s lease kept alive by a 10 s heartbeat that never revives an expired lease; a lost lease aborts the run and writes nothing to `jobs`
 
 (Step 8, plan section 2; reviewer decision 2.)
@@ -2656,6 +2671,28 @@ it already waited for.
 
 **Date.** 2026-11-19
 
+**Amendment (2026-12-09, Step 13c; step-13.md "Reviewer decisions on 13b", decision 1): `rote_recoveries_total`
+gets a `kind` label.**
+- **Decision.**
+  - `rote_recoveries_total{result, kind}`. `kind` is a closed set:
+    - `own_verify`: T5, a worker verifying its own uncertain commit;
+    - `recovered`: a phase the recovery sweep claimed after a death or a deferral (T6.4, T6.5, T6.7), and the T6.6
+      escalation.
+  - It is derived from the phase label in one function, `recoveryKind` (`names.ts`).
+  - All six `{result, kind}` series start at 0. The seeding is the cartesian product of `SEEDED_LABELS`, through
+    `seedCombinations`.
+- **Why.** "Recoveries" mixed a worker checking its own uncertain Submit with the fleet recovering a dead worker's.
+  The dashboard's "recoveries rising during kills" has to mean the second.
+- **Alternatives considered:**
+  - a second counter, `rote_own_verifies_total`: two names for one decision, and a sum to get the brief's
+    `recoveries_total` back;
+  - the transition label itself (`T5`, `T6.4`, …) as the label: more series, and the dashboard reader would need
+    the state machine to read it.
+- **Tests.**
+  - `telemetryEvents.test.ts`: the kind per label, and T6.6's escalation.
+  - `telemetry.test.ts`: the six zero series.
+  - `telemetry.db.test.ts`: the deferred scenario's count, `kind="recovered"` (it resumes at T6.7).
+
 ## D65: Replay's `observe`: an additive, synchronous, never-awaited view of a run
 
 (Step 13a; step-13.md section 4, "one additive option, not a reuse of `onStep`".)
@@ -2910,6 +2947,39 @@ adds no new coordination and cannot disagree with the database.
 
 **Date.** 2026-12-09
 
+**Amendment (2026-12-09, Step 13c; step-13.md "Reviewer decisions on 13b", decision 2 as corrected): the gap is
+kept, bounded by a test, and measured.**
+- **Context.** The reviewer's first decision 2 asked for a test that no orphan exists. Orphans do exist: the known
+  gap above. Asked, the reviewer corrected the decision the same day. Eager export stays, with no code change to
+  export, and the test asserts the weaker property.
+- **Decision.**
+  - **The property:** every orphan's missing parent is the deterministic id of an attempt or a verify phase that
+    the same worker closed itself. Orphans can only come from the after-complete window, never from anywhere else.
+  - **The rule** (`src/telemetry/orphans.ts`, pure): an orphan is explained only when its missing parent is the
+    holder id of a row that:
+    - belongs to its trace;
+    - is ended;
+    - was held by the orphan's own `service.instance.id`;
+    - was closed by its holder's own write.
+    `crashed` is not a holder's close (recovery emits that holder), and neither are `lease_lost`,
+    `illegal_transition` or `handed_off`. Anything else is unexplained.
+  - **A second gap surfaces instead of hiding.** `MARK_LEASE_LOST_SQL` lets a worker close its own row `lease_lost`
+    first. Nobody then emits the holder, and the rule calls such an orphan unexplained.
+  - **Measured in every chaos run with the stack up** (D71). The run reports each orphan with its job id and its
+    explanation, and an unexplained one fails the run.
+  - **The README's honest limits** say all of this.
+- **Tests.**
+  - `orphans.test.ts`: the rule, and its negative controls.
+  - `spans.db.test.ts`:
+    - a worker dies at the `after-complete` fault point. The job is `succeeded`; its three exported children
+      (`browser.acquire`, `commit.intent`, `job.dequeue`) are orphans; each one is explained by its own `success` row;
+    - a death after the intent leaves three orphans until T6.4 recovery synthesizes the parent, then none.
+- **Alternatives considered:**
+  - holding a job's children until its holder is emitted, then exporting them together: no orphans, but a killed
+    worker would lose its steps and intent too, and those are the spans that show what a dead worker did;
+  - synthesizing the holder when the row was closed by its holder: nobody is alive to do it, because the holder's
+    own process is the one that died.
+
 ## D69: The span catalogue: section 4's spans, an allowlist each, the client's key as a SHA-256 prefix, and confidence from replay
 
 (Step 13b; `docs/plans/step-13b.md` section 3; reviewer decision 3.)
@@ -2964,5 +3034,222 @@ adds no new coordination and cannot disagree with the database.
 
 **Why.** The allowlist is the only thing that can't leak what it was never told to copy. Every new attribute is a
 decision recorded in one file, checked by a test that offers every span everything a careless caller could give it.
+
+**Date.** 2026-12-09
+
+## D70: Jaeger, Prometheus and Grafana in Compose: pinned by version and digest, provisioned from files, anonymous read-only Grafana, no profile
+
+(Step 13c; `docs/plans/step-13c.md` section 3; FLEET_BRIEF's observability stack; step-13.md section 6.)
+
+**Decision.**
+- **Three services, none a dependency of any fleet service.** Startup never waits on telemetry (rule 5). Each is
+  `restart: "no"`, and each publishes its UI on 127.0.0.1 only:
+  - `jaeger` (16686);
+  - `prometheus` (9090);
+  - `grafana` (3000).
+- **Images pinned by version AND digest** (`name:version@sha256:<index digest>`). D61's cooling-off is applied to
+  image tags: the tag was last pushed on or before the step's date minus 7 days.
+  - `jaegertracing/jaeger:2.23.0` (2026-11-05);
+  - `prom/prometheus:v3.16.0` (2026-11-05);
+  - `grafana/grafana:13.3.2` (2026-11-24).
+  - Held: Grafana 13.3.3 and 13.4.0 (2026-12-08; resolvable from 2026-12-16), and Prometheus v3.17's release
+    candidates.
+  - Grafana's major moved past step-13.md's "12.x". 13 is taken because file provisioning is unchanged, and 12.4 is
+    the older line.
+- **Jaeger v2** with `observability/jaeger/config.yaml`, trimmed from the image's own all-in-one config:
+  - OTLP/HTTP in on 4318, on the Compose network only (the API's and the workers' endpoint since 13a);
+  - the in-memory store (10 000 traces);
+  - the query UI and API.
+
+  No gRPC, Thrift, Zipkin, sampling, MCP, expvar or zpages listeners, and its own metrics off. 2.23 no longer serves
+  `/api/services`, but `/api/traces/<id>`, the one the harnesses read, is there.
+- **Prometheus** scrapes every 5 s:
+  - every worker replica, by Compose DNS (`dns_sd_configs` on `worker`, port 9464, refreshed every 5 s);
+  - the API's `/metrics` (its DB gauges, D64).
+  `rote_workers_alive` is a recording rule, `sum(up{job="worker"}) or vector(0)`: a dead worker cannot report itself.
+  Retention is 2 days / 200 MB.
+- **Grafana is provisioned from committed files, with no clicks:**
+  - the datasource (`uid: rote-prometheus`, not editable);
+  - the dashboard provider (`allowUiUpdates: false`);
+  - `observability/grafana/dashboards/fleet.json` ("rote fleet", `uid: rote-fleet`).
+
+  The panels:
+  - the brief's: jobs per minute, p95/p50 latency, queue depth per bank, workers alive;
+  - the reviewer's: recoveries by result and kind, crash budget in use, duplicates, illegal transitions, reconciles
+    abandoned, telemetry drops;
+  - breaker state, retries, browser contexts.
+
+  Every counter panel goes through `rate`/`increase`, which handle a killed worker's reset.
+- **Grafana access: anonymous `Viewer`, LOCAL DEMO ONLY.** The login form and basic auth are off, and no admin user
+  is created. Nobody can log in, so there is no credential to know or leak. Plugin preinstall, update checks,
+  analytics and the news feed are off. The README says local demo only, and the port is loopback.
+- **Memory limits**, from the idle measurement when the stack first came up:
+
+  | Service | Idle | Limit |
+  | --- | --- | --- |
+  | Jaeger | 15 MiB | 200m |
+  | Prometheus | 95 MiB | 256m |
+  | Grafana 13 | 262 MiB | 512m (300m left no headroom) |
+
+  4 workers × 700m + 968m = 3 768 MiB, under the Docker VM's 3 920 MiB. The config test checks the sum.
+- **No Compose profile.** The plan's criterion was no OOM and a whole-stack peak under 3.2 GiB with the full stack
+  and 4 workers in a chaos run. Measured (D71's sampler, every 5 s):
+  - a whole-stack peak of 1 504 MiB in the canonical run, 1 435 MiB in the telemetry-stopped run, and at most
+    1 543 MiB across the step's six 100-job runs;
+  - no OOM on any of the 10 containers;
+  - Grafana peaked at 406 MiB with the dashboard open, so the first 300m limit would have been OOM-killed. So `docker compose up` brings everything. The harnesses still pass
+  `--profile observability`, which is harmless without a profile.
+
+**Tests.** `scripts/lib/observabilityConfig.test.ts` (12) reads the committed config as text, with no YAML parser
+added:
+- the pins and the limits, and their sum;
+- loopback ports, and OTLP not published;
+- no `depends_on` on the stack;
+- Grafana's anonymous settings;
+- Prometheus's job and port against the workers' and the API's;
+- the recording rule's name against `names.ts`;
+- every query's metric names against `names.ts`;
+- every required panel;
+- counters only through `rate`/`increase`;
+- no `.env.example` credential under `observability/`.
+
+**Alternatives considered.**
+- **The OpenTelemetry Collector in front of Jaeger:** one more container on the 8 GB laptop, for no routing the fleet
+  needs.
+- **Grafana with an admin password from `.env`:** a credential to keep out of evidence and screenshots, for a local
+  read-only demo.
+- **A profile from the start:** the brief asks for the stack with the fleet, and the measurement says it fits.
+- **Tags only:** a re-pushed tag would change the image under the same name; the digest cannot.
+- **Prometheus's `docker_sd_configs`:** it needs the Docker socket mounted into a container.
+
+**Why.** The dashboard has to come up the same on every machine with no hands on it. Because the stack has no part
+in startup, losing it can only cost the pictures.
+
+**Date.** 2026-12-09
+
+## D71: Every chaos run with the stack up measures its orphan spans; an unexplained one fails the run
+
+(Step 13c; `docs/plans/step-13c.md` section 4; step-13.md "Reviewer decisions on 13b", decision 2 as corrected;
+D68's amendment.)
+
+**Decision.**
+- **`chaos --observability`** brings the stack up with the fleet and stops it with the fleet. Jaeger's UI must answer
+  before the first enqueue, so the API's root spans are not lost.
+- **After the drain plus 3 s** (the exporters' 500 ms batches), every job's trace is read from Jaeger's query API
+  (`scripts/lib/jaeger.ts`). A trace that is missing or has orphans is read once more 5 s later, so a late batch is
+  never counted as lost.
+- **Each orphan must be explained twice:**
+  - **by the rule** of `src/telemetry/orphans.ts` (D68's amendment): the same worker held the row and closed it
+    itself;
+  - **by the timing:** a `kill` of that worker's replica whose `[issuedAt, returnedAt]` overlaps
+    `[ended_at, ended_at + 3 s]`. `ended_at` is moved to the host clock by the database clock offset, measured at the
+    start from 5 `clock_timestamp()` samples. The best sample's half round trip is the tolerance.
+- **The run fails on** an unexplained orphan, a job with no trace, or a fake credential value in any trace read
+  back.
+- **`orphans.json` and `check.txt`** list each orphan: its job, span, parent, worker, and the explanation with the
+  kill. `orphan-traces.json` keeps the traces that had orphans.
+- **"Not measured"** is said, and never passed silently, when Jaeger was stopped mid-run (its memory store is gone)
+  or when the run had no `--observability`.
+- **`--stop-telemetry-at <d>`** stops `jaeger` and `prometheus` mid-run. The oracle and the family judge must still
+  pass. At least one `telemetry: degraded` line after the stop must show that the collector really went away.
+- **Every run** (additive) also:
+  - sums `docker stats` over all `rote-*` containers per sample (`memory-totals.jsonl`, the peak);
+  - checks `OOMKilled` on every container, not only the workers;
+  - adds `issuedAt`/`returnedAt` to kill events.
+
+  `summary.json` gains an optional `observability` object, which `chaos-seeds` ignores.
+
+**Measured** (`evidence/step-13c/`):
+- the canonical run, seed 2079684057: 100/100 traces, 1 846 spans, 0 orphans;
+- the clipped-trace attempt of the same seed: 30 orphan spans on 2 jobs, all explained. Each was a worker killed
+  (its kill issued) 0.16 s and 0.06 s after its own `success` write, before its `job.attempt` was exported.
+
+**Tests.**
+- `scripts/lib/jaeger.test.ts` (15): Jaeger's JSON read back, the clock offset, the kill window, the measurement's
+  explained and unexplained cases, and the log-line counter.
+- Two smoke runs before the commit: 20 jobs with the stack up, 0 orphans; and telemetry stopped at 15 s, 4 degraded
+  lines, the oracle 20/20 ok.
+
+**Alternatives considered.**
+- **Counting orphans without explaining them:** a number that would hide the second gap (`lease_lost`).
+- **The rule without the timing:** a holder span lost for any other reason (a queue drop, a bug) would pass if its
+  row looked right.
+- **Jaeger's Badger store, to measure across a stop:** more memory and a volume, to measure a run whose point is that
+  the collector is gone.
+
+**Why.** The reviewer's rule is that an orphan can only come from the after-complete window. A rule like that is
+only worth something if every run checks it, against the kills that actually happened.
+
+**Date.** 2026-12-09
+
+## D72: The two proof screenshots are made by a script, from the run's own data, and gated for credentials
+
+(Step 13c; `docs/plans/step-13c.md` section 5.)
+
+**Decision.**
+- **`npm run observability-proof`** brings the stack up, runs the canonical chaos run as a child
+  (`--observability --keep-up`), and stops everything at the end.
+- **The dashboard is captured during the run.**
+  - Prometheus is polled every 5 s until the fleet has been at 4 workers and then
+    `min_over_time(rote_workers_alive)` < 4 (a kill showed), and `sum(increase(rote_recoveries_total))` ≥ 1.
+  - Grafana is then opened in kiosk mode over the run's window. The script waits until all 13 panels have loaded,
+    with no loading bar, and settles 5 s for the canvases.
+  - The answers it acted on, and the series behind the panels, are saved as `dashboard-queries.json`.
+  - A run that ends first fails the script.
+- **The trace's job is picked by rules, not by hand** (`scripts/lib/proofPick.ts`). From the rows:
+  - exactly one attempt, `crashed` with a commit intent, by worker A;
+  - a chaos kill of A's replica that held it;
+  - one T6.4 phase by worker B ≠ A that decided `already_done`, and no other phase;
+  - the job `succeeded`/`already_done`;
+  - 1 ledger row.
+
+  From its trace:
+  - the root;
+  - `job.attempt.recovered` under attempt 1's id, for A, with `commit_intent` and `synthesized`;
+  - `job.recover` (T6.4);
+  - B's `commit.verify` (`already_done`) with a `verify.lookup` and `job.complete` under it;
+  - no orphan.
+
+  The rank: the Submit (A's irreversible `capability.step`) shown first, then more of A's spans, then the job id.
+  `pick.json` lists each near job and why it was or was not picked. No qualifying job is a non-zero exit, and the
+  run is repeated.
+- **The trace page** opens the recovered attempt and the verify, so their attributes show. It is clipped below the
+  lowest row, measured from the trace's own span names. It fails if `verify.lookup` or `job.complete` is not on the
+  page.
+- **The credential gate** covers:
+  - each page's text before its screenshot is saved;
+  - each PNG's text chunks (`scripts/lib/pngText.ts`; Playwright writes none, checked);
+  - the alt texts in `screenshots.json` (the README uses the same text);
+  - every file written.
+
+**Attempts** (all kept under `evidence/step-13c/`):
+1. Seed 412432443: chaos PASSED, but no job qualified. Its one near job had a dead verifier and was resubmitted.
+2. Seed 2079684057: PASSED, but the trace image was cut off below the verify's detail. The clip was taken at the last
+   "rote-worker" text in DOM order. Fixed in `78c831a`, and checked against that run's saved trace.
+3. Seed 2079684057: PASSED, but its dashboard showed the previous attempt's tail. Prometheus has no volume, but
+   `docker compose stop` keeps the container, so its TSDB survived. For the 5-minute lookback, "Workers alive" read 4
+   before this run's workers existed, and an earlier run's recovery spike sat in the first minute. The proof now
+   recreates the three containers (`c4e0bbe`). Its dashboard image is kept as a failing one.
+4. Seed 2079684057: PASSED, and still stale. The Prometheus image declares `VOLUME /prometheus`, and Compose carries a
+   container's anonymous volumes over to its replacement, even with `--force-recreate`. The proof now runs
+   `docker compose rm --stop --force --volumes` on the three before bringing them up. Before the chaos run starts, it
+   checks that Prometheus holds no `rote_` series and saw no worker in the last hour (`81b7437`). Its dashboard image
+   is kept as the second failing one.
+5. Seed 2079684057: **the canonical run.** Prometheus was checked empty at the start. Chaos PASSED: 100/100 ok, 13
+   kills, 0 orphans. Two jobs qualified, tied on the ranking (neither had its Submit span exported; 11 of A's spans
+   each), and the job id decided. The run is stamped `81b7437+dirty`: the uncommitted changes were the docs
+   (DECISIONS.md, REPO_NOTES.md) and no code.
+
+Neither qualifying job of the canonical run had A's Submit span: the kill took the export batch holding it. The
+ranking prefers one that has it, but a picture needs none of it to be true: the intent is in the database, and
+"done" is in the bank.
+
+**Alternatives considered.**
+- **Screenshots taken by hand:** not reproducible, and nothing would say why that job was chosen.
+- **The dashboard after the run:** a quiet fleet. The brief wants kills visible while they happen.
+- **A Grafana image renderer:** another large container.
+
+**Why.** A screenshot is only proof if anyone can regenerate it and get the same kind of picture for the same
+reasons, and if a script, not someone's eye, says what the picture contains.
 
 **Date.** 2026-12-09

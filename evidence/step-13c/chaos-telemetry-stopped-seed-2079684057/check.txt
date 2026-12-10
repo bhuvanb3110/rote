@@ -1,0 +1,49 @@
+Chaos run, started 2026-12-09T23:03:49.363Z (code 81b7437)
+family: standard -- kills every 5-15 s and one 45 s pause; no bank faults; expected final states: succeeded/success, succeeded/already_done, failed/crash_limit, failed/not_committed_attempts_exhausted (src/chaos/families.ts)
+seed: 2079684057  (reproduce: npm run chaos -- --seed 2079684057 --jobs 100 --duration 150s --observability --stop-telemetry-at 75s)
+jobs: 100, workers: 4, schedule 150000 ms: 13 kills (gap 5000-15000 ms), pause replica 4 103742-148742 ms, bank no faults, restart after 2000 ms; drain (until settled) timeout 600000 ms
+observability: jaeger, prometheus, grafana up (Jaeger UI http://127.0.0.1:16686, Prometheus http://127.0.0.1:9090, Grafana http://127.0.0.1:3000); jaeger and prometheus stopped at 75000 ms
+database: postgres://rote:***@127.0.0.1:55432/rote
+database clock - host clock: 1.5 ms (+/- 1 ms)
+reset: queue tables truncated; bank ledger rows: 0; bank knobs: errors: off, latency: 0ms, history lag: 0ms
+replicas: rote-worker-1=03bd91a12347, rote-worker-2=46b7197374e3, rote-worker-3=8541a3cc3387, rote-worker-4=054cc35b8a2b
+enqueued: 100/100 x 201
+orphan spans: NOT MEASURED (Jaeger was stopped mid-run (--stop-telemetry-at), and its in-memory store went with it)
+
+kills executed: 13; restarts: 13; errors: 0; kills/pauses whose post-call snapshot differed from the pre-call one: 2
+recovery kinds (decision 8): requeuedAfterCrash x6, claimedToVerify x3, already_done x3
+verify and reconcile phases (job_verifications: decision[lookups] (reason)): already_done[1] (lease_expired_in_committing) x3
+needs_human jobs: 0 (the standard family allows none)
+failed jobs: 0
+crash budget (D57): 9 crash(es) on 9 job(s), at most 1 on one job; 0 job(s) leased past max_attempts (crashes used no attempt); 0 at the crash cap
+reconciler deaths (D59): 0 on 0 job(s); 0 reconcile(s) abandoned by the pass
+attempt outcomes: crashed x9, success x97
+final job states: succeeded/already_done x3, succeeded/success x97
+settled: 100/100; drain 3 s
+worker containers at the end: rote-worker-1:running, rote-worker-2:running, rote-worker-3:running, rote-worker-4:running
+OOMKilled checked on all 10 rote-* containers: none
+worker protections fired (container logs): heartbeatLeaseLost x0, fencedCommitIntent x0, completionFencedOut x0, runAbortedOnLostLease x0, verifyPhaseAborted x0, verifyDecisionFencedOut x0, reconcileDecisionFencedOut x0, duplicatesDetected x0, unrecordedCommitsDetected x0, reconcileAbandoned x0
+telemetry stop: jaeger and prometheus stopped at 75008 ms; "telemetry: degraded" lines logged after it: 7
+credential values in jobs/attempts/API responses/container logs: none
+docker stats, peak memory per container:
+  rote-api-1: 141.1 MiB
+  rote-bank-1: 37.6 MiB
+  rote-grafana-1: 358.3 MiB
+  rote-jaeger-1: 21.7 MiB
+  rote-postgres-1: 71.7 MiB
+  rote-prometheus-1: 37.9 MiB
+  rote-worker-1: 199.5 MiB
+  rote-worker-2: 218.6 MiB
+  rote-worker-3: 232.1 MiB
+  rote-worker-4: 199.0 MiB
+docker stats, whole stack (sum over the rote-* containers per sample, D70): peak 1434.6 MiB at 2026-12-09T23:04:33.752Z over 20 samples; the Docker VM has 3920 MiB
+
+Ledger oracle (docs/DECISIONS.md D32): every job judged by the bank's own ledger, matched by memo_key
+jobs: 100; ledger rows: 100; drain timed out: no
+job states: succeeded=100
+verdicts: ok=100, DUPLICATE=0, MISSING_COMMIT=0, UNRECORDED_COMMIT=0, MISMATCH=0, LOST=0, PENDING=0, ORPHAN=0
+duplicates: 0; lost: 0 (of which after commit: 0); orphan rows: 0
+evidence credential gate (D67): 16 file(s) in evidence/step-13c/chaos-telemetry-stopped-seed-2079684057 scanned for the .env.example ROTE_CRED_* values: none found
+
+family judge (standard; src/chaos/families.ts): every expectation met
+RESULT: PASS

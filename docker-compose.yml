@@ -1,11 +1,18 @@
 # Fleet services (docs/FLEET_BRIEF.md). Step 5: Postgres. Step 6: the mock bank, the API and N
 # workers (one image, see Dockerfile). Day 3: telemetry is on from Step 13a (workers' /metrics, the API's
-# /metrics, spans to jaeger:4318); Step 13c adds the Jaeger, Prometheus and Grafana services.
+# /metrics, spans to jaeger:4318); Step 13c adds the Jaeger, Prometheus and Grafana services (observability/, D70).
 #
 #   docker compose up -d postgres            # just the database (what `npm test` needs)
-#   docker compose up -d --build             # everything; ROTE_WORKERS (default 4) workers
+#   docker compose up -d --build             # everything; ROTE_WORKERS (default 4) workers, and the observability stack
 #   docker compose down                      # stop, keep data
 #   docker compose down -v                   # stop and DELETE the data volumes (explicit reset)
+#
+# Observability (local demo only; every UI on 127.0.0.1):
+#   Grafana  http://127.0.0.1:3000   the "rote fleet" dashboard, anonymous read-only, no login
+#   Jaeger   http://127.0.0.1:16686  one trace per job
+#   Prometheus http://127.0.0.1:9090
+# The fleet never depends on them (step-13.md section 2 rule 5): no service waits for one, and a stopped one changes
+# nothing a worker does.
 name: rote
 
 x-worker-credentials: &worker-credentials
@@ -68,8 +75,8 @@ services:
     environment:
       ROTE_DATABASE_URL: postgres://rote:${ROTE_PG_PASSWORD:-rote_dev_only}@postgres:5432/rote
       OTEL_SERVICE_NAME: rote-api
-      # Step 13b (D68): the API's job.enqueue span is each job's trace root. Unresolvable until 13c adds Jaeger, like
-      # the workers': one rate-limited "telemetry: degraded" warning, nothing else.
+      # Step 13b (D68): the API's job.enqueue span is each job's trace root. Jaeger is the `jaeger` service below (13c);
+      # with it stopped or absent: one rate-limited "telemetry: degraded" warning, nothing else.
       OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
     ports:
       - "127.0.0.1:8080:8080"
@@ -112,8 +119,9 @@ services:
       ROTE_SHUTDOWN_GRACE_MS: "30000"
       ROTE_HEALTH_FILE: /tmp/rote-worker-alive
       # Day 3 telemetry (D63, D66): on. /metrics on :9464 for Prometheus (compose network only, no host port), and
-      # spans to Jaeger's OTLP/HTTP port. Until Step 13c adds the jaeger service this name does not resolve: the
-      # "collector absent" case, which by design changes nothing (one rate-limited "telemetry: degraded" warning).
+      # spans to Jaeger's OTLP/HTTP port (the `jaeger` service, 13c). With Jaeger stopped or absent, the name does not
+      # resolve: the "collector absent" case, which by design changes nothing (one rate-limited "telemetry: degraded"
+      # warning; chaos --stop-telemetry-at proves it mid-run).
       ROTE_METRICS_PORT: "9464"
       ROTE_METRICS_HOST: 0.0.0.0
       OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
@@ -130,6 +138,82 @@ services:
       timeout: 3s
       retries: 6
       start_period: 20s
+
+  # --- Observability (Step 13c, docs/plans/step-13c.md section 3, D70) ---------------------------------------------
+  # Each image is pinned by version AND digest (the multi-arch index), under D61's 7-day cooling-off applied to image
+  # tags: the tag was last pushed on or before the step's date minus 7 days. Memory limits for the 8 GB laptop (Docker
+  # VM ~3.8 GiB), measured in evidence/step-13c/. None of them is a dependency of any fleet service.
+
+  # Traces: OTLP/HTTP in on :4318 (Compose network only), the UI and API on 127.0.0.1:16686. In-memory store: a
+  # restart (or `docker compose stop jaeger`) loses every trace.
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
+    command: ["--config", "/etc/jaeger/config.yaml"]
+    volumes:
+      - ./observability/jaeger/config.yaml:/etc/jaeger/config.yaml:ro
+    ports:
+      - "127.0.0.1:16686:16686"
+    # Idle 15 MiB; it holds one run's ~100 traces.
+    mem_limit: 200m
+    restart: "no"
+    # No healthcheck: the image has no shell or HTTP client. Harnesses wait on the UI from the host.
+
+  # Metrics: scrapes every worker (Compose DNS on `worker`) and the API every 5 s; the workers_alive recording rule.
+  prometheus:
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=2d
+      - --storage.tsdb.retention.size=200MB
+    volumes:
+      - ./observability/prometheus:/etc/prometheus:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    # Idle 95 MiB.
+    mem_limit: 256m
+    restart: "no"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+
+  # The dashboard, provisioned from observability/grafana/ (no clicks). LOCAL DEMO ONLY: anonymous read-only access
+  # (Viewer), the login form and basic auth off, and no admin user created, so there is no credential to know or leak.
+  # Loopback only. Never expose this configuration on a network.
+  grafana:
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/fleet.json
+      # Nothing reaches out to the internet: no plugin preinstall, update checks, usage reporting or news feed.
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_LOG_LEVEL: warn
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    # Idle 262 MiB (Grafana 13): 300m left no headroom for a dashboard being viewed.
+    mem_limit: 512m
+    restart: "no"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
 
 volumes:
   pgdata:

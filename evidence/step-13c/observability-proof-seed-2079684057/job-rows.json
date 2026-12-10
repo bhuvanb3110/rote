@@ -1,0 +1,112 @@
+{
+  "job": {
+    "id": "5e424a93-4eb9-4a40-849c-78e763e955e7",
+    "idempotency_key": "chaos-2079684057-1796857162496-027",
+    "request_hash": "da277414038e124fc93cf9665c248adbddbbec57439220af7d83da5ad1f7f440",
+    "tenant_id": "tenant-a",
+    "capability_id": "transfer",
+    "params": {
+      "amount": "1.00",
+      "memberId": "10001",
+      "toMemberId": "10002"
+    },
+    "state": "succeeded",
+    "attempt": 1,
+    "max_attempts": 3,
+    "lease_owner": null,
+    "lease_expires_at": null,
+    "fencing_token": 2,
+    "trace_id": "9b0e26a305516458ef4ba6ac839df6c2",
+    "commit_intent_at": "2026-12-09T23:00:19.104Z",
+    "outcome": "already_done",
+    "error": null,
+    "result": {
+      "status": "success",
+      "outputs": {
+        "confirmationRef": "TXN-000026"
+      },
+      "evidenceRef": "evidence:///evidence/transfer-history-lookup-2026-12-09T23-00-50-128Z-b6ee08ea/run.jsonl",
+      "recoveredBy": "verify"
+    },
+    "memo_key": "rote-5e424a93-4eb9-4a40-849c-78e763e955e7",
+    "created_at": "2026-12-09T22:59:52.890Z",
+    "updated_at": "2026-12-09T23:00:53.945Z",
+    "not_before": null,
+    "reconcile_after": null,
+    "reconciled_at": null,
+    "crashes": 1,
+    "max_crashes": 5,
+    "lease_crashes": 0,
+    "reconcile_crashes": 0,
+    "reconcile_abandoned_at": null,
+    "root_span_id": "cad98574fbaa318e"
+  },
+  "attempts": [
+    {
+      "id": 27,
+      "job_id": "5e424a93-4eb9-4a40-849c-78e763e955e7",
+      "attempt": 1,
+      "worker_id": "03bd91a12347-7-bea2",
+      "fencing_token": 1,
+      "started_at": "2026-12-09T23:00:16.898Z",
+      "ended_at": "2026-12-09T23:00:50.052Z",
+      "outcome": "crashed",
+      "commit_uncertain": false,
+      "trace_id": "9b0e26a305516458ef4ba6ac839df6c2",
+      "error": "lease expired in committing; recovered by 054cc35b8a2b-7-cc11 (T6.4 verify)",
+      "commit_intent_at": "2026-12-09T23:00:19.104Z"
+    }
+  ],
+  "phases": [
+    {
+      "id": 2,
+      "job_id": "5e424a93-4eb9-4a40-849c-78e763e955e7",
+      "fencing_token": 2,
+      "worker_id": "054cc35b8a2b-7-cc11",
+      "reason": "lease_expired_in_committing",
+      "prior_status": null,
+      "started_at": "2026-12-09T23:00:50.052Z",
+      "ended_at": "2026-12-09T23:00:53.945Z",
+      "lookups": [
+        1
+      ],
+      "decision": "already_done",
+      "error": null
+    }
+  ],
+  "ledgerRows": [
+    {
+      "id": "TXN-000026",
+      "tenantId": "tenant-a",
+      "fromMemberId": "10001",
+      "toMemberId": "10002",
+      "amount": 1,
+      "memo": "rote-5e424a93-4eb9-4a40-849c-78e763e955e7",
+      "at": "2026-12-09T23:00:19.157Z"
+    }
+  ],
+  "kill": {
+    "tMs": 27906,
+    "at": "2026-12-09T23:00:20.068Z",
+    "kind": "kill",
+    "replica": 1,
+    "container": "rote-worker-1",
+    "scheduledMs": 27271,
+    "heldJobs": [
+      {
+        "id": "5e424a93-4eb9-4a40-849c-78e763e955e7",
+        "state": "committing",
+        "attempt": 1
+      }
+    ],
+    "heldJobsBeforeKill": [
+      {
+        "id": "5e424a93-4eb9-4a40-849c-78e763e955e7",
+        "state": "committing",
+        "attempt": 1
+      }
+    ],
+    "issuedAt": "2026-12-09T23:00:19.442Z",
+    "returnedAt": "2026-12-09T23:00:20.066Z"
+  }
+}

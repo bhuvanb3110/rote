@@ -1,0 +1,15 @@
+# The one datasource (docs/plans/step-13c.md section 3, D70). Provisioned, not editable: the dashboard
+# (../../dashboards/fleet.json) refers to it by this uid.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: rote-prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      # Prometheus scrapes every 5 s (../../../prometheus/prometheus.yml).
+      timeInterval: 5s

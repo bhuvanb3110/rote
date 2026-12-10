@@ -6,8 +6,9 @@
 //   recordRequeue         rote_job_retries_total (T4's requeue after a failed attempt, T6.1)
 //   recordRecovery        a T6.x the sweep won: worker_crashes_total{kind} for a death, T6.1 a retry, T6.2 / T6.6
 //                         terminal, T6.6 an escalated recovery
-//   recordVerifyDecision  a recorded verify decision: recoveries_total{result} (the brief's three) and, when the
-//                         decision ends the job, recordTerminal
+//   recordVerifyDecision  a recorded verify decision: recoveries_total{result, kind} (the brief's three results;
+//                         kind own_verify for T5, recovered for T6.x: 13c) and, when the decision ends the job,
+//                         recordTerminal
 //   recordReconcileClaim  a reconcile claim that closed a dead reconciler: worker_crashes_total{kind="reconciler"}
 //
 // Step 13b (docs/plans/step-13b.md, D68, D69): the job's spans, one trace per job across attempts and workers.
@@ -20,7 +21,7 @@
 // are never awaited; with traces off nothing here runs at all. Attributes pass names.ts's allowlist on top.
 import type { LookupReading, VerifyDecision } from "../fleet/stateMachine.js";
 import type { JobRow } from "../queue/index.js";
-import { attemptSpanId, idempotencyKeyDigest, jobTraceOf, phaseSpanId, type JobTrace, type SpanAttributes, type SpanName, type Telemetry } from "../telemetry/index.js";
+import { attemptSpanId, idempotencyKeyDigest, jobTraceOf, phaseSpanId, recoveryKind, type JobTrace, type SpanAttributes, type SpanName, type Telemetry } from "../telemetry/index.js";
 import type { RecoveredJob } from "./recover.js";
 
 const CRASH_KIND: Record<string, string> = { running: "before_intent", committing: "committing", verifying: "verifier" };
@@ -38,7 +39,8 @@ export function recordRecovery(telemetry: Telemetry, r: RecoveredJob): void {
   if (r.action.crash) telemetry.count("rote_worker_crashes_total", { kind: CRASH_KIND[r.from] ?? "other" });
   if (r.action.kind === "requeue") recordRequeue(telemetry);
   if (r.action.kind === "fail" || r.action.kind === "escalate") recordTerminal(telemetry, r.action.outcome, r.action.to, r.createdAt);
-  if (r.action.kind === "escalate") telemetry.count("rote_recoveries_total", { result: "escalated" });
+  // T6.6: a recovery escalated the job (reviewer decision 1 on 13b: kind="recovered").
+  if (r.action.kind === "escalate") telemetry.count("rote_recoveries_total", { result: "escalated", kind: "recovered" });
 }
 
 const RECOVERY_RESULT: Partial<Record<VerifyDecision["decision"], string>> = {
@@ -49,9 +51,14 @@ const RECOVERY_RESULT: Partial<Record<VerifyDecision["decision"], string>> = {
 
 const TERMINAL_TO = new Set(["succeeded", "failed", "business_outcome", "needs_human"]);
 
-export function recordVerifyDecision(telemetry: Telemetry, decision: VerifyDecision, createdAt?: Date): void {
+/**
+ * `phaseLabel`: the verify phase's label (VerifyClaim.label). T5 is the worker's own verify of its own run
+ * (kind="own_verify"); T6.4 / T6.5 / T6.7 are phases the recovery sweep claimed (kind="recovered"; T6.7 resumes a
+ * deferred or handed-off verify through the sweep, so it is "who verified", not "was there a crash").
+ */
+export function recordVerifyDecision(telemetry: Telemetry, decision: VerifyDecision, createdAt?: Date, phaseLabel?: string): void {
   const result = RECOVERY_RESULT[decision.decision];
-  if (result) telemetry.count("rote_recoveries_total", { result });
+  if (result) telemetry.count("rote_recoveries_total", { result, kind: recoveryKind(phaseLabel) });
   if (TERMINAL_TO.has(decision.to)) recordTerminal(telemetry, decision.outcome, decision.to, createdAt);
 }
 

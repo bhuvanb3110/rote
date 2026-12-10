@@ -5,8 +5,9 @@
 #   unit-node22 the pure unit tests (no browser, no Postgres) on Node 22, package.json's engines minimum.
 #   docker      builds the fleet image (build only, never pushed), with the GitHub Actions build cache,
 #               so a broken Dockerfile fails fast.
-#   crash-matrix the crash-point matrix (Step 10: no longer report-only, D54); report uploaded.
-#   mutation-check every planted bug in scripts/mutations/ must turn its tests red (D54); report uploaded.
+#   crash-matrix the crash-point matrix (Step 10: no longer report-only, D54); report uploaded. Node 26 (13c).
+#   mutation-check every planted bug in scripts/mutations/ must turn its tests red (D54); report uploaded. Node 26
+#               (13c). Every Node job but unit-node22 runs the image's Node (step-13.md reviewer decision 5 on 13b).
 # Not in CI (README "CI"): the Day-1 exit and chaos. They need the Compose stack and minutes of wall
 # time; they run as scripts with committed evidence.
 #
@@ -135,8 +136,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          # The image's Node, as in `test` (step-13.md reviewer decision 5 on 13b; the job name is unchanged).
+          node-version: 26
           cache: npm
+      - run: node --version
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: crash-point matrix
@@ -182,8 +185,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          # The image's Node, as in `test` (step-13.md reviewer decision 5 on 13b; the job name is unchanged).
+          node-version: 26
           cache: npm
+      - run: node --version
       - run: npm ci
       - name: mutation check
         shell: bash

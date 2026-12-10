@@ -1,0 +1,14 @@
+[
+  {
+    "file": "dashboard-during-chaos.png",
+    "alt": "Grafana \"rote fleet\" dashboard during chaos run seed 2079684057: workers alive dips below 4 as workers are killed and restarted, and recoveries by result and kind rise.",
+    "url": "http://127.0.0.1:3000/d/rote-fleet?from=1796855993385&to=now&kiosk",
+    "takenAt": "2026-12-09T22:42:29.008Z"
+  },
+  {
+    "file": "trace-recovered-job.png",
+    "alt": "Jaeger trace of one job from chaos run seed 2079684057: worker A was killed after Submit (its attempt recovered and synthesized), worker B's T6.4 verify found the transfer already done, and the job completed without resubmitting.",
+    "url": "http://127.0.0.1:16686/trace/41d78b03c4ddbd48421e3eb09f7eb5b0",
+    "jobId": "a0163ec9-0ec8-4349-9202-74667bfcf974"
+  }
+]

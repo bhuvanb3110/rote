@@ -197,7 +197,9 @@ describe("telemetry never changes behaviour: four modes, the same end state", ()
           const text = await res.text();
           expect(text).toMatch(/^rote_jobs_completed_total\{outcome="success"\} 2$/m); // success + deferred_verify's attempt 2
           expect(text).toMatch(/^rote_jobs_completed_total\{outcome="business_outcome"\} 1$/m);
-          expect(text).toMatch(/^rote_recoveries_total\{result="resubmitted"\} 1$/m);
+          // The resumed verify (T6.7) decided it, claimed by the sweep: kind="recovered" (reviewer decision 1 on 13b).
+          expect(text).toMatch(/^rote_recoveries_total\{result="resubmitted",kind="recovered"\} 1$/m);
+          expect(text).toMatch(/^rote_recoveries_total\{result="resubmitted",kind="own_verify"\} 0$/m);
           expect(text).toMatch(/^rote_verify_decisions_total\{decision="deferred"\} 1$/m);
           expect(text).toMatch(/^rote_browser_contexts_in_use 0$/m);
         }
