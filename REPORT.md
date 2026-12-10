@@ -43,7 +43,7 @@ a live Playwright session across a process boundary for no benefit at this scale
 *Update (fleet build, 2026-11): one replay still runs inside one process, holding its own browser
 context, for exactly the reason above. What changed is around it: a single-machine fleet (Postgres
 job queue, N worker processes, Docker Compose) now runs many such replays in parallel, each worker
-owning one Chromium and one job at a time. See README "Fleet (Day 1)" and docs/DECISIONS.md D1.*
+owning one Chromium and one job at a time. See docs/FLEET_DESIGN.md and docs/DECISIONS.md D1.*
 
 **Why the mock credit-union app, and not something else.** Two alternatives considered: a public
 website, and a real desktop application. A public site can't be given controllable failure
