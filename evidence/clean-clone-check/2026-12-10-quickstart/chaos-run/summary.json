@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "completed": true,
+  "seed": 1579113541,
+  "family": "standard",
+  "jobs": 100,
+  "workers": 4,
+  "durationMs": 150000,
+  "pauseMs": 45000,
+  "drainTimeoutMs": 600000,
+  "commit": "d6c3cc8",
+  "startedAt": "2026-12-10T04:44:27.261Z",
+  "wallMs": 200698,
+  "workMs": 177713,
+  "drainMs": 47768,
+  "drainTimedOut": false,
+  "kills": 13,
+  "restarts": 13,
+  "actionErrors": 0,
+  "pause": {
+    "replica": 1,
+    "fromMs": 73284,
+    "toMs": 118284
+  },
+  "bank": null,
+  "bankControlsApplied": 0,
+  "oracle": {
+    "pass": true,
+    "counts": {
+      "ok": 100,
+      "DUPLICATE": 0,
+      "MISSING_COMMIT": 0,
+      "UNRECORDED_COMMIT": 0,
+      "MISMATCH": 0,
+      "LOST": 0,
+      "PENDING": 0,
+      "ORPHAN": 0
+    },
+    "ledgerRows": 100
+  },
+  "finals": {
+    "succeeded/success": 100
+  },
+  "needsHuman": [],
+  "failed": [],
+  "notSettled": 0,
+  "recoveries": {
+    "requeuedAfterCrash": 10,
+    "requeuedAfterFailure": 0,
+    "failedByRecovery": 0,
+    "claimedToVerify": 1,
+    "reclaimedVerify": 0,
+    "resumedVerify": 0,
+    "escalatedByRecovery": 0,
+    "ownVerify": 0,
+    "already_done": 0,
+    "resubmitted": 1,
+    "exhausted": 0,
+    "not_committed_final": 0,
+    "deferred": 0,
+    "escalated": 0,
+    "reconciled": 1,
+    "duplicate_suspected": 0,
+    "unrecorded_commit_suspected": 0,
+    "reconcile_unreadable": 0,
+    "reconcile_deferred": 0
+  },
+  "crashBudget": {
+    "jobsWithCrashes": 11,
+    "totalCrashes": 11,
+    "maxCrashesOnOneJob": 1,
+    "jobsLeasedPastMaxAttempts": 0,
+    "crashLimit": 0
+  },
+  "escalatedByCrashCapAttributed": [],
+  "reconcileAbandoned": [],
+  "observability": {
+    "up": true,
+    "stoppedAtMs": null,
+    "orphans": {
+      "measured": true,
+      "count": 13,
+      "explained": 13,
+      "unexplained": 0,
+      "jobs": [
+        "4cc2f198-01f3-456a-b736-a2623cbb0135"
+      ],
+      "tracesMissing": [],
+      "rootsMissing": []
+    },
+    "memory": {
+      "peakTotalMiB": 1641.2,
+      "peakTotalAt": "2026-12-10T04:46:08.584Z",
+      "vmMemTotalMiB": 3920,
+      "samples": 25
+    },
+    "degradedAfterStop": null
+  },
+  "workerProtections": {
+    "heartbeatLeaseLost": 1,
+    "fencedCommitIntent": 0,
+    "completionFencedOut": 0,
+    "runAbortedOnLostLease": 1,
+    "verifyPhaseAborted": 0,
+    "verifyDecisionFencedOut": 0,
+    "reconcileDecisionFencedOut": 0,
+    "duplicatesDetected": 0,
+    "unrecordedCommitsDetected": 0,
+    "reconcileAbandoned": 0
+  },
+  "leaks": [],
+  "oom": [],
+  "problems": [],
+  "pass": true
+}

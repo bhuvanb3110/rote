@@ -1,0 +1,7 @@
+GET http://127.0.0.1:3000/ -> HTTP 200
+GET http://127.0.0.1:3000/api/health -> HTTP 200
+GET http://127.0.0.1:16686/ -> HTTP 200
+GET /api/traces?service=rote-api&lookback=1h -> HTTP 404; traces: not JSON: 404 page not found
+
+Grafana page title: rote fleet - Dashboards - Grafana
+Jaeger page title: Jaeger UI

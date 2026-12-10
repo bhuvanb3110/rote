@@ -1,0 +1,169 @@
+ Image rote-fleet:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 530B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.56kB 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for mcr.microsoft.com/playwright:v1.65.1-noble
+#3 DONE 0.3s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 107B done
+#4 DONE 0.0s
+
+#5 [build  1/10] FROM mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+#5 resolve mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 2.22MB 0.2s done
+#6 DONE 0.2s
+
+#7 [build  2/10] WORKDIR /app
+#7 CACHED
+
+#8 [build  3/10] COPY package.json package-lock.json ./
+#8 DONE 0.1s
+
+#9 [stage-1  4/10] RUN npm ci --omit=dev && npm cache clean --force
+#9 7.964 
+#9 7.964 added 114 packages, and audited 115 packages in 7s
+#9 7.964 
+#9 7.964 30 packages are looking for funding
+#9 7.964   run `npm fund` for details
+#9 7.966 
+#9 7.966 found 0 vulnerabilities
+#9 7.969 npm notice
+#9 7.969 npm notice New major version of npm available! 11.20.0 -> 12.2.3
+#9 7.969 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#9 7.969 npm notice To update run: npm install -g npm@12.2.3
+#9 7.969 npm notice
+#9 8.187 npm warn using --force Recommended protections disabled.
+#9 DONE 10.0s
+
+#10 [build  4/10] RUN npm ci
+#10 10.46 
+#10 10.46 added 179 packages, and audited 180 packages in 10s
+#10 10.46 
+#10 10.46 50 packages are looking for funding
+#10 10.46   run `npm fund` for details
+#10 10.46 
+#10 10.46 found 0 vulnerabilities
+#10 10.46 npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+#10 10.46 npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+#10 10.46 npm warn install-scripts
+#10 10.46 npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+#10 10.46 npm notice
+#10 10.46 npm notice New major version of npm available! 11.20.0 -> 12.2.3
+#10 10.46 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#10 10.46 npm notice To update run: npm install -g npm@12.2.3
+#10 10.46 npm notice
+#10 DONE 10.6s
+
+#11 [build  5/10] COPY tsconfig.json ./
+#11 DONE 0.2s
+
+#12 [build  6/10] COPY src ./src
+#12 DONE 0.1s
+
+#13 [build  7/10] COPY mock-app ./mock-app
+#13 DONE 0.1s
+
+#14 [build  8/10] COPY scripts ./scripts
+#14 DONE 0.1s
+
+#15 [build  9/10] COPY examples ./examples
+#15 DONE 0.1s
+
+#16 [build 10/10] RUN npm run build
+#16 0.481 
+#16 0.481 > rote@0.1.0 build
+#16 0.481 > tsc -p tsconfig.json
+#16 0.481 
+#16 DONE 1.4s
+
+#17 [stage-1  5/10] COPY --from=build /app/dist ./dist
+#17 DONE 0.1s
+
+#18 [stage-1  6/10] COPY artifacts ./artifacts
+#18 DONE 0.1s
+
+#19 [stage-1  7/10] COPY overrides ./overrides
+#19 DONE 0.1s
+
+#20 [stage-1  8/10] COPY status ./status
+#20 DONE 0.1s
+
+#21 [stage-1  9/10] COPY db ./db
+#21 DONE 0.1s
+
+#22 [stage-1 10/10] RUN mkdir -p /evidence && chown pwuser:pwuser /evidence
+#22 DONE 0.3s
+
+#23 exporting to image
+#23 exporting layers
+#23 exporting layers 3.9s done
+#23 exporting manifest sha256:166a6e07a6ea8c7f65b7455ffffef6e04e94a87a7e469dee4612af1b3ac919c1 0.0s done
+#23 exporting config sha256:196171658a8b951cc3f9fbe1d86ef8cb6c362b8bc9f635fcaf0b0f4e993b5102 0.0s done
+#23 exporting attestation manifest sha256:1baa99179d3a27e9c26de569ac70db5372599b87503aee46df6d0c30e9ec8a8d 0.0s done
+#23 exporting manifest list sha256:4797f736ef0c276cf25fd50038288f7328b298dd705c72b9d99942a82ae3fcbf
+#23 exporting manifest list sha256:4797f736ef0c276cf25fd50038288f7328b298dd705c72b9d99942a82ae3fcbf 0.0s done
+#23 naming to docker.io/library/rote-fleet:local done
+#23 unpacking to docker.io/library/rote-fleet:local
+#23 unpacking to docker.io/library/rote-fleet:local 1.0s done
+#23 DONE 5.1s
+
+#24 resolving provenance for metadata file
+#24 DONE 0.0s
+ Image rote-fleet:local Built 
+ Network rote_default Creating 
+ Network rote_default Creating 
+ Network rote_default Created 
+ Network rote_default Created 
+ Container rote-prometheus-1 Creating 
+ Container rote-grafana-1 Creating 
+ Container rote-jaeger-1 Creating 
+ Container rote-postgres-1 Creating 
+ Container rote-bank-1 Creating 
+ Container rote-bank-1 Created 
+ Container rote-grafana-1 Created 
+ Container rote-jaeger-1 Created 
+ Container rote-postgres-1 Created 
+ Container rote-worker-3 Creating 
+ Container rote-api-1 Creating 
+ Container rote-worker-1 Creating 
+ Container rote-worker-4 Creating 
+ Container rote-prometheus-1 Created 
+ Container rote-worker-2 Creating 
+ Container rote-api-1 Created 
+ Container rote-worker-2 Created 
+ Container rote-worker-1 Created 
+ Container rote-worker-4 Created 
+ Container rote-worker-3 Created 
+ Container rote-bank-1 Starting 
+ Container rote-jaeger-1 Starting 
+ Container rote-grafana-1 Starting 
+ Container rote-postgres-1 Starting 
+ Container rote-prometheus-1 Starting 
+ Container rote-bank-1 Started 
+ Container rote-bank-1 Waiting 
+ Container rote-jaeger-1 Started 
+ Container rote-prometheus-1 Started 
+ Container rote-grafana-1 Started 
+ Container rote-postgres-1 Started 
+ Container rote-postgres-1 Waiting 
+ Container rote-bank-1 Healthy 
+ Container rote-postgres-1 Healthy 
+ Container rote-api-1 Starting 
+ Container rote-worker-1 Starting 
+ Container rote-api-1 Started 
+ Container rote-worker-1 Started 
+ Container rote-worker-2 Starting 
+ Container rote-worker-2 Started 
+ Container rote-worker-3 Starting 
+ Container rote-worker-3 Started 
+ Container rote-worker-4 Starting 
+ Container rote-worker-4 Started 
