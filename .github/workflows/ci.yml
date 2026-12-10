@@ -63,6 +63,8 @@ jobs:
       # The lockfile's playwright / playwright-core must equal the Dockerfile's PLAYWRIGHT_VERSION, the worker image's
       # base tag (D28, Step 12c amendment). First, so a bump that forgets the image fails before any browser install.
       - run: npm run check:playwright-pin
+      # Every relative link in README.md and docs/*.md (not docs/plans/) points at a file that exists (scripts/check-links.ts).
+      - run: npm run check:links
       # No ROTE_CRED_* value from .env.example in evidence this branch adds or changes (D67, step-13.md reviewer
       # decision 11). Evidence committed before the fix stays as recorded, so only the diff is read.
       - name: evidence credential gate
