@@ -42,13 +42,21 @@ scripts/ chaos.ts, crash-matrix.ts, evidence-day1-exit.ts (+ scripts/lib) .githu
 
 ## Fleet build — working agreement
 Applies to all work under docs/FLEET_BRIEF.md. Repo facts live in docs/REPO_NOTES.md.
+- Reading: read this file and the step's plan in full. For docs/DECISIONS.md and docs/REPO_NOTES.md, search
+  for the relevant entries instead of reading them whole.
 - Plan before coding. Present the plan for review; build only after it is approved.
 - Small commits, each with passing tests.
-- All existing tests must pass after every step. Run `npm test` before committing. From Step 5 on it
-  needs Postgres (`docker compose up -d postgres`) and fails loudly without it; `npm run test:unit`
-  runs everything except `*.db.test.ts`, for checking pure code changes without Docker. The old
-  screenshot flake is fixed (D8); if any test flakes, rerun to confirm and report it, never hide it.
-- Never push on a red test run.
+- All existing tests must pass after every step. Proof by risk:
+  - Docs-only changes: run `npm run check:links` (scripts/check-links.ts); no local suite (CI runs it).
+  - Code outside the fleet core: `npm run test:fast` before each commit; the full `npm test` ONCE before
+    pushing; CI runs the crash matrix and the mutation check.
+  - Fleet-core changes (src/queue, src/worker, src/fleet, src/replay, recovery/verify/reconcile,
+    db/migrations): the full proof as before: `npm test` before each commit, ×3 at the end, the crash
+    matrix, the mutation check, and chaos.
+  `npm test` needs Postgres (`docker compose up -d postgres`) and fails loudly without it; `npm run
+  test:unit` runs everything except `*.db.test.ts`, without Docker. The old screenshot flake is fixed
+  (D8); if any test flakes, rerun to confirm and report it, never hide it.
+- Never push on a red test run, in every case.
 - Each step's plan is saved to docs/plans/step-NN.md and committed; the next step reads it.
 - Every design choice goes in docs/DECISIONS.md (Decision, Alternatives considered, Why, Date).
 - Never claim a result without a script-checked run saved under evidence/. "Zero duplicates"

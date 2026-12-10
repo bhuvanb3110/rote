@@ -3253,3 +3253,37 @@ ranking prefers one that has it, but a picture needs none of it to be true: the 
 reasons, and if a script, not someone's eye, says what the picture contains.
 
 **Date.** 2026-12-09
+
+## D73: A short README by result, three topic docs by subject, a link check in CI, and proof by risk
+
+(The README step before Day 4; docs only, plus the link checker.)
+
+**Decision.**
+- **The README** (about 170 lines) says what the system does and what it has proven, in this order: what it is, the
+  results (each number linked to its evidence), the problem, how it works (two Mermaid diagrams), the two proof
+  screenshots, a quickstart, honest limits, a repository map, further reading. It never says when something was
+  built: no "Day N", "Step N" or D-numbers. The badge points at `main`.
+- **Everything else moved, rewritten under the same rule,** into `docs/FLEET_DESIGN.md` (the design, its guarantees
+  and the why of each choice), `docs/OPERATING.md` (setup, tests, CI, the harnesses, the operating commands,
+  observability, memory, Windows notes) and `docs/CAPABILITIES.md` (discovery, the artifact, replay, the catalog,
+  approval, tenants). `docs/plans/` and this file keep their history.
+- **`npm run check:links`** (`scripts/check-links.ts`, the parser in `scripts/lib/links.ts` with its tests, no new
+  dependency) fails if a relative link or image in `README.md` or `docs/*.md` points at a missing file. It skips
+  fenced code and code spans, other sites, and same-file anchors; `docs/plans/` is not checked. It runs in CI's
+  `test` job, whose name is unchanged.
+- **Proof by risk** (CLAUDE.md): docs only, the link check; code outside the fleet core, `test:fast` per commit and
+  the full suite once before pushing; the fleet core, the full proof as before. Never push on red.
+
+**Alternatives considered.**
+- **Keep the build-diary README and add a summary on top:** the result stays buried under 600 lines.
+- **Delete the old sections:** they hold the operating detail and the reasoning a reviewer asks about.
+- **A link-check action or an npm package:** a new dependency and a supply-chain pin for about 80 lines of code.
+- **Check anchors too:** GitHub's heading-slug rules would need reimplementing; the broken-file case is the common
+  one after a move.
+- **The full suite before every commit, whatever changed:** minutes of laptop time for a docs commit, with CI
+  running the same suite anyway.
+
+**Why.** A reviewer reads the README first and decides in a minute. It must state the result, link every number to
+its evidence, and say plainly what is not guaranteed. The depth stays one click away.
+
+**Date.** 2026-12-09

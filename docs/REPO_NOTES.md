@@ -99,6 +99,20 @@ Recorded as found; each names its planned fix or the step that owns it.
    empty and poll again. Correctness is unaffected (the cap is never exceeded); the cost is one poll
    interval. The Day-3 load test measures whether it matters.
 
+## The README rewrite: three topic docs, the link check (2026-12-09)
+
+Branch `docs/readme`, before Day 4. D73. Docs only, plus `scripts/check-links.ts`.
+- **`README.md`** is now the short, result-first page (no Day / Step / D-numbers). What it held moved, rewritten, to
+  `docs/FLEET_DESIGN.md` (design, guarantees, why; telemetry and observability design; the metric and panel tables),
+  `docs/OPERATING.md` (setup, tests, CI, harnesses, operating commands, observability URLs, memory, Windows notes)
+  and `docs/CAPABILITIES.md` (discovery, artifact, replay, catalog, approval, tenants). Older plans and evidence
+  READMEs still name the old README sections ("Fleet (Day 1)" and so on); they are history and stay as written.
+- **`npm run check:links`** fails on a relative link or image in `README.md` or `docs/*.md` (not `docs/plans/`) whose
+  target is missing. CI's `test` job runs it after the Playwright pin check.
+- **Two stale pointers left in code, on purpose (docs-only step):** the Grafana dashboard's description
+  (`observability/grafana/dashboards/fleet.json`) says "README, Fleet Day 3", and `src/telemetry/names.ts` mentions
+  "the README's metric table". Both now live in `docs/FLEET_DESIGN.md`.
+
 ## Fleet Step 13c: Jaeger, Prometheus, Grafana; the proof screenshots; the reviewer decisions on 13b (2026-12-09)
 
 Branch `feat/day3-13c`. The decisions: `docs/plans/step-13.md`, "Reviewer decisions on 13b" (decision 2 corrected the
