@@ -13,7 +13,8 @@ import { resolveTenant, type TenantOverride } from "../tenant/index.js";
 import { createApiGaugePool, createCatalogApp, findCapability, invokeCapability, listCapabilities, registerApiGauges, DEFAULT_ARTIFACTS_DIR } from "../catalog/index.js";
 import { createTelemetry, NO_TELEMETRY, telemetrySettingsFromEnv, TELEMETRY_FLUSH_CAP_MS, type Telemetry } from "../telemetry/index.js";
 import { approvalKeyWithOverrides, approveCapability, readRunConfidence } from "../confidence/index.js";
-import { createPool, databaseUrlFromEnv, migrate, redactDatabaseUrl } from "../queue/index.js";
+import { createPool, databaseUrlFromEnv, migrate, operatorCloseBreaker, readBreakers, redactDatabaseUrl } from "../queue/index.js";
+import { breakerConfigFromEnv, DEFAULT_BREAKER_CONFIG, rollingConfidence } from "../fleet/breaker.js";
 import { collectAndCheck, DEFAULT_BANK_URL, oracleJson, readJobIdsFile } from "../oracle/index.js";
 import { reverifyJob } from "../worker/verifySql.js";
 import { REVERIFIABLE_OUTCOMES } from "../fleet/stateMachine.js";
@@ -504,6 +505,97 @@ jobsCommand
     } catch (err) {
       logger.error({ err, database: redactDatabaseUrl(url) }, "jobs reverify: could not run");
       process.exitCode = 2;
+    } finally {
+      await pool.end();
+    }
+  });
+
+const breakerCommand = program
+  .command("breaker")
+  .description("The circuit breakers, one per (capability, tenant), in Postgres (ROTE_DATABASE_URL)");
+
+breakerCommand
+  .command("status")
+  .description("Every breaker: state, consecutive failures, rolling confidence, cooldown left, held jobs. Exit 0 when all are closed, 1 when any is not.")
+  .option("--json", "one JSON document instead of the table")
+  .option("--database-url <url>", "Postgres URL (default: ROTE_DATABASE_URL or the Compose dev database)")
+  .action(async (opts: { json?: boolean; databaseUrl?: string }) => {
+    const url = opts.databaseUrl ?? databaseUrlFromEnv();
+    const pool = createPool({ connectionString: url, max: 1 });
+    try {
+      const config = breakerConfigFromEnv(process.env) ?? DEFAULT_BREAKER_CONFIG;
+      const rows = (await readBreakers(pool)).map((b) => ({
+        capability: b.capabilityId,
+        tenant: b.tenantId,
+        state: b.row.state,
+        consecutiveFailures: b.row.consecutiveFailures,
+        rollingConfidence: rollingConfidence(b.row.recentConfidence, config),
+        windowRuns: b.row.recentConfidence.length,
+        cooldownLeftSeconds: b.row.state === "open" ? Math.ceil(b.cooldownLeftSeconds) : null,
+        probeJobId: b.row.probeJobId,
+        heldJobs: b.heldJobs,
+        openedCount: b.row.openedCount,
+        lastReason: b.lastReason,
+      }));
+      if (opts.json) process.stdout.write(`${JSON.stringify(rows, null, 2)}\n`);
+      else if (rows.length === 0) process.stdout.write("no breakers yet (none has recorded a run)\n");
+      else {
+        const head = ["capability", "tenant", "state", "failures", "confidence", "cooldown", "held", "opened", "last reason"];
+        const body = rows.map((r) => [
+          r.capability,
+          r.tenant,
+          r.state,
+          String(r.consecutiveFailures),
+          r.rollingConfidence === null ? `- (${r.windowRuns} runs)` : r.rollingConfidence.toFixed(2),
+          r.cooldownLeftSeconds === null ? "-" : `${r.cooldownLeftSeconds} s`,
+          String(r.heldJobs),
+          String(r.openedCount),
+          r.lastReason ?? "-",
+        ]);
+        const widths = head.map((h, i) => Math.max(h.length, ...body.map((row) => row[i]!.length)));
+        const line = (cells: string[]) => cells.map((c, i) => c.padEnd(widths[i]!)).join("  ").trimEnd();
+        process.stdout.write(`${[line(head), ...body.map(line)].join("\n")}\n`);
+      }
+      if (rows.some((r) => r.state !== "closed")) process.exitCode = 1;
+    } catch (err) {
+      logger.error({ err, database: redactDatabaseUrl(url) }, "breaker status: could not run");
+      process.exitCode = 2;
+    } finally {
+      await pool.end();
+    }
+  });
+
+breakerCommand
+  .command("close <capability>")
+  .description(
+    "Close ONE breaker by hand (e.g. the bank confirmed its fix and you will not wait for the probe): closed, counts and " +
+      "window reset, one `operator` event with your reason. A probe still running counts afterwards as an ordinary run.",
+  )
+  .requiredOption("--tenant <tenant>", "the tenant (bank) whose breaker to close")
+  .requiredOption("--reason <text>", "why (recorded on the event; 1..500 characters)")
+  .option("--by <name>", "who closes it (the event's worker_id)", `operator:${os.hostname()}`)
+  .option("--database-url <url>", "Postgres URL (default: ROTE_DATABASE_URL or the Compose dev database)")
+  .action(async (capability: string, opts: { tenant: string; reason: string; by: string; databaseUrl?: string }) => {
+    const url = opts.databaseUrl ?? databaseUrlFromEnv();
+    const pool = createPool({ connectionString: url, max: 1 });
+    try {
+      const res = await operatorCloseBreaker(pool, { capabilityId: capability, tenantId: opts.tenant }, opts.by, opts.reason, breakerConfigFromEnv(process.env) ?? DEFAULT_BREAKER_CONFIG);
+      if (!res.found) {
+        logger.error({ capability, tenant: opts.tenant }, "breaker close: no such breaker (it has never recorded a run)");
+        process.exitCode = 1;
+      } else if (res.change) {
+        logger.info({ capability, tenant: opts.tenant, from: res.change.transition.from, by: opts.by, reason: opts.reason }, "breaker close: closed");
+      } else {
+        logger.info({ capability, tenant: opts.tenant }, "breaker close: it was already closed (counts reset, no event)");
+      }
+    } catch (err) {
+      if (err instanceof RangeError) {
+        logger.error({ err: err.message }, "breaker close: refused");
+        process.exitCode = 2;
+      } else {
+        logger.error({ err, database: redactDatabaseUrl(url) }, "breaker close: could not run");
+        process.exitCode = 2;
+      }
     } finally {
       await pool.end();
     }
