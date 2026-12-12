@@ -32,7 +32,11 @@
 // Under READ COMMITTED the re-read sees the latest committed row, so a recovery that commits between
 // the UPDATE and the re-read is reported as lease_lost: the benign label, in a race that is itself
 // harmless (the job is recovery's either way).
-import { withTransaction, type Pool, type Queryable } from "../queue/index.js";
+//
+// Breaker (Step 14, D76): with `breaker` set, the same transaction then records the run's signal on its (capability,
+// tenant) breaker (recordBreakerSignal: the breaker row is locked LAST, after the job and attempt rows).
+import { recordBreakerSignal, withTransaction, type BreakerChange, type Pool, type Queryable } from "../queue/index.js";
+import type { BreakerConfig, BreakerSignal } from "../fleet/breaker.js";
 import { createBackoff, sleep } from "./backoff.js";
 import { isTransientDbError } from "../queue/index.js";
 import { RECONCILABLE_STATES, RECONCILE_TRIGGERS, reconcileDueSeconds, type JobOutcome } from "../fleet/stateMachine.js";
@@ -58,7 +62,7 @@ SET state = $4, outcome = $5, error = $6, result = $7::jsonb,
 WHERE id = $1 AND fencing_token = $2 AND lease_owner = $3
   AND (state = 'running' OR (state = 'committing' AND $4 IN ('succeeded', 'needs_human')))
   AND $4 IN ('succeeded', 'business_outcome', 'failed', 'needs_human', 'queued')
-RETURNING id`;
+RETURNING id, capability_id, tenant_id`;
 
 export const END_ATTEMPT_SQL = `
 UPDATE job_attempts
@@ -123,10 +127,22 @@ export interface CompleteInput {
   requeueAfterSeconds?: number | null;
   /** A terminal write after a [0, 0] verify: seconds until the reconcile pass re-reads it (D50, D55). Default: 60. */
   reconcileDueSeconds?: number;
+  /**
+   * Step 14 (D76): this run's signal for its (capability, tenant) breaker (breakerSignalFor), recorded in the SAME
+   * transaction, after the fenced UPDATE matched: a fenced-out completion never counts. Omitted: nothing recorded
+   * (the breaker is off, or this outcome is not a signal).
+   */
+  breaker?: BreakerInput;
+}
+
+export interface BreakerInput {
+  signal: BreakerSignal;
+  config: BreakerConfig;
 }
 
 export type CompletionResult =
-  | { recorded: true }
+  /** breaker: the breaker's state change this completion caused, if any (Step 14). */
+  | { recorded: true; breaker?: BreakerChange | null }
   /** jobs untouched. lease_lost: the attempt is lease_lost. illegal_transition: a bug; the attempt says so. */
   | { recorded: false; reason: FencedOutReason; detail: string };
 
@@ -148,7 +164,13 @@ export async function completeJob(pool: Pool, input: CompleteInput): Promise<Com
     ]);
     if (updated.rowCount === 1) {
       await client.query(END_ATTEMPT_SQL, [input.jobId, input.fencingToken, outcome.attemptOutcome, outcome.commitUncertain, outcome.error]);
-      return { recorded: true };
+      if (!input.breaker) return { recorded: true };
+      const row = updated.rows[0] as { capability_id: string; tenant_id: string };
+      const breaker = await recordBreakerSignal(client, { capabilityId: row.capability_id, tenantId: row.tenant_id }, input.jobId, input.breaker.signal, {
+        workerId: input.workerId,
+        config: input.breaker.config,
+      });
+      return { recorded: true, breaker };
     }
     const fence = await readFence(client, input.jobId, input.fencingToken);
     const wanted = `${outcome.state}/${outcome.outcome ?? "requeue"}`;

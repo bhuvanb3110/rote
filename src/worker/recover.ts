@@ -28,7 +28,8 @@
 // The tenant cap: a `running`/`committing`/`verifying` job whose lease expired still counts as active
 // until it is recovered; recovery runs before every dequeue, so a slot is held at most one poll past
 // expiry. A verify claim keeps the job active (never more than the cap).
-import { isTransientDbError, withTransaction, type JobRow, type Pool } from "../queue/index.js";
+import { isTransientDbError, sweepLostProbes, withTransaction, type BreakerChange, type JobRow, type Pool } from "../queue/index.js";
+import type { BreakerConfig } from "../fleet/breaker.js";
 import {
   EMPTY_VERIFY_CYCLE,
   recoveryAction,
@@ -312,6 +313,9 @@ export function createRecoverySweep(options: {
   metrics?: WorkerMetrics;
   /** Day 3 (Step 13a): crashes, retries and terminal recoveries counted (telemetryEvents.ts). Default: none. */
   telemetry?: Telemetry;
+  /** Step 14: the breaker settings; set, every sweep also reopens breakers whose probe was lost. Default: none. */
+  breaker?: BreakerConfig | null;
+  onBreakerChange?: (change: BreakerChange) => void;
 }): () => Promise<VerifyClaim | ReconcileClaim | null> {
   const telemetry = options.telemetry ?? NO_TELEMETRY;
   return async () => {
@@ -345,6 +349,18 @@ export function createRecoverySweep(options: {
           options.onRecovered?.(r);
         },
       });
+      // Step 14 (reviewer decision 6): a half-open breaker whose probe job ended by any path other than its own
+      // completion (verified after a kill, the crash cap) opens again: probe_lost. After recovery, which is what
+      // usually ends such a probe; one statement, rows a T4 holds are skipped until the next sweep.
+      if (options.breaker) {
+        for (const change of await sweepLostProbes(options.pool, { workerId: options.workerId, config: options.breaker })) {
+          options.log?.warn(
+            { workerId: options.workerId, capability: change.capabilityId, tenant: change.tenantId, jobId: change.jobId, from: change.transition.from, to: change.transition.to, reason: change.transition.reason },
+            `worker: breaker for ${change.capabilityId} at ${change.tenantId} OPEN again: its probe ended without its own completion (probe_lost)`,
+          );
+          options.onBreakerChange?.(change);
+        }
+      }
       if (claim || !options.reconcile) return claim;
       // A due job at the reconcile cap is abandoned on the way, logged and counted (R3, D59).
       const due = await claimReconcile(options.pool, {

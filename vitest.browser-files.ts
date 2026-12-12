@@ -27,6 +27,7 @@ export const BROWSER_TEST_FILES = [
 ];
 
 export const SLOW_TEST_FILES = [
+  "src/worker/breakerProbe.db.test.ts",
   "src/worker/crashSubmit.db.test.ts",
   "src/worker/faults.db.test.ts",
   "src/worker/lease.db.test.ts",
