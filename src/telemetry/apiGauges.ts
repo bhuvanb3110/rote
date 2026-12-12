@@ -3,7 +3,8 @@
 // fail a real API request (those use the API's own pool, which this never touches).
 //
 //   rote_queue_depth{tenant}       queued jobs per tenant (every tenant, 0 included, so a drained queue reads 0)
-//   rote_breaker_state{capability} 0 closed, 1 half-open, 2 open, from `breakers` (no rows until Day 4: no series)
+//   rote_breaker_state{capability, tenant} 0 closed, 1 half-open, 2 open, from `breakers`: one breaker per (capability,
+//                                  tenant) since 0010 (Step 14, reviewer decision 2). No row yet: no series.
 //   rote_jobs_crashes_sum          sum(crashes) over non-terminal jobs: the crash budget in use
 //
 // Each query runs on its own; one that fails or times out keeps ITS gauge at the last value (stale) and counts
@@ -21,7 +22,7 @@ SELECT t.id AS tenant, count(j.id)::int AS n
 FROM tenants t LEFT JOIN jobs j ON j.tenant_id = t.id AND j.state = 'queued'
 GROUP BY t.id ORDER BY t.id`;
 
-export const BREAKER_STATE_SQL = `SELECT capability_id AS capability, state FROM breakers ORDER BY capability_id`;
+export const BREAKER_STATE_SQL = `SELECT capability_id AS capability, tenant_id AS tenant, state FROM breakers ORDER BY capability_id, tenant_id`;
 
 export const CRASHES_SUM_SQL = `
 SELECT COALESCE(sum(crashes), 0)::int AS n FROM jobs WHERE state IN ('queued', 'running', 'committing', 'verifying')`;
@@ -42,7 +43,7 @@ export function createGaugeReader(pool: Pool, telemetry: Telemetry): () => Promi
     // One after another: the dedicated pool has one connection, and a scrape is not a hot path.
     await read("queue", QUEUE_DEPTH_SQL, (rows) => rows.map((r) => ({ name: "rote_queue_depth", labels: { tenant: String(r.tenant) }, value: Number(r.n) })));
     await read("breakers", BREAKER_STATE_SQL, (rows) =>
-      rows.map((r) => ({ name: "rote_breaker_state", labels: { capability: String(r.capability) }, value: BREAKER_VALUE[String(r.state)] ?? 0 })),
+      rows.map((r) => ({ name: "rote_breaker_state", labels: { capability: String(r.capability), tenant: String(r.tenant) }, value: BREAKER_VALUE[String(r.state)] ?? 0 })),
     );
     await read("crashes", CRASHES_SUM_SQL, (rows) => [{ name: "rote_jobs_crashes_sum", value: Number(rows[0]?.n ?? 0) }]);
     return [...last.queue, ...last.breakers, ...last.crashes];

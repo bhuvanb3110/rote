@@ -231,7 +231,7 @@ async function main(): Promise<void> {
   }
   const clock = clockOffset(clockSamples);
   log(`database clock - host clock: ${clock.offsetMs.toFixed(1)} ms (+/- ${clock.errorMs} ms)`);
-  await pool.query("TRUNCATE jobs, job_attempts, job_verifications, breakers RESTART IDENTITY CASCADE");
+  await pool.query("TRUNCATE jobs, job_attempts, job_verifications, breakers, breaker_events RESTART IDENTITY CASCADE");
   const reset = await fetch(`${BANK}/control/ledger/reset`);
   if (!reset.ok) throw new Error(`ledger reset -> HTTP ${reset.status}`);
   // A run killed mid-way with --keep-up could have left a fault on.

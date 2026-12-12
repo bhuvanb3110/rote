@@ -63,13 +63,21 @@ describe("GET /metrics on the API", () => {
     await enqueue("tenant-a", "m-2");
     await enqueue("tenant-b", "m-3");
     await db.pool.query("UPDATE jobs SET crashes = 2 WHERE id = $1", [a1.jobId]);
-    await db.pool.query("INSERT INTO breakers (capability_id, state, opened_at) VALUES ('transfer', 'open', now()), ('transfer-history-lookup', 'half_open', NULL)");
+    // One breaker per (capability, tenant) since 0010 (Step 14); a half-open breaker names its probe job (0010's CHECK).
+    await db.pool.query(
+      `INSERT INTO breakers (capability_id, tenant_id, state, opened_at, open_until, probe_job_id, probe_started_at) VALUES
+         ('transfer', 'tenant-a', 'open', now(), now() + interval '60 seconds', NULL, NULL),
+         ('transfer', 'tenant-b', 'half_open', now(), NULL, $1, now()),
+         ('transfer', 'tenant-c', 'closed', NULL, NULL, NULL, NULL)`,
+      [a1.jobId],
+    );
     const text = await scrape();
     expect(text).toMatch(/^rote_queue_depth\{tenant="tenant-a"\} 2$/m);
     expect(text).toMatch(/^rote_queue_depth\{tenant="tenant-b"\} 1$/m);
     expect(text).toMatch(/^rote_queue_depth\{tenant="tenant-c"\} 0$/m);
-    expect(text).toMatch(/^rote_breaker_state\{capability="transfer"\} 2$/m);
-    expect(text).toMatch(/^rote_breaker_state\{capability="transfer-history-lookup"\} 1$/m);
+    expect(text).toMatch(/^rote_breaker_state\{capability="transfer",tenant="tenant-a"\} 2$/m);
+    expect(text).toMatch(/^rote_breaker_state\{capability="transfer",tenant="tenant-b"\} 1$/m);
+    expect(text).toMatch(/^rote_breaker_state\{capability="transfer",tenant="tenant-c"\} 0$/m);
     expect(text).toMatch(/^rote_jobs_crashes_sum 2$/m);
     // Draining a tenant reads 0 at the next scrape, not its last value.
     await db.pool.query("UPDATE jobs SET state = 'failed', outcome = 'test' WHERE tenant_id = 'tenant-b'");
@@ -78,8 +86,8 @@ describe("GET /metrics on the API", () => {
 
   it("a gauge query held by a lock: the scrape waits ~the statement timeout and keeps the stale value; every API request answers within its usual time", async () => {
     const { jobId } = await enqueue("tenant-a", "lock-1");
-    await db.pool.query("INSERT INTO breakers (capability_id, state, opened_at) VALUES ('transfer', 'open', now())");
-    expect(await scrape()).toMatch(/^rote_breaker_state\{capability="transfer"\} 2$/m);
+    await db.pool.query("INSERT INTO breakers (capability_id, tenant_id, state, opened_at, open_until) VALUES ('transfer', 'tenant-a', 'open', now(), now() + interval '60 seconds')");
+    expect(await scrape()).toMatch(/^rote_breaker_state\{capability="transfer",tenant="tenant-a"\} 2$/m);
 
     const requests = [
       () => fetch(`${base}/healthz`),
@@ -115,7 +123,7 @@ describe("GET /metrics on the API", () => {
       // The scrape gave up on breakers at the statement timeout, kept the last value, and counted it.
       expect(scraped.ms).toBeGreaterThanOrEqual(GAUGE_STATEMENT_TIMEOUT_MS - 50);
       expect(scraped.ms).toBeLessThan(GAUGE_STATEMENT_TIMEOUT_MS + 3000);
-      expect(scraped.text).toMatch(/^rote_breaker_state\{capability="transfer"\} 2$/m);
+      expect(scraped.text).toMatch(/^rote_breaker_state\{capability="transfer",tenant="tenant-a"\} 2$/m);
       expect(scraped.text).toMatch(/^rote_telemetry_errors_total\{kind="gauge_query"\} 1$/m);
       // The other gauges still updated in that scrape: two more jobs were enqueued during it.
       expect(scraped.text).toMatch(/^rote_queue_depth\{tenant="tenant-a"\} [3-9]$/m);
@@ -124,8 +132,8 @@ describe("GET /metrics on the API", () => {
       locker.release();
     }
     // The lock is gone: the gauges read fresh again.
-    await db.pool.query("UPDATE breakers SET state = 'closed', opened_at = NULL");
-    expect(await scrape()).toMatch(/^rote_breaker_state\{capability="transfer"\} 0$/m);
+    await db.pool.query("UPDATE breakers SET state = 'closed', opened_at = NULL, open_until = NULL");
+    expect(await scrape()).toMatch(/^rote_breaker_state\{capability="transfer",tenant="tenant-a"\} 0$/m);
   }, 30_000);
 
   it("without the metrics option the app has no /metrics (every existing caller is unchanged)", async () => {

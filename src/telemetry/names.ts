@@ -40,7 +40,11 @@ export const UP_DOWN = {
 /** Gauges the API reads from Postgres on every scrape (apiGauges.ts, reviewer decision 2). */
 export const API_GAUGES = {
   rote_queue_depth: { labels: ["tenant"], brief: "queue_depth{tenant}", help: "Queued jobs per tenant." },
-  rote_breaker_state: { labels: ["capability"], brief: "breaker_state{capability}", help: "Circuit breaker state: 0 closed, 1 half-open, 2 open. Always 0 until Day 4 builds the breaker." },
+  rote_breaker_state: {
+    labels: ["capability", "tenant"],
+    brief: "breaker_state{capability} (+ tenant: one breaker per capability and bank)",
+    help: "Circuit breaker state per (capability, tenant): 0 closed, 1 half-open, 2 open.",
+  },
   rote_jobs_crashes_sum: { labels: [], brief: "(added) jobs_crashes_sum", help: "Sum of jobs.crashes over non-terminal jobs: the crash budget in use." },
 } as const;
 

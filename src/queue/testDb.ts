@@ -133,7 +133,7 @@ export const SEED_TENANTS = [
 
 /** beforeEach: empty every queue table and re-seed the three tenants at max_concurrent 2. */
 export async function resetQueueTables(pool: Pool): Promise<void> {
-  await pool.query("TRUNCATE jobs, job_attempts, breakers, tenants RESTART IDENTITY CASCADE");
+  await pool.query("TRUNCATE jobs, job_attempts, breakers, breaker_events, tenants RESTART IDENTITY CASCADE");
   await pool.query(
     `INSERT INTO tenants (id, max_concurrent) SELECT * FROM unnest($1::text[], $2::int[])`,
     [SEED_TENANTS.map((t) => t.id), SEED_TENANTS.map((t) => t.maxConcurrent)],
