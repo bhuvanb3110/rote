@@ -1,0 +1,176 @@
+[
+  {
+    "capability": "member-lookup",
+    "tenant": "tenant-a",
+    "params": {
+      "memberId": "10001"
+    },
+    "status": "success",
+    "outputs": {
+      "savingsBalance": "$4532.10"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/before/runs/01-member-lookup-tenant-a"
+  },
+  {
+    "capability": "transfer",
+    "tenant": "tenant-a",
+    "params": {
+      "memberId": "10001",
+      "toMemberId": "10002",
+      "amount": "12.34",
+      "memo": "rote-conf-before-tenant-a"
+    },
+    "status": "success",
+    "outputs": {
+      "confirmationRef": "TXN-000001"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/before/runs/02-transfer-tenant-a"
+  },
+  {
+    "capability": "transfer-history-lookup",
+    "tenant": "tenant-a",
+    "params": {
+      "memberId": "10001",
+      "memo": "rote-conf-before-tenant-a"
+    },
+    "status": "success",
+    "outputs": {
+      "matchingCount": "1",
+      "firstMatchRef": "TXN-000001"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/before/runs/03-transfer-history-lookup-tenant-a"
+  },
+  {
+    "capability": "member-lookup",
+    "tenant": "tenant-b",
+    "params": {
+      "memberId": "10001"
+    },
+    "status": "success",
+    "outputs": {
+      "savingsBalance": "$4532.10"
+    },
+    "confidence": 0.6666666666666666,
+    "drift": {
+      "step-05": "roleName->css",
+      "step-06": "labelText->tableCell"
+    },
+    "evidence": "evidence/step-14/tenant-confidence/before/runs/04-member-lookup-tenant-b"
+  },
+  {
+    "capability": "transfer",
+    "tenant": "tenant-b",
+    "params": {
+      "memberId": "10001",
+      "toMemberId": "10002",
+      "amount": "12.34",
+      "memo": "rote-conf-before-tenant-b"
+    },
+    "status": "success",
+    "outputs": {
+      "confirmationRef": "TXN-000002"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/before/runs/05-transfer-tenant-b"
+  },
+  {
+    "capability": "transfer-history-lookup",
+    "tenant": "tenant-b",
+    "params": {
+      "memberId": "10001",
+      "memo": "rote-conf-before-tenant-b"
+    },
+    "status": "success",
+    "outputs": {
+      "matchingCount": "1",
+      "firstMatchRef": "TXN-000002"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/before/runs/06-transfer-history-lookup-tenant-b"
+  },
+  {
+    "capability": "member-lookup",
+    "tenant": "tenant-c",
+    "params": {
+      "memberId": "10001"
+    },
+    "status": "success",
+    "outputs": {
+      "savingsBalance": "$4532.10"
+    },
+    "confidence": 0,
+    "drift": {
+      "step-01": "roleName->textAnchor",
+      "step-02": "roleName->textAnchor",
+      "step-03": "roleName->textAnchor",
+      "step-04": "roleName->textAnchor",
+      "step-05": "roleName->textAnchor",
+      "step-06": "tableCell->css"
+    },
+    "evidence": "evidence/step-14/tenant-confidence/before/runs/07-member-lookup-tenant-c"
+  },
+  {
+    "capability": "transfer",
+    "tenant": "tenant-c",
+    "params": {
+      "memberId": "10001",
+      "toMemberId": "10002",
+      "amount": "12.34",
+      "memo": "rote-conf-before-tenant-c"
+    },
+    "status": "success",
+    "outputs": {
+      "confirmationRef": "TXN-000003"
+    },
+    "confidence": 0,
+    "drift": {
+      "step-01": "roleName->textAnchor",
+      "step-02": "roleName->textAnchor",
+      "step-03": "roleName->textAnchor",
+      "step-04": "roleName->textAnchor",
+      "step-05": "roleName->textAnchor",
+      "step-06": "roleName->textAnchor",
+      "step-07": "roleName->textAnchor",
+      "step-08": "roleName->textAnchor",
+      "step-09": "roleName->textAnchor",
+      "step-10": "roleName->textAnchor",
+      "step-11": "roleName->textAnchor",
+      "step-12": "tableCell->css"
+    },
+    "evidence": "evidence/step-14/tenant-confidence/before/runs/08-transfer-tenant-c"
+  },
+  {
+    "capability": "transfer-history-lookup",
+    "tenant": "tenant-c",
+    "params": {
+      "memberId": "10001",
+      "memo": "rote-conf-before-tenant-c"
+    },
+    "status": "success",
+    "outputs": {
+      "matchingCount": "1",
+      "firstMatchRef": "TXN-000003"
+    },
+    "confidence": 0.1,
+    "drift": {
+      "step-01": "roleName->textAnchor",
+      "step-02": "roleName->textAnchor",
+      "step-03": "roleName->textAnchor",
+      "step-04": "roleName->textAnchor",
+      "step-05": "roleName->textAnchor",
+      "step-06": "roleName->textAnchor",
+      "step-07": "roleName->textAnchor",
+      "step-08": "roleName->textAnchor",
+      "step-09": "tableCell->css"
+    },
+    "evidence": "evidence/step-14/tenant-confidence/before/runs/09-transfer-history-lookup-tenant-c"
+  }
+]

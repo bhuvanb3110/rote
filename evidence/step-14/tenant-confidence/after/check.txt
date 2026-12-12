@@ -1,0 +1,36 @@
+confidence by capability and tenant:
+  capability                tenant-a  tenant-b  tenant-c  
+  member-lookup             1         1         1         
+  transfer                  1         1         1         
+  transfer-history-lookup   1         1         1         
+
+PASS  ledger has exactly 3 rows, one transfer per tenant (got 3)
+PASS  tenant-a member-lookup: status success (got success)
+PASS  tenant-a member-lookup: a savingsBalance was read (got "$4532.10")
+PASS  tenant-a member-lookup: confidence 1 (threshold 0.8)
+PASS  tenant-a transfer: status success (got success)
+PASS  tenant-a transfer: exactly one ledger row for its memo, and confirmationRef TXN-000001 is its id
+PASS  tenant-a transfer: confidence 1 (threshold 0.8)
+PASS  tenant-a transfer-history-lookup: status success (got success)
+PASS  tenant-a transfer-history-lookup: matchingCount "1" (got 1)
+PASS  tenant-a transfer-history-lookup: confidence 1 (threshold 0.8)
+PASS  tenant-b member-lookup: status success (got success)
+PASS  tenant-b member-lookup: a savingsBalance was read (got "$4532.10")
+PASS  tenant-b member-lookup: confidence 1 (threshold 0.8)
+PASS  tenant-b transfer: status success (got success)
+PASS  tenant-b transfer: exactly one ledger row for its memo, and confirmationRef TXN-000002 is its id
+PASS  tenant-b transfer: confidence 1 (threshold 0.8)
+PASS  tenant-b transfer-history-lookup: status success (got success)
+PASS  tenant-b transfer-history-lookup: matchingCount "1" (got 1)
+PASS  tenant-b transfer-history-lookup: confidence 1 (threshold 0.8)
+PASS  tenant-c member-lookup: status success (got success)
+PASS  tenant-c member-lookup: a savingsBalance was read (got "$4532.10")
+PASS  tenant-c member-lookup: confidence 1 (threshold 0.8)
+PASS  tenant-c transfer: status success (got success)
+PASS  tenant-c transfer: exactly one ledger row for its memo, and confirmationRef TXN-000003 is its id
+PASS  tenant-c transfer: confidence 1 (threshold 0.8)
+PASS  tenant-c transfer-history-lookup: status success (got success)
+PASS  tenant-c transfer-history-lookup: matchingCount "1" (got 1)
+PASS  tenant-c transfer-history-lookup: confidence 1 (threshold 0.8)
+
+RESULT: PASS

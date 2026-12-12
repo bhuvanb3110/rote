@@ -1,0 +1,143 @@
+[
+  {
+    "capability": "member-lookup",
+    "tenant": "tenant-a",
+    "params": {
+      "memberId": "10001"
+    },
+    "status": "success",
+    "outputs": {
+      "savingsBalance": "$4532.10"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/after/runs/01-member-lookup-tenant-a"
+  },
+  {
+    "capability": "transfer",
+    "tenant": "tenant-a",
+    "params": {
+      "memberId": "10001",
+      "toMemberId": "10002",
+      "amount": "12.34",
+      "memo": "rote-conf-after-tenant-a"
+    },
+    "status": "success",
+    "outputs": {
+      "confirmationRef": "TXN-000001"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/after/runs/02-transfer-tenant-a"
+  },
+  {
+    "capability": "transfer-history-lookup",
+    "tenant": "tenant-a",
+    "params": {
+      "memberId": "10001",
+      "memo": "rote-conf-after-tenant-a"
+    },
+    "status": "success",
+    "outputs": {
+      "matchingCount": "1",
+      "firstMatchRef": "TXN-000001"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/after/runs/03-transfer-history-lookup-tenant-a"
+  },
+  {
+    "capability": "member-lookup",
+    "tenant": "tenant-b",
+    "params": {
+      "memberId": "10001"
+    },
+    "status": "success",
+    "outputs": {
+      "savingsBalance": "$4532.10"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/after/runs/04-member-lookup-tenant-b"
+  },
+  {
+    "capability": "transfer",
+    "tenant": "tenant-b",
+    "params": {
+      "memberId": "10001",
+      "toMemberId": "10002",
+      "amount": "12.34",
+      "memo": "rote-conf-after-tenant-b"
+    },
+    "status": "success",
+    "outputs": {
+      "confirmationRef": "TXN-000002"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/after/runs/05-transfer-tenant-b"
+  },
+  {
+    "capability": "transfer-history-lookup",
+    "tenant": "tenant-b",
+    "params": {
+      "memberId": "10001",
+      "memo": "rote-conf-after-tenant-b"
+    },
+    "status": "success",
+    "outputs": {
+      "matchingCount": "1",
+      "firstMatchRef": "TXN-000002"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/after/runs/06-transfer-history-lookup-tenant-b"
+  },
+  {
+    "capability": "member-lookup",
+    "tenant": "tenant-c",
+    "params": {
+      "memberId": "10001"
+    },
+    "status": "success",
+    "outputs": {
+      "savingsBalance": "$4532.10"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/after/runs/07-member-lookup-tenant-c"
+  },
+  {
+    "capability": "transfer",
+    "tenant": "tenant-c",
+    "params": {
+      "memberId": "10001",
+      "toMemberId": "10002",
+      "amount": "12.34",
+      "memo": "rote-conf-after-tenant-c"
+    },
+    "status": "success",
+    "outputs": {
+      "confirmationRef": "TXN-000003"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/after/runs/08-transfer-tenant-c"
+  },
+  {
+    "capability": "transfer-history-lookup",
+    "tenant": "tenant-c",
+    "params": {
+      "memberId": "10001",
+      "memo": "rote-conf-after-tenant-c"
+    },
+    "status": "success",
+    "outputs": {
+      "matchingCount": "1",
+      "firstMatchRef": "TXN-000003"
+    },
+    "confidence": 1,
+    "drift": {},
+    "evidence": "evidence/step-14/tenant-confidence/after/runs/09-transfer-history-lookup-tenant-c"
+  }
+]

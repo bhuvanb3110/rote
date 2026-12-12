@@ -2,13 +2,13 @@
   "capabilityId": "transfer",
   "approvalStatus": "approved",
   "history": [],
-  "approvedAt": "2026-11-10T01:53:24.537Z",
-  "approvedReason": "Re-approved for 1.1.0 in fleet Step 5 (approvals are version-bound, docs/DECISIONS.md D15; supersedes the Step 3 approval of 1.0.0, commit f1f2e8b). 1.1.0 = Step 4's scoped business-outcome recognizers + REQUIRED_FIELD_MISSING (b9ecaa2, D14). Basis: evidence/transfer-replay-1.1.0/ (commit 4119e11) - unattended invokeCapability replay of transfer 1.1.0 on tenants a/b/c, ledger-checked by script, RESULT: PASS (3 rows, confirmationRef == ledger id each tenant); and src/replay/transfer.test.ts + fleet.test.ts passing at 1.1.0 (npm test 20 files, 199 passed).",
+  "approvedAt": "2026-12-12T18:52:22.937Z",
+  "approvedReason": "Re-approved for 1.1.0 (supersedes the Step 5 approval of 2026-11-10, whose basis for the base artifact, evidence/transfer-replay-1.1.0/, stands): tenant-c override reranked (12 steps; confidence 0 -> 1). Step 14 (reviewer decision 1, D77): the base artifact is unchanged (same version and digest); this re-approval covers its reranked tenant override(s), bound by digest (D30). Each reranked step moves the strategy that already resolved on that tenant to the front and keeps the others after it, so the same element is acted on and only the confidence changes. Basis for the overrides: evidence/step-14/tenant-confidence/after/ (pre-approval, unattended through invokeCapability on tenants a/b/c, ledger-checked by script, RESULT: PASS, every run confidence 1); before: evidence/step-14/tenant-confidence/before/check.txt.",
   "approvedVersion": "1.1.0",
   "approvedDigest": "0689465c1c14e45ebd4daa711fa82515e2bbbaf6be39e8e5ab2d29890bdf469f",
   "approvedOverrideDigests": {
     "tenant-a": "6f9c6855942b3f7d0bf32c769444fcb38f40b3bf254a2aa2f3e41bb3eebd5fbc",
     "tenant-b": "6ddbb1423620254eb444506237bddfd6fcedb10cd8a4363e941fab9db403ca2a",
-    "tenant-c": "b43b59895db732ad6e183512e63e9fbad56346bcdd2981920db71e71541243fe"
+    "tenant-c": "203872c6abf0d49955bdc7ea2addafa4a5857a6a5eeee25b9a0e50dc581adcf2"
   }
 }

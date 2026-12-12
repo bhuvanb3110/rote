@@ -22,6 +22,7 @@ export const BROWSER_TEST_FILES = [
   "src/surface/locate.test.ts",
   "src/telemetry/metricsPort.db.test.ts",
   "src/tenant/multiTenant.test.ts",
+  "src/tenant/tenantConfidence.test.ts",
   "src/worker/worker.db.test.ts",
 ];
 
