@@ -236,6 +236,15 @@ describe("0010_breaker (Step 14, D74): one breaker per (capability, tenant), its
     expect((await rejection(event({ tenant_id: "tenant-z" }))).code).toBe("23503");
   });
 
+  it("breaker_events.note: required on an operator close (its --reason), refused on every automatic transition, at most 500 characters", async () => {
+    const close = { from_state: "open", to_state: "closed", reason: "operator", worker_id: "operator:alice" };
+    expect((await event({ ...close, note: "bank confirmed the fix" })).rows[0].note).toBe("bank confirmed the fix");
+    expect(await rejection(event(close))).toEqual({ code: "23514", constraint: "breaker_events_operator_note" });
+    expect(await rejection(event({ note: "why" }))).toEqual({ code: "23514", constraint: "breaker_events_operator_note" });
+    expect((await rejection(event({ ...close, note: "" }))).code).toBe("23514");
+    expect((await rejection(event({ ...close, note: "x".repeat(501) }))).code).toBe("23514");
+  });
+
   it("resetQueueTables empties breakers and breaker_events", async () => {
     await breaker({});
     await event({});

@@ -48,7 +48,10 @@ CREATE TABLE breaker_events (
   consecutive_failures int  NOT NULL CHECK (consecutive_failures >= 0),
   -- computeRunConfidence over the window; NULL with fewer than min_samples runs in it.
   rolling_confidence   double precision CHECK (rolling_confidence IS NULL OR rolling_confidence BETWEEN 0 AND 1),
+  -- The operator's --reason for an `operator` close (required there); NULL for every automatic transition.
+  note                 text CHECK (note IS NULL OR length(note) BETWEEN 1 AND 500),
   at                   timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT breaker_events_is_a_change CHECK (from_state <> to_state)
+  CONSTRAINT breaker_events_is_a_change CHECK (from_state <> to_state),
+  CONSTRAINT breaker_events_operator_note CHECK ((reason = 'operator') = (note IS NOT NULL))
 );
 CREATE INDEX breaker_events_by_breaker ON breaker_events (capability_id, tenant_id, id);

@@ -11,7 +11,10 @@ import {
   LEASE_SQL,
   PICK_JOB_SQL,
   dequeue,
+  dequeueWithInfo,
 } from "./dequeue.js";
+import { CLAIM_PROBE_SQL, DISPATCHABLE_SQL, claimProbe, operatorCloseBreaker } from "./breaker.js";
+import { DEFAULT_BREAKER_CONFIG } from "../fleet/breaker.js";
 import { createTestSchema, resetQueueTables, type TestSchema } from "./testDb.js";
 
 let db: TestSchema;
@@ -35,15 +38,15 @@ afterEach(() => {
  * Inserts queued jobs directly (enqueue's own behavior is tested in enqueue.db.test.ts). created_at
  * is spaced 1 ms apart in insertion order, so "oldest first" is deterministic.
  */
-async function seed(tenantId: string, n: number, opts: { ageSeconds?: number; maxAttempts?: number } = {}): Promise<string[]> {
+async function seed(tenantId: string, n: number, opts: { ageSeconds?: number; maxAttempts?: number; capability?: string } = {}): Promise<string[]> {
   const { rows } = await pool.query<{ id: string }>(
     `INSERT INTO jobs (idempotency_key, request_hash, tenant_id, capability_id, params, trace_id, max_attempts, created_at)
-     SELECT 'k-' || gen_random_uuid(), $2, $1, 'transfer', '{}', $3, $5,
+     SELECT 'k-' || gen_random_uuid(), $2, $1, $7, '{}', $3, $5,
             now() - make_interval(secs => $4) + (g * interval '1 millisecond')
      FROM generate_series(1, $6) AS g
      ORDER BY g
      RETURNING id`,
-    [tenantId, randomBytes(32).toString("hex"), randomBytes(16).toString("hex"), opts.ageSeconds ?? 0, opts.maxAttempts ?? 3, n],
+    [tenantId, randomBytes(32).toString("hex"), randomBytes(16).toString("hex"), opts.ageSeconds ?? 0, opts.maxAttempts ?? 3, n, opts.capability ?? "transfer"],
   );
   return rows.map((r) => r.id);
 }
@@ -297,7 +300,7 @@ describe("reviewer decision 7: the database clock, never the worker's", () => {
 
   it("no dequeue statement takes a timestamp parameter: expiry is now() + an interval", () => {
     expect(LEASE_SQL).toMatch(/lease_expires_at = now\(\) \+ make_interval\(secs => \$3\)/);
-    for (const sql of [CLAIM_TENANT_SQL, COUNT_ACTIVE_SQL, PICK_JOB_SQL, LEASE_SQL, INSERT_ATTEMPT_SQL]) {
+    for (const sql of [CLAIM_TENANT_SQL, COUNT_ACTIVE_SQL, PICK_JOB_SQL, LEASE_SQL, INSERT_ATTEMPT_SQL, DISPATCHABLE_SQL("q"), CLAIM_PROBE_SQL]) {
       expect(sql).not.toMatch(/::timestamptz|to_timestamp/);
     }
   });
@@ -348,6 +351,134 @@ describe("the requeue backoff (Step 10, D49): a queued job is not dequeued befor
     // By due work, tenant-b (50 s) waits longer than tenant-a (10 s); counting heldA would put tenant-a first.
     expect((await dequeue(pool, { workerId: "w" }))!.id).toBe(dueB);
     expect((await dequeue(pool, { workerId: "w" }))!.id).toBe(dueA);
+  });
+});
+
+describe("the circuit breaker (Step 14, D75): held jobs, the probe claim, one breaker per (capability, tenant)", () => {
+  /** An open breaker whose cooldown ends `untilSeconds` from now (database clock; negative: already cooled). */
+  const openBreaker = (capability: string, tenant: string, untilSeconds: number) =>
+    pool.query(
+      `INSERT INTO breakers (capability_id, tenant_id, state, consecutive_failures, opened_at, open_until, opened_count, last_reason)
+       VALUES ($1, $2, 'open', 5, now(), now() + make_interval(secs => $3), 1, 'consecutive_failures')`,
+      [capability, tenant, untilSeconds],
+    );
+  const breaker = async (capability: string, tenant: string) =>
+    (await pool.query("SELECT state, probe_job_id, probe_started_at, last_reason FROM breakers WHERE capability_id = $1 AND tenant_id = $2", [capability, tenant])).rows[0];
+  const events = async () =>
+    (await pool.query("SELECT capability_id, tenant_id, from_state, to_state, reason, job_id, worker_id FROM breaker_events ORDER BY id")).rows;
+  const requeue = (id: string) =>
+    pool.query("UPDATE jobs SET state = 'queued', lease_owner = NULL, lease_expires_at = NULL, updated_at = now() WHERE id = $1", [id]);
+
+  it("an open breaker holds only its own (capability, tenant): the same capability at another tenant and another capability at the same tenant still run", async () => {
+    await openBreaker("transfer", "tenant-a", 60);
+    const [heldA] = await seed("tenant-a", 1, { ageSeconds: 100 });
+    const [lookupA] = await seed("tenant-a", 1, { ageSeconds: 50, capability: "member-lookup" });
+    const [transferB] = await seed("tenant-b", 1, { ageSeconds: 10 });
+    const got = new Set<string>();
+    for (let i = 0; i < 3; i++) {
+      const r = await dequeueWithInfo(pool, { workerId: "w" });
+      if (r) {
+        expect(r.probe).toBeNull();
+        got.add(r.job.id);
+      }
+    }
+    expect(got).toEqual(new Set([lookupA, transferB]));
+    const held = (await pool.query("SELECT state FROM jobs WHERE id = $1", [heldA])).rows[0];
+    expect(held).toEqual({ state: "queued" }); // held, not failed or moved: it takes no slot
+    expect(await events()).toEqual([]);
+  });
+
+  it("no starvation: a tenant whose only due jobs are held is never claimed in vain; another tenant's younger job is leased", async () => {
+    await openBreaker("transfer", "tenant-a", 60);
+    await seed("tenant-a", 3, { ageSeconds: 100 }); // the oldest queued jobs overall, all held
+    const [dueB] = await seed("tenant-b", 1);
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const claimed = await client.query<{ id: string }>(CLAIM_TENANT_SQL, [[]]);
+      expect(claimed.rows.map((r) => r.id)).toEqual(["tenant-b"]);
+      await client.query("ROLLBACK");
+    } finally {
+      client.release();
+    }
+    expect((await dequeue(pool, { workerId: "w" }))!.id).toBe(dueB);
+    expect(await dequeue(pool, { workerId: "w" })).toBeNull();
+  });
+
+  it("once the cooldown has passed (database clock), exactly one job becomes the probe: half_open, one event, every other job of that breaker held", async () => {
+    await openBreaker("transfer", "tenant-a", -1);
+    const [first, second, third] = await seed("tenant-a", 3);
+    const r = await dequeueWithInfo(pool, { workerId: "w-probe" });
+    expect(r!.job.id).toBe(first);
+    expect(r!.probe).toMatchObject({
+      capabilityId: "transfer",
+      tenantId: "tenant-a",
+      jobId: first,
+      transition: { from: "open", to: "half_open", reason: "cooldown_elapsed" },
+    });
+    const row = await breaker("transfer", "tenant-a");
+    expect(row).toMatchObject({ state: "half_open", probe_job_id: first, last_reason: "cooldown_elapsed" });
+    expect(row.probe_started_at).toBeInstanceOf(Date);
+    expect(await events()).toEqual([
+      { capability_id: "transfer", tenant_id: "tenant-a", from_state: "open", to_state: "half_open", reason: "cooldown_elapsed", job_id: first, worker_id: "w-probe" },
+    ]);
+    expect(await dequeue(pool, { workerId: "w" })).toBeNull();
+    const queued = (await pool.query("SELECT id FROM jobs WHERE state = 'queued' ORDER BY created_at")).rows.map((x) => x.id);
+    expect(queued).toEqual([second, third]);
+  });
+
+  it("the probe, requeued (a crash), is dispatched again and is still the probe: no second claim, no event, attempt 2", async () => {
+    await openBreaker("transfer", "tenant-a", -1);
+    const [probe] = await seed("tenant-a", 2);
+    expect((await dequeueWithInfo(pool, { workerId: "w1" }))!.job.id).toBe(probe);
+    await requeue(probe!);
+    const again = await dequeueWithInfo(pool, { workerId: "w2" });
+    expect(again!.job).toMatchObject({ id: probe, attempt: 2, fencing_token: 2 });
+    expect(again!.probe).toBeNull();
+    expect(await breaker("transfer", "tenant-a")).toMatchObject({ state: "half_open", probe_job_id: probe });
+    expect(await events()).toHaveLength(1);
+  });
+
+  it("16 concurrent dequeuers on a cooled breaker with 20 jobs: exactly one probe leased, one event", async () => {
+    await openBreaker("transfer", "tenant-a", -1);
+    await seed("tenant-a", 20);
+    const results = await Promise.all(Array.from({ length: 16 }, (_, i) => dequeueWithInfo(pool, { workerId: `w${i}` })));
+    const leased = results.filter((r) => r !== null);
+    expect(leased).toHaveLength(1);
+    expect(leased[0]!.probe?.transition.to).toBe("half_open");
+    expect(await events()).toHaveLength(1);
+    expect((await pool.query("SELECT count(*)::int AS n FROM jobs WHERE state = 'running'")).rows[0]).toEqual({ n: 1 });
+    expect(await dequeue(pool, { workerId: "late" })).toBeNull();
+  });
+
+  it("an operator close between the pick and the probe claim: the claim matches 0 rows and writes nothing; the next dequeue leases the job normally", async () => {
+    await openBreaker("transfer", "tenant-a", -1);
+    const [job] = await seed("tenant-a", 1);
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const picked = (await client.query<{ id: string; breaker_state: string }>(PICK_JOB_SQL, ["tenant-a"])).rows[0];
+      expect(picked).toMatchObject({ id: job, breaker_state: "open" });
+      // The pick locked the job row only; the operator's close takes the breaker row and does not wait.
+      const closed = await operatorCloseBreaker(pool, { capabilityId: "transfer", tenantId: "tenant-a" }, "operator:test", "test: close between pick and claim");
+      expect(closed.change?.transition).toEqual({ from: "open", to: "closed", reason: "operator" });
+      const claim = await claimProbe(client, { capabilityId: "transfer", tenantId: "tenant-a" }, job!, { workerId: "w", config: DEFAULT_BREAKER_CONFIG });
+      expect(claim).toBeNull();
+      await client.query("ROLLBACK");
+    } finally {
+      client.release();
+    }
+    expect(await breaker("transfer", "tenant-a")).toMatchObject({ state: "closed", probe_job_id: null });
+    expect((await events()).map((e) => e.reason)).toEqual(["operator"]);
+    const r = await dequeueWithInfo(pool, { workerId: "w" });
+    expect(r).toMatchObject({ job: { id: job }, probe: null });
+  });
+
+  it("a breaker still cooling down holds even its oldest job, by the database's clock (a worker clock an hour ahead changes nothing)", async () => {
+    vi.useFakeTimers({ now: Date.now() + 3600_000, toFake: ["Date"] });
+    await openBreaker("transfer", "tenant-a", 30);
+    await seed("tenant-a", 1);
+    expect(await dequeue(pool, { workerId: "w" })).toBeNull();
   });
 });
 
