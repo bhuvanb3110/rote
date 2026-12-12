@@ -430,7 +430,15 @@ catalogCommand
       const telemetry = createTelemetry(settings, { log: logger });
       let metrics: { telemetry: Telemetry } | undefined;
       if (opts.metrics) {
-        registerApiGauges(telemetry, createApiGaugePool(url, (err) => logger.warn({ err: err.message }, "catalog: idle metrics connection dropped")));
+        // Step 14: the rolling-confidence gauge needs minSamples, read with the workers' parser. A bad value is a
+        // warning here (telemetry never stops the API, rule 5); the workers refuse to start on it.
+        let breaker = DEFAULT_BREAKER_CONFIG;
+        try {
+          breaker = breakerConfigFromEnv(process.env) ?? DEFAULT_BREAKER_CONFIG;
+        } catch (err) {
+          logger.warn({ err: (err as Error).message }, "telemetry: ROTE_BREAKER_* not understood; the breaker gauges use the defaults");
+        }
+        registerApiGauges(telemetry, createApiGaugePool(url, (err) => logger.warn({ err: err.message }, "catalog: idle metrics connection dropped")), breaker);
         metrics = { telemetry };
         logger.info({}, "catalog: serving /metrics (DB gauges on a dedicated pool)");
       }

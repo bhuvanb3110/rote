@@ -36,6 +36,7 @@ import { isTransientDbError } from "../queue/index.js";
 import { jobSettled, reconcileStatus } from "../fleet/stateMachine.js";
 import { redactingErrorHandler, requestId, type ErrorSummaryLog } from "../http/errorHandler.js";
 import { createGaugeReader, GAUGE_CONNECT_TIMEOUT_MS, GAUGE_READ_CAP_MS, GAUGE_STATEMENT_TIMEOUT_MS, type Telemetry } from "../telemetry/index.js";
+import type { BreakerConfig } from "../fleet/breaker.js";
 import { DEFAULT_ARTIFACTS_DIR, findCapability, listCapabilities } from "./registry.js";
 import { invokeCapability } from "./invoke.js";
 
@@ -106,10 +107,11 @@ function enqueueSpan(telemetry: Telemetry | undefined, job: JobRow, created: boo
 /**
  * The API's telemetry with its DB gauges (reviewer decision 2): read per scrape on `gaugePool`, a SMALL,
  * DEDICATED pool (createApiGaugePool) with a short statement_timeout, so a slow metrics query never touches the
- * API's own pool or delays a request.
+ * API's own pool or delays a request. `breaker` (Step 14): the settings whose minSamples gates
+ * rote_breaker_rolling_confidence; the caller reads ROTE_BREAKER_* with the workers' parser (breakerConfigFromEnv).
  */
-export function registerApiGauges(telemetry: Telemetry, gaugePool: Pool): void {
-  telemetry.registerGauges(createGaugeReader(gaugePool, telemetry), GAUGE_READ_CAP_MS);
+export function registerApiGauges(telemetry: Telemetry, gaugePool: Pool, breaker?: Pick<BreakerConfig, "minSamples">): void {
+  telemetry.registerGauges(createGaugeReader(gaugePool, telemetry, breaker), GAUGE_READ_CAP_MS);
 }
 
 /** The API's metrics pool: one connection, statement_timeout and connect timeout of 1 s. */

@@ -27,7 +27,7 @@ beforeAll(async () => {
   url.searchParams.set("options", `-c search_path=${db.schema}`);
   gaugePool = createApiGaugePool(url.toString());
   telemetry = new OtelTelemetry({ serviceName: "rote-api", traces: null, metrics: true });
-  registerApiGauges(telemetry, gaugePool);
+  registerApiGauges(telemetry, gaugePool, { minSamples: 2 });
   server = createServer(createCatalogApp({ queue: { pool: db.pool }, metrics: { telemetry } }));
   base = `http://127.0.0.1:${await listenOnSafePort(server, "127.0.0.1")}`;
 });
@@ -65,10 +65,10 @@ describe("GET /metrics on the API", () => {
     await db.pool.query("UPDATE jobs SET crashes = 2 WHERE id = $1", [a1.jobId]);
     // One breaker per (capability, tenant) since 0010 (Step 14); a half-open breaker names its probe job (0010's CHECK).
     await db.pool.query(
-      `INSERT INTO breakers (capability_id, tenant_id, state, opened_at, open_until, probe_job_id, probe_started_at) VALUES
-         ('transfer', 'tenant-a', 'open', now(), now() + interval '60 seconds', NULL, NULL),
-         ('transfer', 'tenant-b', 'half_open', now(), NULL, $1, now()),
-         ('transfer', 'tenant-c', 'closed', NULL, NULL, NULL, NULL)`,
+      `INSERT INTO breakers (capability_id, tenant_id, state, opened_at, open_until, probe_job_id, probe_started_at, consecutive_failures, recent_confidence, opened_count) VALUES
+         ('transfer', 'tenant-a', 'open', now(), now() + interval '60 seconds', NULL, NULL, 5, '{1,0.5}', 3),
+         ('transfer', 'tenant-b', 'half_open', now(), NULL, $1, now(), 5, '{}', 1),
+         ('transfer', 'tenant-c', 'closed', NULL, NULL, NULL, NULL, 1, '{0.25}', 0)`,
       [a1.jobId],
     );
     const text = await scrape();
@@ -79,6 +79,17 @@ describe("GET /metrics on the API", () => {
     expect(text).toMatch(/^rote_breaker_state\{capability="transfer",tenant="tenant-b"\} 1$/m);
     expect(text).toMatch(/^rote_breaker_state\{capability="transfer",tenant="tenant-c"\} 0$/m);
     expect(text).toMatch(/^rote_jobs_crashes_sum 2$/m);
+    // Step 14: the rest of each breaker's row.
+    expect(text).toMatch(/^rote_breaker_consecutive_failures\{capability="transfer",tenant="tenant-a"\} 5$/m);
+    expect(text).toMatch(/^rote_breaker_consecutive_failures\{capability="transfer",tenant="tenant-c"\} 1$/m);
+    expect(text).toMatch(/^rote_breaker_rolling_confidence\{capability="transfer",tenant="tenant-a"\} 0\.75$/m);
+    // Below minSamples (2 here): no rolling-confidence series at all.
+    expect(text).not.toMatch(/^rote_breaker_rolling_confidence\{capability="transfer",tenant="tenant-(b|c)"\}/m);
+    expect(text).toMatch(/^rote_breaker_opens_total\{capability="transfer",tenant="tenant-a"\} 3$/m);
+    // Held: tenant-a's two queued transfers (open, cooling); tenant-b's one (half-open on another job); tenant-c none.
+    expect(text).toMatch(/^rote_breaker_held_jobs\{capability="transfer",tenant="tenant-a"\} 2$/m);
+    expect(text).toMatch(/^rote_breaker_held_jobs\{capability="transfer",tenant="tenant-b"\} 1$/m);
+    expect(text).toMatch(/^rote_breaker_held_jobs\{capability="transfer",tenant="tenant-c"\} 0$/m);
     // Draining a tenant reads 0 at the next scrape, not its last value.
     await db.pool.query("UPDATE jobs SET state = 'failed', outcome = 'test' WHERE tenant_id = 'tenant-b'");
     expect(await scrape()).toMatch(/^rote_queue_depth\{tenant="tenant-b"\} 0$/m);
@@ -120,11 +131,13 @@ describe("GET /metrics on the API", () => {
       const during = await timeAll();
       const scraped = await scraping;
       for (const ms of during) expect(ms, `a request during the blocked scrape (baseline ${baseline.toFixed(0)} ms)`).toBeLessThan(baseline + 250);
-      // The scrape gave up on breakers at the statement timeout, kept the last value, and counted it.
-      expect(scraped.ms).toBeGreaterThanOrEqual(GAUGE_STATEMENT_TIMEOUT_MS - 50);
-      expect(scraped.ms).toBeLessThan(GAUGE_STATEMENT_TIMEOUT_MS + 3000);
+      // The scrape gave up on both breaker queries (state, and since Step 14 the detail) at the statement timeout each,
+      // kept their last values, and counted both.
+      expect(scraped.ms).toBeGreaterThanOrEqual(2 * GAUGE_STATEMENT_TIMEOUT_MS - 50);
+      expect(scraped.ms).toBeLessThan(2 * GAUGE_STATEMENT_TIMEOUT_MS + 3000);
       expect(scraped.text).toMatch(/^rote_breaker_state\{capability="transfer",tenant="tenant-a"\} 2$/m);
-      expect(scraped.text).toMatch(/^rote_telemetry_errors_total\{kind="gauge_query"\} 1$/m);
+      expect(scraped.text).toMatch(/^rote_breaker_consecutive_failures\{capability="transfer",tenant="tenant-a"\} 0$/m);
+      expect(scraped.text).toMatch(/^rote_telemetry_errors_total\{kind="gauge_query"\} 2$/m);
       // The other gauges still updated in that scrape: two more jobs were enqueued during it.
       expect(scraped.text).toMatch(/^rote_queue_depth\{tenant="tenant-a"\} [3-9]$/m);
     } finally {

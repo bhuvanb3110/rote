@@ -144,6 +144,15 @@ describe("the dashboard (observability/grafana/dashboards/fleet.json)", () => {
     expect(panel(/^Workers alive/)).toContain("rote_workers_alive");
     expect(panel(/^Recoveries by result and kind/)).toMatch(/sum by \(result, kind\) \(increase\(rote_recoveries_total/);
     expect(panel(/^Breaker state/)).toContain("rote_breaker_state");
+    // Step 14 (plan section 7): the breaker panels.
+    expect(dashboard.panels.find((p) => p.title === "Breaker state")!.type).toBe("state-timeline");
+    const failures = panel(/^Breaker: consecutive failures and rolling confidence/);
+    expect(failures).toContain("rote_breaker_consecutive_failures");
+    expect(failures).toContain("rote_breaker_rolling_confidence");
+    expect(panel(/^Jobs held by an open breaker/)).toContain("rote_breaker_held_jobs");
+    expect(panel(/^Breaker opens/)).toMatch(/increase\(rote_breaker_opens_total\[/);
+    // No leftover "until Day 4" text anywhere on the dashboard.
+    expect(JSON.stringify(dashboard)).not.toMatch(/Day 4/);
     expect(panel(/^Crash budget in use/)).toContain("rote_jobs_crashes_sum");
     expect(panel(/^Duplicates detected/)).toContain("rote_duplicates_detected_total");
     expect(panel(/^Illegal transitions/)).toContain("rote_illegal_transitions_total");

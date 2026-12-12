@@ -209,7 +209,7 @@ export class Worker {
     }
     if (!leased) return "idle";
     if (leased.probe) this.breakerChanged(leased.probe);
-    await this.process(leased.job, { dequeueStartedAt, readyAt: leased.readyAt });
+    await this.process(leased.job, { dequeueStartedAt, readyAt: leased.readyAt, probe: leased.probe });
     return "ran";
   }
 
@@ -252,7 +252,7 @@ export class Worker {
     return this.options.redact(err instanceof Error ? `${err.name}: ${err.message}` : String(err));
   }
 
-  private async process(job: JobRow, dequeued?: { dequeueStartedAt: number; readyAt: Date }): Promise<void> {
+  private async process(job: JobRow, dequeued?: { dequeueStartedAt: number; readyAt: Date; probe?: BreakerChange | null }): Promise<void> {
     const started = Date.now();
     const controller = new AbortController();
     this.current = { controller };
@@ -261,7 +261,7 @@ export class Worker {
     // Step 13b (D68): this attempt's spans, under its deterministic job.attempt id. Only ever called, never awaited.
     const telemetry = this.options.telemetry ?? NO_TELEMETRY;
     const spans = new AttemptSpans(telemetry, job, this.options.workerId, dequeued?.dequeueStartedAt ?? started);
-    if (dequeued) spans.dequeued(dequeued.readyAt);
+    if (dequeued) spans.dequeued(dequeued.readyAt, dequeued.probe?.transition);
     const fault = this.options.fault ?? NO_FAULT;
     fault.at("after-dequeue"); // lease taken, before any browser work
     const heartbeat =
@@ -416,8 +416,8 @@ export class Worker {
           recordTerminal(telemetry, outcome.outcome, outcome.state, job.created_at);
           spans.completed(outcome.outcome, outcome.state);
         }
-        // T4 closed the attempt row: the attempt's span with its deterministic id (D68).
-        spans.closed(outcome.outcome ?? outcome.state);
+        // T4 closed the attempt row: the attempt's span with its deterministic id (D68), and the breaker move it made.
+        spans.closed(outcome.outcome ?? outcome.state, completion?.recorded ? completion.breaker?.transition : null);
       } else if (completion && !completion.recorded && completion.reason === "illegal_transition") spans.notClosed("illegal_transition");
       else spans.notClosed(recorded === false ? "lease_lost" : "not_recorded");
       if (recorded === true) this.log.info(fields, requeueAfterSeconds === null ? "worker: job recorded" : `worker: requeued; retry in ${requeueAfterSeconds} s (backoff)`);
@@ -477,7 +477,7 @@ export class Worker {
     } else if (recorded === false) this.log.warn(fields, "worker: lease lost; the job was not moved into verify (recovery verifies it)");
     else this.log.error(fields, "worker: stopped before T5 could be recorded; the job is recovered after its lease expires");
     // T5 closed the attempt row: the attempt's span with its deterministic id; otherwise recovery closes it (D68).
-    if (moved?.recorded) spans.closed(outcome.outcome ?? "commit_uncertain");
+    if (moved?.recorded) spans.closed(outcome.outcome ?? "commit_uncertain", moved.breaker?.transition);
     else spans.notClosed(moved && !moved.recorded && moved.reason === "illegal_transition" ? "illegal_transition" : recorded === false ? "lease_lost" : "not_recorded");
     this.options.onJobDone?.({ job, outcome, recorded, fencedOut, durationMs: Date.now() - started });
     if (!moved?.recorded) return;
