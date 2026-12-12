@@ -1,6 +1,6 @@
 // Every metric and span name the fleet emits, in one place (docs/plans/step-13a.md section 3; step-13.md
-// sections 4 and 5; reviewer decision 4: every metric is prefixed `rote_`). The README's metric table maps each
-// one to the brief's name, from `brief` below.
+// sections 4 and 5; reviewer decision 4: every metric is prefixed `rote_`). The metric table in docs/FLEET_DESIGN.md
+// ("Telemetry") maps each one to the brief's name, from `brief` below.
 //
 // Labels are small fixed sets (a decision, a kind, an outcome code, a tenant or capability id), never a job id
 // or anything a client chose. A label value that is not a plain identifier is replaced by "other" (labelValue).
@@ -44,7 +44,7 @@ export const API_GAUGES = {
   rote_jobs_crashes_sum: { labels: [], brief: "(added) jobs_crashes_sum", help: "Sum of jobs.crashes over non-terminal jobs: the crash budget in use." },
 } as const;
 
-/** Not emitted by any process: a Prometheus recording rule over `up` (13c). Listed for the README's table. */
+/** Not emitted by any process: a Prometheus recording rule over `up` (13c). Listed for docs/FLEET_DESIGN.md's metric table. */
 export const RECORDING_RULES = {
   rote_workers_alive: { brief: "workers_alive", help: 'sum(up{job="worker"}), a recording rule: a dead worker cannot report itself.' },
 } as const;

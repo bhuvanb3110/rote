@@ -109,9 +109,10 @@ Branch `docs/readme`, before Day 4. D73. Docs only, plus `scripts/check-links.ts
   READMEs still name the old README sections ("Fleet (Day 1)" and so on); they are history and stay as written.
 - **`npm run check:links`** fails on a relative link or image in `README.md` or `docs/*.md` (not `docs/plans/`) whose
   target is missing. CI's `test` job runs it after the Playwright pin check.
-- **Two stale pointers left in code, on purpose (docs-only step):** the Grafana dashboard's description
+- ~~**Two stale pointers left in code, on purpose (docs-only step):** the Grafana dashboard's description
   (`observability/grafana/dashboards/fleet.json`) says "README, Fleet Day 3", and `src/telemetry/names.ts` mentions
-  "the README's metric table". Both now live in `docs/FLEET_DESIGN.md`.
+  "the README's metric table". Both now live in `docs/FLEET_DESIGN.md`.~~ **Fixed in Step 14's first commit:** both
+  now point at `docs/FLEET_DESIGN.md` ("Observability" and "Telemetry").
 - **The trace image's alt text** in the README no longer says "T6.4" (reviewer fix), so it differs from the
   committed `evidence/step-13c/observability-proof-seed-2079684057/screenshots.json`, which stays as the proof wrote
   it. D72's "the README uses the same text" holds for the dashboard image only.
