@@ -85,3 +85,61 @@ describe("each capability's committed override scores confidence 1 on each tenan
     }, 120_000);
   }
 });
+
+// The breaker demo's faults (/control/ui-break, docs/plans/step-14.md section 7), measured here before the demo relies
+// on them. Scoped to tenant-b: tenant-a is the control, and tenant-b's member-lookup must not notice.
+describe("/control/ui-break: what the breaker demo's faults do to a replay", () => {
+  const control = async (route: string) => {
+    const res = await fetch(`${baseUrl}/control/${route}`);
+    expect(res.status, route).toBe(200);
+  };
+  const ledgerMemos = async () => ((await (await fetch(`${baseUrl}/control/ledger`)).json()) as { entries: Array<{ memo: string }> }).entries.map((e) => e.memo);
+  const transferAt = (tenant: string, memo: string) => confidenceOf("transfer", tenant, { memberId: "10001", toMemberId: "10002", amount: "1.00", memo }, true);
+
+  it("hard: tenant-b's transfer fails at step-06 (the renamed button), before anything irreversible; tenant-a and tenant-b's member-lookup are untouched", async () => {
+    await control("ui-break/hard?tenant=tenant-b");
+    try {
+      const base = await load("transfer");
+      const override = deserializeTenantOverride(await readFile(path.join(repo, "overrides", "transfer.tenant-b.json"), "utf8"));
+      const broken = await runReplay({
+        capability: applyTenantOverride(base, override),
+        approvalArtifact: base,
+        params: { ...CREDS, memberId: "10001", toMemberId: "10002", amount: "1.00", memo: "rote-s14-hard-b" },
+        entryUrl: `${baseUrl}/tenant-b/`,
+        headless: true,
+        approveRisky: true,
+        approveUnattended: true,
+        statusDir: path.join(scratch, "status"),
+        evidenceBaseDir: path.join(scratch, "evidence"),
+      });
+      expect(broken.status, JSON.stringify(broken)).toBe("failure");
+      if (broken.status === "failure") {
+        expect(broken.atStepId).toBe("step-06");
+        expect(broken.commitUncertain).toBeUndefined();
+      }
+      expect(await ledgerMemos()).not.toContain("rote-s14-hard-b");
+      expect(await transferAt("tenant-a", "rote-s14-hard-a")).toEqual({ status: "success", confidence: 1 });
+      expect(await confidenceOf("member-lookup", "tenant-b", { memberId: "10001" }, false)).toEqual({ status: "success", confidence: 1 });
+    } finally {
+      await control("ui-break/off");
+    }
+    expect(await transferAt("tenant-b", "rote-s14-hard-b-after")).toEqual({ status: "success", confidence: 1 });
+  }, 180_000);
+
+  it("drift: tenant-b's transfer still succeeds, at a confidence below θ; its member-lookup stays at 1", async () => {
+    await control("ui-break/drift?tenant=tenant-b");
+    try {
+      const drifted = await transferAt("tenant-b", "rote-s14-drift-b");
+      expect(drifted.status).toBe("success");
+      expect(drifted.confidence).toBeDefined();
+      expect(drifted.confidence!).toBeLessThan(DEFAULT_CONFIDENCE_THRESHOLD);
+      // Measured, so the demo's expectation rests on a number: steps 1-6 resolve their first strategy, the six on the
+      // transfer pages their last (index-based stepConfidence 0): 6 / 12.
+      expect(drifted.confidence).toBe(0.5);
+      expect(await ledgerMemos()).toContain("rote-s14-drift-b");
+      expect(await confidenceOf("member-lookup", "tenant-b", { memberId: "10001" }, false)).toEqual({ status: "success", confidence: 1 });
+    } finally {
+      await control("ui-break/off");
+    }
+  }, 180_000);
+});

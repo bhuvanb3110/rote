@@ -64,6 +64,22 @@ let latencyMs = 0;
 // /control/ledger (the oracle) always sees every row at once. The rule is applied at read time
 // (row.at + current lag <= now), so changing the knob changes what existing rows' visibility is.
 let historyLagMs = 0;
+// UI break (/control/ui-break/:mode?tenant=<id>, Step 14's circuit-breaker demo), per tenant ("*": every tenant):
+//   "hard"  -- the member page's Transfer button is renamed "Move Funds" (a vendor redesign). Both of the transfer
+//              capability's step-06 strategies fail, so replay returns `failure` BEFORE anything irreversible; nothing
+//              reaches the ledger, and member-lookup (which never clicks it) is unaffected.
+//   "drift" -- the transfer pages (form, confirm, submitted) render with tenant-c's hostile markup. Transfers still
+//              succeed, by their last strategies, at a low confidence; member-lookup is unaffected.
+const uiBreak = new Map<string, "hard" | "drift">();
+export const UI_BREAK_TRANSFER_LABEL = "Move Funds";
+
+function uiBreakFor(tenant: TenantConfig): "hard" | "drift" | undefined {
+  return uiBreak.get(tenant.id) ?? uiBreak.get("*");
+}
+/** The tenant config the transfer pages render with: hostile markup under "drift". */
+function transferPagesTenant(tenant: TenantConfig): TenantConfig {
+  return uiBreakFor(tenant) === "drift" ? { ...tenant, hostile: true } : tenant;
+}
 
 function visibleInHistory(row: { at: string }, now: number): boolean {
   return historyLagMs === 0 || Date.parse(row.at) + historyLagMs <= now;
@@ -177,7 +193,7 @@ function createTenantRouter(tenant: TenantConfig): Router {
       res.status(200).send(renderNotFound(tenant, id));
       return;
     }
-    res.send(renderMemberDetail(tenant, member));
+    res.send(renderMemberDetail(tenant, member, uiBreakFor(tenant) === "hard" ? UI_BREAK_TRANSFER_LABEL : undefined));
   });
 
   router.get("/member/:id/sub-account", (req, res) => {
@@ -224,7 +240,7 @@ function createTenantRouter(tenant: TenantConfig): Router {
       res.status(200).send(renderNotFound(tenant, id));
       return;
     }
-    res.send(renderTransferForm(tenant, id));
+    res.send(renderTransferForm(transferPagesTenant(tenant),id));
   });
 
   router.post("/member/:id/transfer", (req, res) => {
@@ -240,7 +256,7 @@ function createTenantRouter(tenant: TenantConfig): Router {
       memo: String(req.body.memo ?? ""),
     });
     if (!result.ok) {
-      res.status(200).send(renderTransferForm(tenant, id, result.error));
+      res.status(200).send(renderTransferForm(transferPagesTenant(tenant),id, result.error));
       return;
     }
     setPendingTransfer(sessionOf(res), id, {
@@ -258,7 +274,7 @@ function createTenantRouter(tenant: TenantConfig): Router {
       res.status(200).send(renderNoPendingTransfer(tenant, id));
       return;
     }
-    res.send(renderTransferConfirm(tenant, id, session.pendingTransfer.draft));
+    res.send(renderTransferConfirm(transferPagesTenant(tenant), id, session.pendingTransfer.draft));
   });
 
   // THE irreversible step. Re-validates (never trusts the session draft blindly), truncates the
@@ -276,7 +292,7 @@ function createTenantRouter(tenant: TenantConfig): Router {
     const result = validateTransfer(from, pending.draft);
     if (!result.ok) {
       clearPendingTransfer(session);
-      res.status(200).send(renderTransferForm(tenant, id, result.error));
+      res.status(200).send(renderTransferForm(transferPagesTenant(tenant),id, result.error));
       return;
     }
     const entry = appendLedgerEntry({
@@ -291,7 +307,7 @@ function createTenantRouter(tenant: TenantConfig): Router {
       res.status(503).send(renderSystemUnavailable(tenant));
       return;
     }
-    res.status(200).send(renderTransferSubmitted(tenant, id, entry));
+    res.status(200).send(renderTransferSubmitted(transferPagesTenant(tenant), id, entry));
   });
 
   // Read-only. Shows only THIS tenant's rows that involve the member; ?memo= keeps rows whose
@@ -357,6 +373,27 @@ app.get("/control/history-lag/:ms", (req, res) => {
   }
   historyLagMs = ms;
   res.type("text/plain").send(`history lag: ${historyLagMs}ms`);
+});
+
+// ?tenant=<id> scopes it to one tenant; without it, every tenant ("*"). "off" clears that scope (without ?tenant:
+// everything). A tenant's own setting wins over "*".
+app.get("/control/ui-break/:mode", (req, res) => {
+  const mode = req.params.mode;
+  const tenant = typeof req.query.tenant === "string" ? req.query.tenant : undefined;
+  if (mode !== "off" && mode !== "hard" && mode !== "drift") {
+    res.status(400).type("text/plain").send("mode must be off, hard or drift");
+    return;
+  }
+  if (tenant !== undefined && !TENANTS.some((t) => t.id === tenant)) {
+    res.status(400).type("text/plain").send(`unknown tenant (known: ${TENANTS.map((t) => t.id).join(", ")})`);
+    return;
+  }
+  if (mode === "off") {
+    if (tenant === undefined) uiBreak.clear();
+    else uiBreak.delete(tenant);
+  } else uiBreak.set(tenant ?? "*", mode);
+  const now = [...uiBreak].map(([t, m]) => `${t}=${m}`).join(", ") || "off";
+  res.type("text/plain").send(`ui-break: ${now}`);
 });
 
 app.get("/control/errors/:mode", (req, res) => {

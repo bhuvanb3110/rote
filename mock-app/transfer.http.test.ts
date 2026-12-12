@@ -26,7 +26,48 @@ afterEach(async () => {
   await fetch(`${base}/control/errors/off`);
   await fetch(`${base}/control/latency/0`);
   await fetch(`${base}/control/history-lag/0`);
+  await fetch(`${base}/control/ui-break/off`);
   await fetch(`${base}/control/ledger/reset`);
+});
+
+describe("/control/ui-break/:mode?tenant= (Step 14's breaker demo)", () => {
+  const [A, B, C] = TENANTS as [TenantConfig, TenantConfig, TenantConfig];
+  const memberPage = async (t: TenantConfig) => (await (await Client.login(t)).get("/member/10001")).text();
+  const transferForm = async (t: TenantConfig) => (await (await Client.login(t)).get("/member/10001/transfer")).text();
+
+  it("refuses an unknown mode or tenant (400) and says what is set", async () => {
+    expect((await fetch(`${base}/control/ui-break/broken`)).status).toBe(400);
+    expect((await fetch(`${base}/control/ui-break/hard?tenant=tenant-z`)).status).toBe(400);
+    const set = await fetch(`${base}/control/ui-break/hard?tenant=tenant-b`);
+    expect(set.status).toBe(200);
+    expect(await set.text()).toBe("ui-break: tenant-b=hard");
+    expect(await (await fetch(`${base}/control/ui-break/off`)).text()).toBe("ui-break: off");
+  });
+
+  it("hard renames ONLY that tenant's Transfer button; off restores it", async () => {
+    await fetch(`${base}/control/ui-break/hard?tenant=tenant-b`);
+    expect(await memberPage(B)).toContain(">Move Funds</button>");
+    expect(await memberPage(B)).not.toContain(">Transfer</button>");
+    expect(await memberPage(A)).toContain(">Transfer</button>");
+    await fetch(`${base}/control/ui-break/off?tenant=tenant-b`);
+    expect(await memberPage(B)).toContain(">Transfer</button>");
+  });
+
+  it("drift renders that tenant's transfer pages with hostile markup (no <label for>, a link for the button), nothing else", async () => {
+    await fetch(`${base}/control/ui-break/drift?tenant=tenant-b`);
+    const form = await transferForm(B);
+    expect(form).not.toContain("<label for=");
+    expect(form).toMatch(/<a href="#" class="zk9x"[^>]*>Continue<\/a>/);
+    expect(await transferForm(A)).toContain("<label for=");
+    expect(await memberPage(B)).toContain(">Transfer</button>"); // the member page is unchanged
+  });
+
+  it("without ?tenant it applies to every tenant; a tenant's own setting wins", async () => {
+    await fetch(`${base}/control/ui-break/hard`);
+    await fetch(`${base}/control/ui-break/drift?tenant=tenant-c`);
+    expect(await memberPage(A)).toContain(">Move Funds</button>");
+    expect(await memberPage(C)).toMatch(/>Transfer<\/a>/); // tenant-c: drift, so its member page keeps "Transfer"
+  });
 });
 
 interface LedgerRow {
