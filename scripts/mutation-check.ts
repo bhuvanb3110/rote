@@ -130,6 +130,12 @@ export const MUTANTS: Mutant[] = [
     what: "Step 13a (D63): span attributes copy whatever the caller passes (params included): the per-span allowlist is skipped",
     tests: ["src/telemetry/redaction.test.ts"],
   },
+  {
+    id: "17",
+    patch: "17-half-open-admits-any-job.patch",
+    what: "Step 14 (D75): a half-open breaker admits every job of its (capability, tenant), not only its probe (the dequeue predicate's `probe_job_id <> q.id` becomes `false`)",
+    tests: ["src/queue/dequeue.db.test.ts", "src/fleet/breakerModelVsReal.db.test.ts"],
+  },
 ];
 
 function argValue(name: string): string | undefined {

@@ -1,0 +1,13 @@
+diff --git a/src/queue/breaker.ts b/src/queue/breaker.ts
+index 1db66b0..807ca1c 100644
+--- a/src/queue/breaker.ts
++++ b/src/queue/breaker.ts
+@@ -44,7 +44,7 @@ export const DISPATCHABLE_SQL = (q: string): string => `NOT EXISTS (
+     SELECT 1 FROM breakers b
+     WHERE b.capability_id = ${q}.capability_id AND b.tenant_id = ${q}.tenant_id
+       AND ((b.state = 'open' AND b.open_until > now())
+-        OR (b.state = 'half_open' AND b.probe_job_id <> ${q}.id)))`;
++        OR (b.state = 'half_open' AND false)))`;
+ 
+ /** B1: the row exists (two first completions at once: ON CONFLICT settles it). */
+ export const ENSURE_BREAKER_SQL = `
