@@ -146,6 +146,11 @@ describe("the dashboard (observability/grafana/dashboards/fleet.json)", () => {
     expect(panel(/^Breaker state/)).toContain("rote_breaker_state");
     // Step 14 (plan section 7): the breaker panels.
     expect(dashboard.panels.find((p) => p.title === "Breaker state")!.type).toBe("state-timeline");
+    // The bands must read closed / half-open / open: with color mode "thresholds" and mergeValues, Grafana's timeline
+    // rebuilds the mappings from the thresholds and labels the bands "< 1" and "2+" (seen in the first demo screenshot).
+    const state = JSON.stringify(dashboard.panels.find((p) => p.title === "Breaker state"));
+    expect(state).not.toContain('"mode":"thresholds"}');
+    for (const text of ['"text":"closed"', '"text":"half-open"', '"text":"open"']) expect(state).toContain(text);
     const failures = panel(/^Breaker: consecutive failures and rolling confidence/);
     expect(failures).toContain("rote_breaker_consecutive_failures");
     expect(failures).toContain("rote_breaker_rolling_confidence");
