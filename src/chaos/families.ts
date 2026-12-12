@@ -27,6 +27,10 @@
 // and that the outage actually hit work (a failed attempt requeued with a backoff, or a deferral); otherwise
 // the run proved nothing and fails as vacuous.
 //
+// The circuit breaker (Step 14, reviewer decision 7): the standard family fails on ANY breaker open (a kill or a pause
+// is never a capability signal); a bank family requires the outage to open one, and every breaker that opened to go
+// open -> half_open -> closed (reopens by a failed or lost probe in between allowed) and end closed (judgeBreakers).
+//
 // The zombie WINDOW itself (a frozen worker clicking after another verified [0, 0]) is not a chaos family:
 // a pause cannot be aimed between the intent and the click. It is `verify-scenarios --family zombie`
 // (evidence/zombie-window-limit/, D52), whose judge states its one expected duplicate and its detection.
@@ -52,6 +56,13 @@ export interface FamilySpec {
   acceptAttributedCrashLimit: boolean;
   /** The outage must have hit work (a requeue after a failure, or a verify / reconcile deferral). */
   requireFaultExercised: boolean;
+  /**
+   * The circuit breaker (Step 14, reviewer decision 7; D74): `never_opens` -- kills and pauses are never capability
+   * signals, so any open is a bug in breakerSignalFor; `opens_and_closes` -- the outage opens at least one breaker, and
+   * every breaker that opened goes open -> half_open -> closed (a probe_failed / probe_lost / probe_low_confidence
+   * reopen in between allowed) and ends closed.
+   */
+  breaker: "never_opens" | "opens_and_closes";
 }
 
 /** The one final state an attributed escalation may end in (D58). */
@@ -69,6 +80,7 @@ export const FAMILY_SPECS: Record<ChaosFamily, FamilySpec> = {
     allowedFinal: [...SUCCEEDED, "failed/crash_limit", "failed/not_committed_attempts_exhausted"],
     acceptAttributedCrashLimit: true,
     requireFaultExercised: false,
+    breaker: "never_opens",
   },
   "bank-fault-only": {
     family: "bank-fault-only",
@@ -79,6 +91,7 @@ export const FAMILY_SPECS: Record<ChaosFamily, FamilySpec> = {
     allowedFinal: [...SUCCEEDED],
     acceptAttributedCrashLimit: false,
     requireFaultExercised: true,
+    breaker: "opens_and_closes",
   },
   "bank-fault-kills": {
     family: "bank-fault-kills",
@@ -89,6 +102,7 @@ export const FAMILY_SPECS: Record<ChaosFamily, FamilySpec> = {
     allowedFinal: [...SUCCEEDED],
     acceptAttributedCrashLimit: false,
     requireFaultExercised: true,
+    breaker: "opens_and_closes",
   },
 };
 
@@ -121,6 +135,53 @@ export interface RunObservation {
   crashLimitEscalations: readonly CrashLimitVerdict[];
   /** Jobs whose reconcile the workers' pass abandoned after max_crashes dead reconcilers (R3, D59). */
   reconcileAbandoned: readonly string[];
+  /** Every breaker_events row of the run, in id order (Step 14). */
+  breakerEvents: readonly BreakerEventObservation[];
+  /** Every breaker's state at the end, "capability/tenant" -> state. */
+  breakerFinalStates: Readonly<Record<string, string>>;
+}
+
+/** One breaker_events row, as the judge needs it. */
+export interface BreakerEventObservation {
+  capability: string;
+  tenant: string;
+  from: string;
+  to: string;
+  reason: string;
+}
+
+const breakerKey = (e: Pick<BreakerEventObservation, "capability" | "tenant">) => `${e.capability}/${e.tenant}`;
+
+/** The breaker rules of the family (FamilySpec.breaker); [] when they hold. */
+export function judgeBreakers(spec: FamilySpec, o: Pick<RunObservation, "breakerEvents" | "breakerFinalStates">): string[] {
+  const problems: string[] = [];
+  const opens = o.breakerEvents.filter((e) => e.to === "open");
+  if (spec.breaker === "never_opens") {
+    if (opens.length > 0) {
+      const what = opens.map((e) => `${breakerKey(e)} ${e.from}->open:${e.reason}`);
+      problems.push(`${opens.length} breaker open(s), which the ${spec.family} family does not allow (kills and pauses are never capability signals): ${what.join(", ")}`);
+    }
+    return problems;
+  }
+  if (opens.length === 0) problems.push("the bank outage opened no breaker (the family expects open -> half_open -> closed)");
+  const byKey = new Map<string, BreakerEventObservation[]>();
+  for (const e of o.breakerEvents) byKey.set(breakerKey(e), [...(byKey.get(breakerKey(e)) ?? []), e]);
+  for (const [key, events] of [...byKey].sort(([a], [b]) => a.localeCompare(b))) {
+    const operator = events.filter((e) => e.reason === "operator").length;
+    if (operator > 0) problems.push(`${key}: ${operator} operator close(s) in a chaos run`);
+    if (!events.some((e) => e.to === "open")) continue;
+    const seq = events.map((e) => `${e.to}(${e.reason})`).join(" -> ");
+    // Every open is followed by a half_open (its probe), and the last change is a close by a probe.
+    const lastOpen = events.map((e) => e.to).lastIndexOf("open");
+    const unprobed = events.some((e, i) => e.to === "open" && !events.slice(i + 1).some((n) => n.to === "half_open"));
+    const last = events[events.length - 1]!;
+    if (unprobed) problems.push(`${key}: an open never half-opened (${seq})`);
+    else if (!(last.to === "closed" && last.reason === "probe_succeeded" && lastOpen < events.length - 1)) problems.push(`${key}: opened but never closed by a probe (${seq})`);
+  }
+  for (const [key, state] of Object.entries(o.breakerFinalStates).sort()) {
+    if (state !== "closed") problems.push(`${key}: the breaker ends ${state}, not closed`);
+  }
+  return problems;
 }
 
 /** The needs_human / crash_limit jobs the family accepts: every death attributed, at most 1 ledger row (D58). */
@@ -164,5 +225,6 @@ export function judgeFamily(spec: FamilySpec, o: RunObservation): string[] {
   if (spec.requireFaultExercised && o.requeuedAfterFailure === 0 && o.deferrals === 0) {
     problems.push("vacuous: the bank outage hit no work (no attempt requeued after a failure, no deferral)");
   }
+  problems.push(...judgeBreakers(spec, o));
   return problems;
 }

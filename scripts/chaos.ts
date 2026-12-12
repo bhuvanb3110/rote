@@ -235,7 +235,7 @@ async function main(): Promise<void> {
   const reset = await fetch(`${BANK}/control/ledger/reset`);
   if (!reset.ok) throw new Error(`ledger reset -> HTTP ${reset.status}`);
   // A run killed mid-way with --keep-up could have left a fault on.
-  const knobs = [await bankControl("errors/off"), await bankControl("latency/0"), await bankControl("history-lag/0")];
+  const knobs = [await bankControl("errors/off"), await bankControl("latency/0"), await bankControl("history-lag/0"), await bankControl("ui-break/off")];
   log(`reset: queue tables truncated; bank ledger rows: ${(await fetchLedger(BANK)).length}; bank knobs: ${knobs.join(", ")}`);
   await docker(["compose", "up", "-d", "--no-deps", "--scale", `worker=${config.workers}`, "worker"]);
   await waitHealthy({ postgres: 1, bank: 1, api: 1, worker: config.workers }, 180_000);
@@ -552,6 +552,31 @@ async function main(): Promise<void> {
     `reconciler deaths (D59): ${reconcileRows.reduce((n, r) => n + r.reconcile_crashes, 0)} on ${reconcileRows.filter((r) => r.reconcile_crashes > 0).length} job(s); ` +
       `${reconcileAbandoned.length} reconcile(s) abandoned by the pass${reconcileAbandoned.length ? ` (${reconcileAbandoned.join(", ")})` : ""}`,
   );
+  // Step 14 (D74): every breaker change of the run, and where each breaker ended (the family judge's breaker rules).
+  const breakerEventRows = (await pool.query<{ at: Date; capability_id: string; tenant_id: string; from_state: string; to_state: string; reason: string; job_id: string | null; worker_id: string | null }>(
+    "SELECT at, capability_id, tenant_id, from_state, to_state, reason, job_id, worker_id FROM breaker_events ORDER BY id",
+  )).rows;
+  const breakerEvents = breakerEventRows.map((r) => ({
+    at: r.at.toISOString(),
+    capability: r.capability_id,
+    tenant: r.tenant_id,
+    from: r.from_state,
+    to: r.to_state,
+    reason: r.reason,
+    jobId: r.job_id,
+    workerId: r.worker_id,
+  }));
+  const breakerFinalStates = Object.fromEntries(
+    (await pool.query<{ capability_id: string; tenant_id: string; state: string }>("SELECT capability_id, tenant_id, state FROM breakers ORDER BY capability_id, tenant_id")).rows.map((r) => [
+      `${r.capability_id}/${r.tenant_id}`,
+      r.state,
+    ]),
+  );
+  const breakerOpens = breakerEvents.filter((e) => e.to === "open").length;
+  log(
+    `circuit breaker: ${breakerOpens} open(s); events: ${breakerEvents.map((e) => `${e.capability}/${e.tenant} ${e.from}->${e.to}:${e.reason}`).join(", ") || "none"}; ` +
+      `final: ${Object.entries(breakerFinalStates).map(([k, s]) => `${k}=${s}`).join(", ") || "no breaker rows"}`,
+  );
   log(`attempt outcomes: ${[...attemptOutcomes].sort().map(([k, n]) => `${k} x${n}`).join(", ")}`);
   log(`final job states: ${Object.entries(finals).sort().map(([k, n]) => `${k} x${n}`).join(", ")}`);
   log(`settled: ${jobs.length - notSettled}/${jobs.length}; drain ${Math.round((Date.now() - drainStart) / 1000)} s${drainTimedOut ? " (TIMED OUT)" : ""}`);
@@ -681,13 +706,16 @@ async function main(): Promise<void> {
     deferrals: recoveries.deferred + recoveries.reconcile_deferred,
     crashLimitEscalations,
     reconcileAbandoned,
+    breakerEvents,
+    breakerFinalStates,
   });
   if (gate.hits.length > 0) problems.push(`credential values in the evidence written: ${gate.hits.length} file(s)`);
   // Step 13c (D71): the orphan measurement, and the mid-run stop really stopping something.
   if (orphanReport) problems.push(...orphanReport.problems.map((p) => `orphan measurement: ${p}`));
   if (traceCredentialHits.length > 0) problems.push(`credential values in ${traceCredentialHits.length} Jaeger trace(s)`);
   if (STOP_TELEMETRY_AT_MS !== null && telemetryStoppedAtMs === null) problems.push("--stop-telemetry-at: the stop failed");
-  else if (STOP_TELEMETRY_AT_MS !== null && degradedAfterStop === 0) problems.push('--stop-telemetry-at: no "telemetry: degraded" line after the stop, so the collector going away was not observed');  const accepted = acceptedEscalations(spec, { crashLimitEscalations });
+  else if (STOP_TELEMETRY_AT_MS !== null && degradedAfterStop === 0) problems.push('--stop-telemetry-at: no "telemetry: degraded" line after the stop, so the collector going away was not observed');
+  const accepted = acceptedEscalations(spec, { crashLimitEscalations });
   log("");
   log(`family judge (${family}; src/chaos/families.ts): ${problems.length === 0 ? "every expectation met" : problems.join("; ")}`);
   const pass = problems.length === 0;
@@ -737,6 +765,7 @@ async function main(): Promise<void> {
       deaths: v.deaths.map((d) => ({ row: d.row, n: d.n, holder: d.holder, recovery: d.recovery, event: d.event })),
     })),
     reconcileAbandoned,
+    breaker: { opens: breakerOpens, events: breakerEvents, final: breakerFinalStates },
     ...(OBSERVABILITY
       ? {
           observability: {

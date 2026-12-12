@@ -2,7 +2,7 @@
 // states it allows, and the judge fails a run on anything else.
 import { describe, expect, it } from "vitest";
 import type { CrashLimitVerdict } from "./attribution.js";
-import { acceptedEscalations, CHAOS_FAMILIES, FAMILY_SPECS, familyFromFlags, judgeFamily, type RunObservation } from "./families.js";
+import { acceptedEscalations, CHAOS_FAMILIES, FAMILY_SPECS, familyFromFlags, judgeFamily, type BreakerEventObservation, type RunObservation } from "./families.js";
 
 const clean = (over: Partial<RunObservation> = {}): RunObservation => ({
   oraclePass: true,
@@ -18,8 +18,14 @@ const clean = (over: Partial<RunObservation> = {}): RunObservation => ({
   deferrals: 0,
   crashLimitEscalations: [],
   reconcileAbandoned: [],
+  breakerEvents: [],
+  breakerFinalStates: {},
   ...over,
 });
+/** One breaker_events row of (transfer, tenant-a) unless given. */
+const ev = (from: string, to: string, reason: string, key: Partial<BreakerEventObservation> = {}): BreakerEventObservation => ({ capability: "transfer", tenant: "tenant-a", from, to, reason, ...key });
+/** The outage's expected cycle on one breaker. */
+const CYCLE = [ev("closed", "open", "consecutive_failures"), ev("open", "half_open", "cooldown_elapsed"), ev("half_open", "closed", "probe_succeeded")];
 /** A needs_human / crash_limit job's verdict (src/chaos/attribution.ts decides it; here it is given). */
 const verdict = (jobId: string, attributed: boolean): CrashLimitVerdict => ({
   jobId,
@@ -29,7 +35,8 @@ const verdict = (jobId: string, attributed: boolean): CrashLimitVerdict => ({
   attributed,
   reasons: attributed ? [] : ["1 death(s) match no scheduled kill or pause of their worker: verify phase 4 of x (T6.5)"],
 });
-const bankRun = (over: Partial<RunObservation> = {}) => clean({ bankControlsApplied: 4, requeuedAfterFailure: 12, deferrals: 2, ...over });
+const bankRun = (over: Partial<RunObservation> = {}) =>
+  clean({ bankControlsApplied: 4, requeuedAfterFailure: 12, deferrals: 2, breakerEvents: CYCLE, breakerFinalStates: { "transfer/tenant-a": "closed" }, ...over });
 
 describe("familyFromFlags", () => {
   it("standard; --bank-fault -> bank-fault-kills; --bank-fault --no-kills -> bank-fault-only; --no-kills alone is no family", () => {
@@ -109,6 +116,60 @@ describe("judgeFamily", () => {
       "only 3 of the 4 bank controls were applied",
     ]);
     expect(judgeFamily(FAMILY_SPECS.standard, clean())).toEqual([]); // the standard family has no bank events to check
+  });
+
+  it("Step 14: the standard family fails on ANY breaker open, naming it; a closed breaker with no event passes", () => {
+    const problems = judgeFamily(FAMILY_SPECS.standard, clean({ breakerEvents: CYCLE, breakerFinalStates: { "transfer/tenant-a": "closed" } }));
+    expect(problems).toEqual([
+      "1 breaker open(s), which the standard family does not allow (kills and pauses are never capability signals): transfer/tenant-a closed->open:consecutive_failures",
+    ]);
+    expect(judgeFamily(FAMILY_SPECS.standard, clean({ breakerFinalStates: { "transfer/tenant-a": "closed" } }))).toEqual([]);
+    // A low-confidence open is still an open.
+    expect(judgeFamily(FAMILY_SPECS.standard, clean({ breakerEvents: [ev("closed", "open", "low_confidence")] }))).toHaveLength(1);
+  });
+
+  it("Step 14: a bank family passes on open -> half_open -> closed, with a probe_failed or probe_lost reopen in between, on several breakers", () => {
+    const reopened = [
+      ev("closed", "open", "consecutive_failures"),
+      ev("open", "half_open", "cooldown_elapsed"),
+      ev("half_open", "open", "probe_failed"),
+      ev("open", "half_open", "cooldown_elapsed"),
+      ev("half_open", "open", "probe_lost"),
+      ev("open", "half_open", "cooldown_elapsed"),
+      ev("half_open", "closed", "probe_succeeded"),
+    ];
+    const other = CYCLE.map((e) => ({ ...e, tenant: "tenant-b" }));
+    for (const fam of ["bank-fault-only", "bank-fault-kills"] as const) {
+      expect(judgeFamily(FAMILY_SPECS[fam], bankRun({ breakerEvents: reopened }))).toEqual([]);
+      expect(judgeFamily(FAMILY_SPECS[fam], bankRun({ breakerEvents: [...CYCLE, ...other], breakerFinalStates: { "transfer/tenant-a": "closed", "transfer/tenant-b": "closed" } }))).toEqual([]);
+      // Two outages' worth: closed, then opened again, then closed again.
+      expect(judgeFamily(FAMILY_SPECS[fam], bankRun({ breakerEvents: [...CYCLE, ...CYCLE] }))).toEqual([]);
+    }
+  });
+
+  it("Step 14: a bank family fails with no open, an open that never half-opened, one that never closed, and a breaker that ends open", () => {
+    const fam = FAMILY_SPECS["bank-fault-kills"];
+    expect(judgeFamily(fam, bankRun({ breakerEvents: [] }))).toEqual(["the bank outage opened no breaker (the family expects open -> half_open -> closed)"]);
+    expect(judgeFamily(fam, bankRun({ breakerEvents: [CYCLE[0]!], breakerFinalStates: { "transfer/tenant-a": "open" } }))).toEqual([
+      "transfer/tenant-a: an open never half-opened (open(consecutive_failures))",
+      "transfer/tenant-a: the breaker ends open, not closed",
+    ]);
+    expect(judgeFamily(fam, bankRun({ breakerEvents: CYCLE.slice(0, 2), breakerFinalStates: { "transfer/tenant-a": "half_open" } }))).toEqual([
+      "transfer/tenant-a: opened but never closed by a probe (open(consecutive_failures) -> half_open(cooldown_elapsed))",
+      "transfer/tenant-a: the breaker ends half_open, not closed",
+    ]);
+    // The second breaker's reopen never half-opened, though the first cycled.
+    const stuck = [...CYCLE, ev("closed", "open", "low_confidence", { tenant: "tenant-c" })];
+    expect(judgeFamily(fam, bankRun({ breakerEvents: stuck, breakerFinalStates: { "transfer/tenant-a": "closed", "transfer/tenant-c": "open" } }))).toEqual([
+      "transfer/tenant-c: an open never half-opened (open(low_confidence))",
+      "transfer/tenant-c: the breaker ends open, not closed",
+    ]);
+    // An operator's close is not the outage's recovery, and an operator close in a chaos run is named.
+    const operator = [CYCLE[0]!, ev("open", "closed", "operator")];
+    expect(judgeFamily(fam, bankRun({ breakerEvents: operator }))).toEqual([
+      "transfer/tenant-a: 1 operator close(s) in a chaos run",
+      "transfer/tenant-a: an open never half-opened (open(consecutive_failures) -> closed(operator))",
+    ]);
   });
 
   it("every family: the oracle, settled, a reconcile the pass abandoned (D59), leaks, OOM", () => {
