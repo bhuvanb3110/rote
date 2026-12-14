@@ -1,19 +1,25 @@
 // The two proof screenshots of Step 13c (docs/plans/step-13c.md section 5, D72), made from a canonical chaos run:
 //
-//   npm run observability-proof -- [--seed <n>] [--out <dir>]
+//   npm run observability-proof -- [--seed <n>] [--out <dir>] [--dashboard-min-crashes 4] [--dashboard-min-recoveries 4]
+//                                     [--accept-partial-trace]
 //   (default --out evidence/observability-proof-seed-<n>; the README's pictures: evidence/proof/observability/)
 //
 //   1. Jaeger, Prometheus and Grafana removed with their anonymous volumes and brought up empty (checked); the chaos run
 //      (`scripts/chaos.ts --observability --keep-up`) as a child.
 //   2. DURING the run: Prometheus is polled until the fleet has been at 4 workers and then dipped below (a kill showed)
-//      AND recoveries rose; then the Grafana dashboard is screenshotted (dashboard-during-chaos.png), and the query
-//      answers acted on are saved beside it (dashboard-queries.json): the dip and the rise are numbers, not a reading
-//      of the picture. If the conditions never hold before the run ends, the script fails.
+//      AND, since Step 17 (D91), at least --dashboard-min-crashes worker crashes and --dashboard-min-recoveries
+//      recoveries were counted (4 and 4 by default: several kills on the picture, not the first one); then the Grafana
+//      dashboard is screenshotted (dashboard-during-chaos.png), and the query answers acted on are saved beside it
+//      (dashboard-queries.json): the dip and the counts are numbers, not a reading of the picture. If the conditions
+//      never hold before the run ends, the script fails.
 //   3. AFTER the run (it must PASS): the trace's job is picked from the run's own rows and Jaeger's traces
 //      (scripts/lib/proofPick.ts): worker A killed after Submit, worker B's T6.4 verify found it already_done, the job
 //      finished without resubmitting, 1 ledger row, and a trace with no orphan span. Jaeger's trace page is
 //      screenshotted (trace-recovered-job.png) with the recovered attempt and the verify opened; pick.json says why
 //      every near candidate was or was not picked. No qualifying job: a non-zero exit (rerun with a new drawn seed).
+//      Since Step 17 (13c reviewer decision 6, D91) the pick must also show worker A's commit.intent and its Submit
+//      step (a kill can take the export batch holding them), so the picture shows A reach Submit and die; else a
+//      non-zero exit too, unless --accept-partial-trace.
 //   4. The credential gate on everything written: each page's text before its screenshot, each PNG's text chunks,
 //      screenshots.json's alt text, then every file under --out.
 //   5. The whole stack is stopped (the 8 GB laptop).
@@ -27,7 +33,7 @@ import { argValue, createDocker, dockerEnv, FAKE_CREDS } from "./lib/compose.js"
 import { describeHits, envExampleCredentials, evidenceCredentialGate } from "./lib/evidenceRedaction.js";
 import { fetchJaegerTrace, type JaegerSpan } from "./lib/jaeger.js";
 import { pngTextChunks } from "./lib/pngText.js";
-import { judgeTrace, rankPicks, rowCandidates, type PickAttempt, type PickEvent, type PickJob, type PickPhase, type RowCandidate, type TraceJudgement } from "./lib/proofPick.js";
+import { fullStoryShown, judgeTrace, rankPicks, rowCandidates, type PickAttempt, type PickEvent, type PickJob, type PickPhase, type RowCandidate, type TraceJudgement } from "./lib/proofPick.js";
 
 const GRAFANA = "http://127.0.0.1:3000";
 const PROMETHEUS = "http://127.0.0.1:9090";
@@ -40,6 +46,10 @@ const TRACE_VIEWPORT = { width: 1600, height: 2400 };
 const seed = argValue("seed") !== undefined ? Number(argValue("seed")) : drawSeed();
 if (!Number.isInteger(seed) || seed < 0) throw new Error("--seed must be a non-negative integer");
 const OUT = argValue("out") ?? path.join("evidence", `observability-proof-seed-${seed}`);
+const MIN_CRASHES = Number(argValue("dashboard-min-crashes") ?? 4);
+const MIN_RECOVERIES = Number(argValue("dashboard-min-recoveries") ?? 4);
+if (!(MIN_CRASHES >= 1) || !(MIN_RECOVERIES >= 1)) throw new Error("--dashboard-min-crashes and --dashboard-min-recoveries must be at least 1");
+const ACCEPT_PARTIAL_TRACE = process.argv.includes("--accept-partial-trace");
 const CHAOS_OUT = path.join(OUT, "chaos");
 
 const { docker } = createDocker(dockerEnv(WORKERS));
@@ -136,6 +146,7 @@ async function main(): Promise<void> {
   try {
     let fourAt: number | null = null;
     let answers: Record<string, unknown> | null = null;
+    let dashCounts = { crashes: 0, recoveries: 0 };
     while (childExit === null) {
       await sleep(5000);
       try {
@@ -149,15 +160,26 @@ async function main(): Promise<void> {
         const sinceStart = `${Math.ceil((Date.now() - startedAt) / 1000)}s`;
         const minAlive = await promValue(`min_over_time(rote_workers_alive[${since}])`);
         const recoveries = await promValue(`sum(increase(rote_recoveries_total[${sinceStart}]))`);
-        if (minAlive !== null && minAlive < WORKERS && recoveries !== null && recoveries >= 1) {
-          answers = { at: new Date().toISOString(), fourWorkersAt: new Date(fourAt).toISOString(), queries: { [`min_over_time(rote_workers_alive[${since}])`]: minAlive, [`sum(increase(rote_recoveries_total[${sinceStart}]))`]: recoveries } };
+        const crashes = await promValue(`sum(increase(rote_worker_crashes_total[${sinceStart}]))`);
+        if (minAlive !== null && minAlive < WORKERS && recoveries !== null && recoveries >= MIN_RECOVERIES && crashes !== null && crashes >= MIN_CRASHES) {
+          answers = {
+            at: new Date().toISOString(),
+            fourWorkersAt: new Date(fourAt).toISOString(),
+            thresholds: { minCrashes: MIN_CRASHES, minRecoveries: MIN_RECOVERIES },
+            queries: {
+              [`min_over_time(rote_workers_alive[${since}])`]: minAlive,
+              [`sum(increase(rote_recoveries_total[${sinceStart}]))`]: recoveries,
+              [`sum(increase(rote_worker_crashes_total[${sinceStart}]))`]: crashes,
+            },
+          };
+          dashCounts = { crashes, recoveries };
           break;
         }
       } catch (err) {
         log(`dashboard watch: ${(err as Error).message}`);
       }
     }
-    if (!answers) throw new Error("the run ended before the dashboard showed a kill (workers alive < 4) and a recovery: no dashboard screenshot");
+    if (!answers) throw new Error(`the run ended before the dashboard showed a kill (workers alive < 4), ${MIN_CRASHES} crashes and ${MIN_RECOVERIES} recoveries: no dashboard screenshot`);
     const page = await browser.newPage({ viewport: VIEWPORT });
     const from = startedAt - 60_000;
     const url = `${GRAFANA}/d/rote-fleet?from=${from}&to=now&kiosk`;
@@ -196,7 +218,7 @@ async function main(): Promise<void> {
     for (const c of candidates) {
       const got = await fetchJaegerTrace(JAEGER, c.traceId);
       const spans = got?.spans ?? [];
-      const judgement = got ? judgeTrace(c, spans) : { ok: false, why: ["no trace in Jaeger"], submitShown: false, spansOfA: 0, spans: 0, orphans: 0 };
+      const judgement = got ? judgeTrace(c, spans) : { ok: false, why: ["no trace in Jaeger"], intentShown: false, submitShown: false, spansOfA: 0, spans: 0, orphans: 0 };
       judged.push({ ...c, judgement, raw: got?.raw, spans });
     }
     const ranked = rankPicks(judged);
@@ -206,8 +228,11 @@ async function main(): Promise<void> {
       JSON.stringify(
         {
           rules: "scripts/lib/proofPick.ts",
-          picked: picked ? { jobId: picked.jobId, traceId: picked.traceId, workerA: picked.workerA, workerB: picked.workerB, killedBy: picked.killedBy, judgement: picked.judgement } : null,
-          ranked: ranked.map((r) => ({ jobId: r.jobId, submitShown: r.judgement.submitShown, spansOfA: r.judgement.spansOfA })),
+          fullStoryRequired: !ACCEPT_PARTIAL_TRACE,
+          picked: picked
+            ? { jobId: picked.jobId, traceId: picked.traceId, workerA: picked.workerA, workerB: picked.workerB, killedBy: picked.killedBy, fullStoryShown: fullStoryShown(picked.judgement), judgement: picked.judgement }
+            : null,
+          ranked: ranked.map((r) => ({ jobId: r.jobId, intentShown: r.judgement.intentShown, submitShown: r.judgement.submitShown, spansOfA: r.judgement.spansOfA })),
           candidatesByRows: judged.map((j) => ({ jobId: j.jobId, workerA: j.workerA, workerB: j.workerB, killedBy: j.killedBy, trace: j.judgement })),
           rejectedByRows: rejected,
         },
@@ -217,7 +242,11 @@ async function main(): Promise<void> {
     );
     log(`trace pick: ${candidates.length} job(s) qualify by their rows, ${ranked.length} by their trace too; ${rejected.length} near job(s) rejected (pick.json)`);
     if (!picked) throw new Error("no job qualifies for the trace screenshot: rerun with a new drawn seed (plan section 5)");
-    log(`picked ${picked.jobId}: killed ${picked.workerA} (${picked.killedBy.container} at ${picked.killedBy.tMs} ms), verified by ${picked.workerB}; Submit shown: ${picked.judgement.submitShown}; ${picked.judgement.spans} spans, 0 orphans`);
+    const fullStory = fullStoryShown(picked.judgement);
+    log(`picked ${picked.jobId}: killed ${picked.workerA} (${picked.killedBy.container} at ${picked.killedBy.tMs} ms), verified by ${picked.workerB}; A's commit.intent shown: ${picked.judgement.intentShown}, Submit shown: ${picked.judgement.submitShown}; ${picked.judgement.spans} spans, 0 orphans`);
+    if (!fullStory && !ACCEPT_PARTIAL_TRACE) {
+      throw new Error("no qualifying job's trace shows both worker A's commit.intent and its Submit (the kill took that export batch): rerun with a new drawn seed, or pass --accept-partial-trace");
+    }
     await writeFile(path.join(OUT, "trace-recovered-job.json"), JSON.stringify(picked.raw, null, 2));
     await writeFile(
       path.join(OUT, "job-rows.json"),
@@ -257,7 +286,7 @@ async function main(): Promise<void> {
       }
     }
     if (bottom === 0) throw new Error("the trace page shows no span row");
-    for (const name of ["verify.lookup", "job.complete"]) {
+    for (const name of [...(fullStory ? ["commit.intent"] : []), "verify.lookup", "job.complete"]) {
       if ((await tracePage.getByText(name, { exact: true }).count()) === 0) throw new Error(`the trace page does not show ${name}`);
     }
     await tracePage.screenshot({ path: tracePng, clip: { x: 0, y: 0, width: TRACE_VIEWPORT.width, height: Math.min(TRACE_VIEWPORT.height, Math.ceil(bottom + 24)) } });
@@ -268,13 +297,15 @@ async function main(): Promise<void> {
     const shots = [
       {
         file: "dashboard-during-chaos.png",
-        alt: `Grafana "rote fleet" dashboard during chaos run seed ${seed}: workers alive dips below 4 as workers are killed and restarted, and recoveries by result and kind rise.`,
+        alt: `Grafana "rote fleet" dashboard during chaos run seed ${seed}, taken after ${Math.round(dashCounts.crashes)} worker crashes and ${Math.round(dashCounts.recoveries)} recoveries: workers alive dips below 4 at each kill and restart, and recoveries by result and kind rise.`,
         url,
         takenAt: shotAt,
       },
       {
         file: "trace-recovered-job.png",
-        alt: `Jaeger trace of one job from chaos run seed ${seed}: worker A was killed after Submit (its attempt recovered and synthesized), worker B's T6.4 verify found the transfer already done, and the job completed without resubmitting.`,
+        alt: fullStory
+          ? `Jaeger trace of one job from chaos run seed ${seed}: worker A wrote its commit intent and clicked Submit, then was killed (its attempt recovered and synthesized); worker B's verify found the transfer already done in the bank's history, and the job completed without resubmitting.`
+          : `Jaeger trace of one job from chaos run seed ${seed}: worker A was killed after Submit (its attempt recovered and synthesized), worker B's T6.4 verify found the transfer already done, and the job completed without resubmitting.`,
         url: `${JAEGER}/trace/${picked.traceId}`,
         jobId: picked.jobId,
       },
