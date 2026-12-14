@@ -146,3 +146,49 @@ follow the README rules: no Day, Step or D-numbers, and every number linked to i
 
 Then push, open the PR into `main` ("chore: hardening: masked screenshots, digest pins, dead code"), report its four
 required checks and the handoff. Not merged.
+
+## Built (2026-12-14)
+
+Everything above was built; the evidence is indexed in `evidence/step-16/README.md`. Where the build differs from the
+plan:
+- **Masking's fallback is a solid image, not a re-take with `html` masked.** The gate plans the masks, takes the
+  screenshot, plans again, and keeps the screenshot only if both plans match (the URL and each frame's indices) and no
+  flagged text escapes its box. After 3 failed passes, or if planning throws, the screenshot is a solid `#FF00FF` PNG of
+  the viewport, built in Node (`solidPng`): the page cannot restyle it. The run's `result` entry records
+  `screenshotFullMasks` when it is not 0. An ancestor that clips the value's overflow counts as an escape, so it gives
+  a solid image (safe, not precise). D81.
+- **CI's `mutation-check` job installs Chromium**, since mutant 18 is caught by browser tests.
+- **knip ran through `npm exec --before=2026-12-06 --package=knip@6.52.0`**, not `npx`, so its own dependencies
+  resolve under the cooling-off too.
+- **knip: one commit per kind that had findings.** It found 0 unused files and 0 unused dependencies, so there is no
+  files commit and no dependencies commit. The exports commit (`8c5899f`) unexports 93 values; the types commit
+  (`9f64d1a`) deletes `SpanAttributeValue`.
+- **Kept, with the reason** (`evidence/step-16/knip/after.txt`, 15 exports and 32 types):
+  - 15 Zod schemas (the artifact's parts, `ReplayResult`'s, the status files', the jobs table's state) and 4 `z.infer`
+    types beside them: CLAUDE.md is schema-first, and each part of a persisted shape stays importable.
+  - 28 types that name a parameter, option, field or return value of an exported function, class or type
+    (`evidence/step-16/knip/kept-types.txt`, each with its uses): unexported, a caller could not name what it passes
+    or gets back.
+- **The flake** (section 6) appeared once: `src/cli/breaker.db.test.ts`'s status test, in `test-logs/08`. Its
+  cooldown column was pinned to `4\d s`, a wall-clock countdown that a slow CLI start under load drove to `39 s`.
+  Fixed at the cause (bounded by measured elapsed time, `1288825`); `evidence/step-16/flakes.md`, D86.
+
+**Commits:** `b05d839` plan and clone-size; `fc9dea0` Step 15 answers; `09b8cb0` `onStep` timeouts; `b97c32a` masking;
+`2981e4e` mutant 18; `406a68e` digest pins; `8f81c3c` replica; `8c5899f` knip exports; `1288825` the flake;
+`9f64d1a` knip types; `aa9233b` docs and D81–D86; `57c72d7` final evidence; then the evidence index, the README's
+results rows and this section.
+
+**Proof:** `npm test` ×3 on `aa9233b`, 93 files, 1026/1026 each; typecheck clean; `check:links` OK; `npm audit` 0
+vulnerabilities; crash matrix 5/2 23/23; mutation check 18/18; chaos seed 16 PASS (100/100, 0 duplicates, 0 lost);
+the evidence credential gate PASS over 894 files.
+
+**Open questions for the reviewer:**
+1. "The credential gate covers screenshots": the byte-level gate (`check:evidence-creds`) cannot read pixels, so the
+   screenshot side is enforced where the image is made (the fail-closed gate in `WebSurface`), plus the pixel tests and
+   mutant 18. Is that the reading you meant, or should an image-level check of committed PNGs be added?
+2. Discovery's screenshots are not masked: discovery has no capability, so no `redact` marks yet. Mask the login
+   credentials discovery is given, from the start?
+3. `postgres:17` has moved on since the pin (`97fb5337…`). Adopt it in a dependency step, or stay on the tested image
+   until Postgres itself is upgraded?
+4. knip as a devDependency and a CI gate (through D61's process), or keep it as a periodic audit with the committed
+   `knip.json`?
