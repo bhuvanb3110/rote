@@ -6,6 +6,8 @@
 // Like chaos-seeds (D56):
 //   - --out is required, and a folder holding runs finished on another commit is refused before anything is written
 //     (one matrix, one commit; scripts/lib/git.ts's stamp, "+dirty" counts);
+//   - a dirty tree is refused, and the matrix STOPS after a run whose stamp differs from the one it started with
+//     (a tracked file edited mid-matrix: the first matrix's lesson, D79);
 //   - the run order is saved up front (<out>/plan.json): the warm-up (labelled, discarded from every figure), then
 //     --reps passes over the worker counts in the order given, so drift on the laptop falls on every count alike.
 //     A later invocation with another configuration is refused;
@@ -27,7 +29,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { argValue, createDocker, dockerEnv, parseDuration } from "./lib/compose.js";
 import { gitCommitStamp } from "./lib/git.js";
-import { buildRunPlan, commitConflict, planChanges, type PlannedRun, type RunRecord } from "./lib/load.js";
+import { buildRunPlan, commitConflict, planChanges, stampProblem, type PlannedRun, type RunRecord } from "./lib/load.js";
 import { readJson, writeReport, type MatrixPlan } from "./lib/loadReport.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -182,6 +184,8 @@ function runOne(plan: MatrixPlan, p: PlannedRun, dir: string): Promise<number> {
 
 async function main(): Promise<void> {
   const head = await gitCommitStamp(ROOT);
+  const dirty = stampProblem(head);
+  if (dirty) fail(dirty);
   const conflict = commitConflict(await finishedRuns(), head, OUT_REL);
   if (conflict) fail(conflict);
   log(`${OUT_REL}: this tree is ${head}; every finished run here (if any) was too`);
@@ -194,6 +198,7 @@ async function main(): Promise<void> {
   await writeReport(OUT);
   const started = Date.now();
   let ran = 0;
+  let stoppedForStamp = false;
   for (const p of plan.runs) {
     if (rerun !== null && p.id !== rerun) continue;
     const dir = path.join(OUT, p.id);
@@ -223,6 +228,13 @@ async function main(): Promise<void> {
     }
     await runnerLog({ kind: "end", id: p.id, exitCode: code, completed: rec.completed, oraclePass: rec.oracle.pass, jobsPerMin: rec.metrics?.jobsPerMin ?? null, wallMs: Date.now() - t });
     const s = await writeReport(OUT);
+    const drift = stampProblem(head, rec.commit);
+    if (drift) {
+      await runnerLog({ kind: "stamp-mismatch", id: p.id, head, runCommit: rec.commit });
+      log(`${p.id}: ${drift}`);
+      stoppedForStamp = true;
+      break;
+    }
     log(
       `${p.id}: ${rec.completed ? `${rec.metrics?.jobsPerMin?.toFixed(1)} jobs/min, oracle ${rec.oracle.pass ? "PASS" : "FAIL"}` : `INCOMPLETE (${rec.error})`} ` +
         `in ${Math.round((Date.now() - t) / 60_000)} min; ${s.finished}/${s.planned} finished`,
@@ -231,7 +243,7 @@ async function main(): Promise<void> {
   const summary = await writeReport(OUT);
   await stopFleet("the matrix is done");
   log(`ran ${ran} run(s) in ${Math.round((Date.now() - started) / 60_000)} min. ${OUT_REL}/summary.md: RESULT ${summary.result}`);
-  process.exitCode = summary.result === "PASS" ? 0 : 1;
+  process.exitCode = summary.result === "PASS" && !stoppedForStamp ? 0 : 1;
 }
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

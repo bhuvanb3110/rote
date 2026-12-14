@@ -17,6 +17,7 @@ import {
   roleOf,
   runMetrics,
   spread,
+  stampProblem,
   summarize,
   type RunMetrics,
   type RunRecord,
@@ -64,6 +65,14 @@ describe("commitConflict and planChanges", () => {
     expect(msg).toMatch(/this tree is abc1234/);
     // A dirty tree never resumes a clean matrix.
     expect(commitConflict([{ id: "run-01-w1", commit: "abc1234" }], "abc1234+dirty", "x")).not.toBeNull();
+  });
+
+  it("refuses a dirty tree before the matrix, and a run stamped with another commit after it", () => {
+    expect(stampProblem("abc1234")).toBeNull();
+    expect(stampProblem("abc1234+dirty")).toMatch(/commit \(or stash\)/);
+    expect(stampProblem("unknown")).not.toBeNull();
+    expect(stampProblem("abc1234", "abc1234")).toBeNull();
+    expect(stampProblem("abc1234", "abc1234+dirty")).toMatch(/stamped abc1234\+dirty, but the matrix started on abc1234/);
   });
 
   it("names every configuration key that changed", () => {

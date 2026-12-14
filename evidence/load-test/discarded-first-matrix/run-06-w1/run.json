@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "id": "run-06-w1",
+  "index": 6,
+  "workers": 1,
+  "jobs": 200,
+  "warmup": false,
+  "rep": 2,
+  "commit": "3d3230f+dirty",
+  "startedAt": "2026-12-14T01:44:45.089Z",
+  "wallMs": 367781,
+  "completed": true,
+  "error": null,
+  "cap": {
+    "set": 8,
+    "found": {
+      "tenant-a": 2,
+      "tenant-b": 2,
+      "tenant-c": 2
+    },
+    "restored": true
+  },
+  "drainTimedOut": false,
+  "oracle": {
+    "pass": true,
+    "duplicates": 0,
+    "lost": 0,
+    "counts": {
+      "ok": 200,
+      "DUPLICATE": 0,
+      "MISSING_COMMIT": 0,
+      "UNRECORDED_COMMIT": 0,
+      "MISMATCH": 0,
+      "LOST": 0,
+      "PENDING": 0,
+      "ORPHAN": 0
+    },
+    "ledgerRows": 200
+  },
+  "breakerOpens": 0,
+  "oom": [],
+  "workersNotRunning": [],
+  "metrics": {
+    "jobs": 200,
+    "terminal": 200,
+    "byState": {
+      "succeeded": 200
+    },
+    "firstStartAt": "2026-12-14T01:45:05.062Z",
+    "lastEndAt": "2026-12-14T01:50:45.235Z",
+    "windowMs": 340173,
+    "jobsPerMin": 35.27616830259897,
+    "durationMs": {
+      "p50": 1582,
+      "p95": 2129,
+      "min": 1391,
+      "max": 3109
+    },
+    "latencyMs": {
+      "p50": 172834,
+      "p95": 320625
+    },
+    "attempts": 200,
+    "maxAttemptsOnOneJob": 1,
+    "idleGapMs": {
+      "p50": 9,
+      "p95": 13,
+      "max": 34,
+      "count": 199
+    },
+    "attemptsPerWorker": {
+      "73b631b1842e-7-4d63": 200
+    }
+  },
+  "resources": {
+    "samples": 108,
+    "bank": {
+      "meanCpuPct": 6.215092592592591,
+      "peakCpuPct": 19.7,
+      "meanMemMiB": 31.006203703703704,
+      "peakMemMiB": 50.9
+    },
+    "api": {
+      "meanCpuPct": 6.650277777777777,
+      "peakCpuPct": 103.8,
+      "meanMemMiB": 113.49824074074075,
+      "peakMemMiB": 161.4
+    },
+    "postgres": {
+      "meanCpuPct": 4.379259259259261,
+      "peakCpuPct": 14.43,
+      "meanMemMiB": 95.83037037037042,
+      "peakMemMiB": 103.5
+    },
+    "workers": {
+      "rote-worker-1": {
+        "meanCpuPct": 117.25796296296292,
+        "peakCpuPct": 149.35,
+        "meanMemMiB": 210.01574074074065,
+        "peakMemMiB": 242.7
+      }
+    },
+    "workerMeanCpuPct": 117.25796296296292,
+    "workerPeakMemMiB": 242.7,
+    "workerMedianPeakMemMiB": 242.7,
+    "stackPeakMiB": 509.3,
+    "vm": {
+      "meanBusyPct": 20.937776399135245,
+      "peakBusyPct": 31.9874558996472,
+      "minAvailableMiB": 2559.50390625,
+      "totalMiB": 3920.07421875
+    },
+    "host": {
+      "minFreeMiB": 719.93359375,
+      "meanBusyPct": 30.02598395336843
+    }
+  },
+  "problems": []
+}

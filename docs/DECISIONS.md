@@ -3540,3 +3540,61 @@ automatically, or fail. The cost is wall time: the two files no longer overlap t
 on CI).
 
 **Date.** 2026-12-13
+
+## D79: The load test measures steady service with nothing broken, interleaved, from the database's own clock
+
+(Step 15; docs/plans/step-15.md; reviewer decision 9 on the roadmap.)
+
+**Decision.**
+- **What a run is.** 200 transfers over the three banks in turn, with no chaos: no kills, no pauses, and every bank
+  fault knob off. The observability stack is stopped, and the circuit breaker stays on at its production defaults.
+- **The per-bank cap is raised to 8 for every bank during a run** (`UPDATE tenants SET max_concurrent = 8`; it is a
+  column, D18, not an environment variable). 8 is the most workers in the matrix, so at most 8 jobs are active in
+  all, and the cap can never bind. The values found are restored when the run ends, failure or not, and `run.json`
+  records both.
+- **Each run starts clean.**
+  - The queue tables are truncated, the ledger is reset, and the bank's knobs are turned off.
+  - The workers, API and bank are stopped at the end, so every run gets a fresh bank process and fresh worker
+    containers.
+  - Every worker is healthy before the first enqueue, so Chromium start-up is never timed.
+- **The numbers come from the database's timestamps:**
+  - **throughput** = terminal jobs ÷ (the last job's end − the first attempt's start);
+  - **job duration** = a job's first attempt start to its last recorded end;
+  - **the worker idle gap** = one attempt's end to the same worker's next attempt start. It measures what the
+    dequeue costs (REPO_NOTES limitation 7).
+- **The resources are sampled every ~3 s:**
+  - `docker stats` for each container;
+  - the Docker VM's CPU busy share and available memory, read from `/proc/stat` and `/proc/meminfo` inside the
+    Postgres container (a container sees the VM kernel's figures);
+  - the host's free memory and CPU.
+- **The order.** A labelled warm-up (4 workers, 40 jobs) is discarded from every figure. Then 3 passes over 1, 2,
+  4, 6 and 8 workers, each pass in that order. The figure for a worker count is the median of its 3 runs, with
+  the min–max shown.
+- **One matrix, one commit.**
+  - The runner refuses a folder holding runs from another commit. A run that fails the oracle stays in the summary.
+  - It also refuses a dirty tree, and stops after any run whose stamp differs from the one it started with.
+  - Why: the first matrix was discarded for exactly that. Two tracked docs were edited while it ran, so its 15
+    measured runs are stamped `+dirty` and only the warm-up is clean
+    (`evidence/load-test/discarded-first-matrix/`). The image was the same, but the stamp cannot show it.
+- **The 8-worker point** runs with the worker `mem_limit` unchanged (700m). An OOM there would be a finding, never
+  a reason to lower a limit.
+
+**Alternatives considered.**
+- **Reusing `chaos.ts` with no kills:** its families all inject something (kills, a pause, or bank faults), and its
+  judge is built around them. A plain run harness is smaller and says what it measures.
+- **Enqueueing all 200 jobs before starting the workers:** the first jobs would then wait for Chromium to start,
+  and start-up would land in the throughput. Healthy workers first, then the enqueue, times only the work. The enqueue
+  ran at about 60 jobs per second in the smoke run (12 in 189 ms), more than ten times what 8 workers take, so it
+  never starves a worker.
+- **Throughput from host-side polling:** it would be quantized to the poll interval. The database's timestamps
+  are exact, and every other figure in the fleet's evidence already uses them.
+- **Each worker count's 3 runs back to back:** slow drift on the laptop (heat, background work) would land on one
+  count. Interleaving spreads it across all of them.
+- **A random order per pass:** this balances drift no better over 3 passes, and the fixed order is easier to read
+  in the log.
+
+**Why.** The question is where throughput stops growing, and why. A clean, fault-free run with the cap out of the
+way isolates what the fleet itself can do on this machine. The VM's own CPU and memory figures, and the per-container
+breakdown, name the resource that runs out.
+
+**Date.** 2026-12-14

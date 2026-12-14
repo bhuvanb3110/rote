@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "id": "run-15-w8",
+  "index": 15,
+  "workers": 8,
+  "jobs": 200,
+  "warmup": false,
+  "rep": 3,
+  "commit": "3d3230f+dirty",
+  "startedAt": "2026-12-14T02:21:42.483Z",
+  "wallMs": 183829,
+  "completed": true,
+  "error": null,
+  "cap": {
+    "set": 8,
+    "found": {
+      "tenant-a": 2,
+      "tenant-b": 2,
+      "tenant-c": 2
+    },
+    "restored": true
+  },
+  "drainTimedOut": false,
+  "oracle": {
+    "pass": true,
+    "duplicates": 0,
+    "lost": 0,
+    "counts": {
+      "ok": 200,
+      "DUPLICATE": 0,
+      "MISSING_COMMIT": 0,
+      "UNRECORDED_COMMIT": 0,
+      "MISMATCH": 0,
+      "LOST": 0,
+      "PENDING": 0,
+      "ORPHAN": 0
+    },
+    "ledgerRows": 200
+  },
+  "breakerOpens": 0,
+  "oom": [],
+  "workersNotRunning": [],
+  "metrics": {
+    "jobs": 200,
+    "terminal": 200,
+    "byState": {
+      "succeeded": 200
+    },
+    "firstStartAt": "2026-12-14T02:22:06.988Z",
+    "lastEndAt": "2026-12-14T02:24:36.624Z",
+    "windowMs": 149636,
+    "jobsPerMin": 80.19460557619824,
+    "durationMs": {
+      "p50": 5553,
+      "p95": 7221,
+      "min": 4083,
+      "max": 12493
+    },
+    "latencyMs": {
+      "p50": 73684,
+      "p95": 134662
+    },
+    "attempts": 200,
+    "maxAttemptsOnOneJob": 1,
+    "idleGapMs": {
+      "p50": 28,
+      "p95": 87,
+      "max": 109,
+      "count": 192
+    },
+    "attemptsPerWorker": {
+      "10ff8dc3722f-7-78a0": 25,
+      "3d20d81ad2b3-7-722d": 25,
+      "4377c0c22170-7-70d1": 25,
+      "73b631b1842e-7-7441": 25,
+      "7e18c563d739-7-8450": 25,
+      "c33a8ef40bd3-7-a68a": 25,
+      "e56b8304f52c-7-d244": 25,
+      "f26994e865e6-7-26ef": 25
+    }
+  },
+  "resources": {
+    "samples": 45,
+    "bank": {
+      "meanCpuPct": 14.167111111111108,
+      "peakCpuPct": 54.41,
+      "meanMemMiB": 33.388666666666666,
+      "peakMemMiB": 46.21
+    },
+    "api": {
+      "meanCpuPct": 15.980444444444442,
+      "peakCpuPct": 107.47,
+      "meanMemMiB": 143.11222222222227,
+      "peakMemMiB": 178.9
+    },
+    "postgres": {
+      "meanCpuPct": 11.041777777777781,
+      "peakCpuPct": 34.69,
+      "meanMemMiB": 103.41555555555553,
+      "peakMemMiB": 109.3
+    },
+    "workers": {
+      "rote-worker-1": {
+        "meanCpuPct": 76.53977777777777,
+        "peakCpuPct": 93.19,
+        "meanMemMiB": 190.69111111111113,
+        "peakMemMiB": 216.1
+      },
+      "rote-worker-2": {
+        "meanCpuPct": 75.71888888888887,
+        "peakCpuPct": 94.72,
+        "meanMemMiB": 190.23111111111106,
+        "peakMemMiB": 214.9
+      },
+      "rote-worker-3": {
+        "meanCpuPct": 77.48977777777777,
+        "peakCpuPct": 95.73,
+        "meanMemMiB": 188.95555555555555,
+        "peakMemMiB": 213.5
+      },
+      "rote-worker-4": {
+        "meanCpuPct": 75.18711111111112,
+        "peakCpuPct": 103.78,
+        "meanMemMiB": 195.28,
+        "peakMemMiB": 220.7
+      },
+      "rote-worker-5": {
+        "meanCpuPct": 75.57511111111108,
+        "peakCpuPct": 94.99,
+        "meanMemMiB": 189.46,
+        "peakMemMiB": 210.9
+      },
+      "rote-worker-6": {
+        "meanCpuPct": 77.80222222222224,
+        "peakCpuPct": 110.73,
+        "meanMemMiB": 193.90888888888892,
+        "peakMemMiB": 213.3
+      },
+      "rote-worker-7": {
+        "meanCpuPct": 77.47977777777776,
+        "peakCpuPct": 95.4,
+        "meanMemMiB": 195.27555555555554,
+        "peakMemMiB": 224.2
+      },
+      "rote-worker-8": {
+        "meanCpuPct": 75.32866666666666,
+        "peakCpuPct": 92.56,
+        "meanMemMiB": 198.24222222222218,
+        "peakMemMiB": 221.9
+      }
+    },
+    "workerMeanCpuPct": 76.39016666666666,
+    "workerPeakMemMiB": 224.2,
+    "workerMedianPeakMemMiB": 215.5,
+    "stackPeakMiB": 1974.5400000000002,
+    "vm": {
+      "meanBusyPct": 87.6232923776726,
+      "peakBusyPct": 94.31638774865803,
+      "minAvailableMiB": 1084.5,
+      "totalMiB": 3920.07421875
+    },
+    "host": {
+      "minFreeMiB": 439.8671875,
+      "meanBusyPct": 93.28532563222163
+    }
+  },
+  "problems": []
+}

@@ -66,6 +66,23 @@ export function commitConflict(finished: ReadonlyArray<{ id: string; commit: str
   );
 }
 
+/**
+ * The matrix's stamp checks (found by the first matrix, D79): every measured run's evidence must name one clean commit.
+ * Before the matrix: null, or why it must not start. After each run: null, or why the matrix must stop (a tracked
+ * file was edited while it ran, so this run's stamp differs from the one the matrix started with).
+ */
+export function stampProblem(head: string, runCommit?: string): string | null {
+  if (runCommit === undefined) {
+    return head.endsWith("+dirty") || head === "unknown"
+      ? `the tree is ${head}: commit (or stash) every tracked change first, so every run's evidence names one clean commit`
+      : null;
+  }
+  return runCommit === head
+    ? null
+    : `this run was stamped ${runCommit}, but the matrix started on ${head}: a tracked file changed while it ran. The matrix stops; ` +
+        "restore the tree (or commit and start a new --out) and run the same command to go on";
+}
+
 /** A planned configuration against the saved one: the keys that differ, as "--key saved -> asked". */
 export function planChanges(saved: Record<string, unknown>, asked: Record<string, unknown>): string[] {
   return Object.keys(asked)
