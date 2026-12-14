@@ -459,8 +459,9 @@ worker's exported spans still have their parent.
 
 **Every worker span carries `replica`**, the container's hostname, set by the process itself; no caller can set or
 overwrite it. The worker id changes when a process restarts, the replica does not, so a trace tells "another process on
-the same replica" from "another replica". A recovered attempt's synthesized span carries the recovering worker's
-replica; the dead worker's replica is still the prefix of its worker id (unless `ROTE_WORKER_ID` names it).
+the same replica" from "another replica". A span a recovery synthesizes for a dead worker describes that worker, so
+its `replica` is the dead worker's, read from the worker id (none when `ROTE_WORKER_ID` gave it another shape). The
+recovering worker's own replica is `emitted_by_replica`.
 
 | Setting | Where | What it does |
 | --- | --- | --- |
@@ -529,18 +530,19 @@ stopped 75 s into [another run](../evidence/proof/telemetry-failure/chaos-teleme
 the workers logged `telemetry: degraded` 7 times and carried on: 100/100 ok, 0 duplicates.
 
 **Limits.**
-- **Orphan spans, from one window only.** A worker killed in the export window right after its own closing write
-  loses its holder span, so its exported children show a missing parent. Nothing can synthesize it: the row is
-  closed and the process that would emit it is dead. Every chaos run with the stack up measures this, and each
-  orphan must be explained by a kill of that worker within 3 s of its close, or the run fails. Measured: 0 in the
-  proof run, and 30 on 2 jobs in an earlier 100-job run, each explained by a kill 0.16 s and 0.06 s after the
-  worker's own `success` write.
-- **The same window, on the worker that recovers.** A recovery emits the dead worker's holder span itself, right
-  after its transaction, so a recovering worker killed inside its own export window loses that span too. The rule
-  never explains an orphan under a `crashed` row, so such a run fails. It happened once: in a 300-job run the
-  recovering worker was killed 751 ms after its recovery write, leaving 13 orphan spans on one job, while the ledger
-  read 300/300 ok ([the account](../evidence/proof/observability/README.md#earlier-attempts)). Whether the rule
-  should explain this case, by the recovering worker's kill, is open.
+- **Orphan spans, from one window only.** A holder span is emitted right after the write that closed its row. That
+  is the holder's own closing write, or a recovery's, when the recovering worker emits the dead worker's holder. A
+  worker killed in the export window right after that write loses the span, so the children already exported show a
+  missing parent. Nothing can emit it again: the row is closed and the process that would emit it is dead.
+  - **Every chaos run with the stack up measures this.** An orphan passes only when the worker that should have
+    emitted its parent (named by the row, a recovery by its own record) was killed within 3 s of that write.
+    Anything else fails the run, a lost lease included.
+  - **Measured:** 0 in the proof run. An earlier 100-job run had 30 orphans on 2 jobs, each explained by a kill
+    0.16 s and 0.06 s after the worker's own `success` write.
+  - **A recovering worker killed this way:** a 300-job run lost 13 spans while its ledger read 300/300 ok ([the
+    account](../evidence/proof/observability/README.md#earlier-attempts)). The worker that recovered the job was
+    killed 155 ms after its recovery write. That run failed under the first version of the rule, which only knew
+    the holder's own write; judged again by this one, every orphan is explained.
 - **Grafana is anonymous and read-only, for local use only.** No login and no admin user, on 127.0.0.1. Never publish
   this configuration on a network.
 - **Jaeger keeps traces in memory**, so a stop loses them. Prometheus keeps its data in an anonymous volume that

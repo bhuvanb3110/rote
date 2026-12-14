@@ -3218,6 +3218,11 @@ the children it exported under the deterministic id have no parent. Nothing in t
 and the run fails. That is intended: a lost lease is the zombie path, and it must be loud. Documented in
 `FLEET_DESIGN.md`, "What is guaranteed, and what is not".
 
+**Amendment (Step 17b, 2026-12-14): generalized by D92.** The kill that explains an orphan is now the kill of the
+worker responsible for emitting its missing parent, after the write that should have produced it: the holder at its
+own closing write (this rule, unchanged), or the recovering worker at the recovery write that closed the row
+`crashed`. The lease_lost amendment above stands.
+
 ## D72: The two proof screenshots are made by a script, from the run's own data, and gated for credentials
 
 (Step 13c; `docs/plans/step-13c.md` section 5.)
@@ -3796,6 +3801,18 @@ not.
 
 **Date.** 2026-12-14
 
+**Amendment (Step 17b, 2026-12-14; the Step 17b request): a synthesized span's `replica` is the DEAD worker's.** A
+holder a recovery synthesizes for a dead worker (`job.attempt.recovered`, a synthesized `commit.verify`, a
+synthesized `job.reconcile`) describes that worker, so `replica` is its replica, parsed from its worker id
+(`<hostname>-<pid>-<4 hex>`, `replicaOfWorkerId` in `telemetryEvents.ts`), and the recovering process's own replica
+is a second process attribute, `emitted_by_replica`. The caller passes `StartSpanOptions.synthesizedFor`; both stay
+in `PROCESS_SPAN_ATTRIBUTES`, so no caller can set either through `attributes`. An id of another shape (a
+`ROTE_WORKER_ID` override) gives no `replica` at all, never the recoverer's. `job.recover` is the recoverer's own
+span and keeps its replica. Alternatives: the recoverer's replica plus a `dead_replica` attribute (what the request
+ruled out: every other span's `replica` names the process the span is about, and a trace filtered on a replica
+should show that replica's work); reading the hostname from `lease_owner` (the same string, one more query).
+Tests: `telemetry.test.ts`, `telemetryEvents.test.ts`, `redaction.test.ts`.
+
 ## D84: Dead code by knip: exports used only in their own file are unexported; schemas and signature types stay
 
 (Step 16; docs/plans/step-16.md section 5.)
@@ -3952,6 +3969,14 @@ must fail closed the same way replay does.
 
 **Date.** 2026-12-14
 
+**Amendment (Step 17b, 2026-12-14; Step 17 open question 2): the two older matrices pruned too.**
+`npm run crash-matrix:prune` on `evidence/history/step-14/crash-matrix/` and
+`evidence/proof/telemetry-failure/crash-matrix-telemetry-dead/`: both 23/23, so each keeps the canonical
+`after-submit` scenario's 20 PNGs; 574 deleted from each, 1,148 in all (6.5 MiB to 0.2 MiB each). Each folder's
+`screenshots-pruned.txt` lists the counts per scenario. Seven matrices from before the rule (Steps 7–12) still hold
+all theirs: 111 to 594 each, 3,284 in all, `evidence/proof/crash-matrix-30s-10s/` (594) among them. They were not
+part of the request; whether to prune them is a question for the reviewer.
+
 ## D89: knip is a pinned devDependency, run by `npm run deadcode`; not a CI gate
 
 (Step 17; `docs/history/plans/step-17.md` section 3; the reviewer's answer 4 on Step 16.)
@@ -4015,6 +4040,29 @@ gate failed on files nobody wrote. A pure rename (R100) is now skipped; a rename
 (`writtenEvidenceFromNameStatus`, tested). Alternatives: rewriting those 37 files breaks "past evidence stays as
 recorded"; an allowlist of paths would need updating on every move.
 
+**Amendment (Step 17b, 2026-12-14; Step 17 open question 3): the code comments follow the move, proven
+comment-only.** `scripts/comment-paths.ts` rewrote 158 pre-tidy paths in 157 comment lines in 112 files (106
+TypeScript, 6 YAML / Dockerfile / PowerShell) through `docs/history/MOVES.md`.
+- **Only comments are read:** a lexer finds them in TypeScript; in the `#` files only full-line comments outside a
+  YAML block scalar, a here-string or a heredoc. A path is rewritten only when it is gone and its mapped place exists
+  (so the new `evidence/README.md` stays).
+- **The proof, or nothing is written:** the project's own `tsc` emits the whole tree (`tsconfig.typecheck.json`,
+  tests included) with `--removeComments` before and after. All 251 files were byte-identical, and every changed file
+  was covered. The `#` files' changed lines are all full-line comments. The report is
+  `evidence/history/step-17b/comment-paths-report.txt`.
+- **Kept on purpose:**
+  - 12 paths on lines that state what the code does today: an `--out` default the code still builds, a usage line
+    naming it, `collect()`'s own behaviour. Rewritten, each would contradict the code beside it. A reviewed `LIVE`
+    list keeps them, and a stale entry fails the run.
+  - 21 paths that exist today or that no row maps.
+  - `db/migrations/*.sql` (10 comment lines): forward-only, never edited once applied.
+  - The tidy's own files, whose old paths are the move table.
+  - String literals.
+- **Alternatives:**
+  - **A parser library** (`oxc-parser`, `esbuild`): only transitive here, and TypeScript 7 has no JS API. The
+    compiler's own emit is the stronger proof anyway.
+  - **Leaving the comments:** every reader of a fleet-core file would need MOVES.md to follow a citation.
+
 ## D91: The proof pictures: the trace shows A's intent (and its Submit when it survives); the dashboard is taken later in the run
 
 (Step 17; `docs/history/plans/step-17.md` section 5; 13c reviewer decisions 6 and 10.)
@@ -4059,5 +4107,55 @@ kill. The README's two pictures should show the fleet's central story as it happ
 300/300 ok: the worker that recovered a job was killed 751 ms after its recovery write, so the holder span it had
 just emitted for the dead worker was lost too. D71's rule never explains an orphan under a `crashed` row. Unchanged
 here; whether to explain it by the recovering worker's kill is an open question (FLEET_DESIGN.md, "Limits").
+
+**Date.** 2026-12-14
+
+**Amendment (Step 17b, 2026-12-14): the finding is answered by D92.** One correction to the record above: the kill
+was *issued* 155 ms after the recovery write; 751 ms is when chaos logged the event, after `docker kill` returned.
+
+## D92: An orphan is excused only by the kill of the worker that should have emitted its missing parent
+
+(Step 17b; `docs/history/plans/step-17b.md` section 1; Step 17's open question 1, the reviewer's answer.)
+
+**Decision.**
+- **The rule.** An orphan span is excused ONLY when the worker responsible for emitting its missing parent was killed
+  by the chaos schedule (`events.jsonl`) within the export window (3 s) after the write that should have produced it.
+  Every other orphan still fails the run.
+- **Who and which write**, per holder row (`emitterOf`, `src/telemetry/orphans.ts`):
+  - a row its holder closed itself (`success`, `already_done`, ...): the holder, at its closing write (D71,
+    unchanged);
+  - a row a recovery closed `crashed` (T6.x, R1, R3): the RECOVERING worker, at the recovery write. That worker
+    synthesizes the holder right after its transaction (D68). It is read from the row's `error`, which the recovery
+    writes: `recovered by <id> (...)`, `re-claimed by <id>`, `(R3, <id>)` (`recovererOf`). The DB tests of
+    `recover.ts` and `reconcile.ts` check `recovererOf` against the rows they write, so the text cannot drift from the
+    rule. A `crashed` row that names no recoverer is unexplained;
+  - `lease_lost`, `illegal_transition`, `handed_off`: nobody emits the holder, so nothing excuses the orphan (D71's
+    amendment stands).
+- **Still required:** the orphan is the row holder's own child, and its missing parent matches exactly one row.
+- **The judge** (`scripts/lib/jaeger.ts`) looks for the kill on that worker's replica. Each finding says
+  "after-complete window" or "recovery window", and names the worker and the kill.
+
+**Measured.**
+- **Step 17's attempt 10, judged again from its saved files** (`scripts/lib/jaeger.test.ts`): 70 orphans, 70
+  explained.
+  - Its 13 are explained by the kill of `rote-worker-2`, the recovering worker `fb4e3c8f3192-7-cd5c`. The kill was
+    issued 155 ms after the recovery write (11:20:03.993Z) and returned 746 ms after it.
+  - Without that kill, 28 fail: the 13, and 15 on job `717a0aa8` that the same kill explained under D71 (that
+    worker's own `success` write, 15 ms before).
+- **This step's standard chaos run with `--observability`:** in `evidence/history/step-17b/`.
+
+**Alternatives considered.**
+- **The rule alone, without a kill, for a `crashed` row:** a recovering worker that never emitted the holder (a bug)
+  would pass.
+- **The dead holder's kill:** it is not the emitter. It died before its lease expired, so its kill is never in the
+  window after the recovery write, and accepting it would excuse nothing real.
+- **A column naming the recoverer** (`closed_by` on `job_attempts` / `job_verifications`): a migration in the fleet
+  core for a telemetry judge. The recovery already writes its own name into `error`, and tests pin the text.
+- **Leaving D71 as it was:** the README's Quickstart runs `chaos --observability`, so a stranger's run could fail on a
+  telemetry-only gap while the ledger is correct (attempt 10: 300/300 ok).
+
+**Why.** A telemetry-only orphan must never fail a correct run, and an orphan nobody can explain must always fail
+one. The responsible worker is a fact the rows hold, and the kill is a fact `events.jsonl` holds; the rule asks for
+both.
 
 **Date.** 2026-12-14
