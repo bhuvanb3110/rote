@@ -25,8 +25,12 @@ escalation, safety) is [REPORT.md](../REPORT.md).
   `risk: "risky"`. Replay refuses to run an irreversible step unattended unless the caller has the authority to.
 - **Recognizers classify every state** after each action: the expected next page, a known business outcome, a
   recoverable interstitial, a transient failure (retried), a session timeout, or unknown.
-- **Inputs can be marked `redact`.** Credentials and other sensitive values never land in artifacts, logs or
-  screenshots.
+- **Inputs can be marked `redact`.** Credentials and other sensitive values never land in artifacts or logs. In
+  replay's screenshots, every place a `redact` input's value shows (a field, or text such as "Signed in as …") is
+  covered by a solid magenta mask; a screenshot whose mask cannot be shown to cover the value is replaced by a solid
+  image of the page's size ([pixel tests](../src/surface/mask.test.ts)). Not covered: text drawn in a `<canvas>`, CSS
+  generated content, closed shadow roots, and discovery's screenshots, taken before the artifact (and so its
+  `redact` marks) exists.
 
 The committed artifacts are in [artifacts/](../artifacts/): `member-lookup`, `open-sub-account`,
 `open-sub-account-confirmed`, `transfer` and `transfer-history-lookup`. The last two are what the fleet runs.

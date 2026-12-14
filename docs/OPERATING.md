@@ -64,10 +64,10 @@ GitHub Actions ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs 
 
 | Job | What it does | Required |
 | --- | --- | --- |
-| `test` | Node 26 with a `postgres:17` service: the Playwright pin check, the evidence credential gate, the link check, Playwright Chromium from the lockfile, `npm run typecheck`, the full `npm test` (its log uploaded as `npm-test-log` on every run) | yes |
+| `test` | Node 26 with a `postgres:17` service (pinned by digest): the image pin check, the evidence credential gate, the link check, Playwright Chromium from the lockfile, `npm run typecheck`, the full `npm test` (its log uploaded as `npm-test-log` on every run) | yes |
 | `docker` | Builds the fleet image (never pushed), with the Actions cache | yes |
 | `crash-matrix` | The crash-point matrix on Linux with real signals, at a 5 s lease and 2 s heartbeat; a red matrix fails the workflow; the report is uploaded and shown in the job summary | yes |
-| `mutation-check` | Every planted bug in `scripts/mutations/` must turn its tests red, and the tree must be unchanged afterwards | yes |
+| `mutation-check` | Every planted bug in `scripts/mutations/` must turn its tests red, and the tree must be unchanged afterwards (Chromium is installed: the screenshot-mask bug is caught by browser tests) | yes |
 | `unit-node22` | The pure unit tests on Node 22, the `engines` minimum | no |
 
 - **Branch protection on `main`** requires the four checks above by job name, so the job names must not change.
@@ -75,6 +75,19 @@ GitHub Actions ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs 
   `.env.example` appears in an `evidence/` file the branch adds or changes, or in the crash matrix's report.
 - **The link check** (`npm run check:links`, [`scripts/check-links.ts`](../scripts/check-links.ts)) fails if a
   relative link or image in `README.md` or `docs/*.md` (not `docs/plans/`) points at a missing file.
+- **The image pin check** (`npm run check:playwright-pin`) fails unless the npm Playwright version, the Dockerfile's
+  base image and CI agree, the base image is pinned by digest, and every `postgres` image in Compose and the
+  workflows is the same `postgres:<major>@sha256:<digest>`. Locally, `npm run check:playwright-pin -- --online` also
+  asks the registry that each digest exists and reports a tag that has moved on (a report, not a failure: moving to
+  a newer image is a reviewed upgrade).
+- **The evidence credential gate reads text; screenshots are masked at the source.** Replay covers every value of a
+  capability's `redact` inputs in its screenshots, or writes a solid image instead
+  ([CAPABILITIES.md](CAPABILITIES.md)).
+- **Dead code** is audited with knip, run rather than installed, at a version at least 7 days old:
+  `npm exec --yes --before=<today − 7 days> --package=knip@<version> -- knip --no-progress` (configuration:
+  [`knip.json`](../knip.json)). The exports it still reports are kept on purpose: Zod schemas, and the types named by
+  exported functions.
+- **`npm run clone-size -- --out <dir>`** measures a fresh clone: the `.git` folder, the checkout and `evidence/`.
 - **A second workflow,** [`crash-matrix-telemetry-dead.yml`](../.github/workflows/crash-matrix-telemetry-dead.yml),
   runs the same matrix with every telemetry export failing. It runs nightly, on demand, and on pull requests that
   touch `src/telemetry/**`. It is not a required check.

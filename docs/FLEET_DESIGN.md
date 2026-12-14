@@ -457,6 +457,11 @@ row, so every worker that touches the job joins the same trace. When a worker di
 that recovers it emits the dead attempt's span under its deterministic id (`synthesized = true`), so the dead
 worker's exported spans still have their parent.
 
+**Every worker span carries `replica`**, the container's hostname, set by the process itself; no caller can set or
+overwrite it. The worker id changes when a process restarts, the replica does not, so a trace tells "another process on
+the same replica" from "another replica". A recovered attempt's synthesized span carries the recovering worker's
+replica; the dead worker's replica is still the prefix of its worker id (unless `ROTE_WORKER_ID` names it).
+
 | Setting | Where | What it does |
 | --- | --- | --- |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | worker, API | Spans go to `<endpoint>/v1/traces` (OTLP/HTTP). Compose: `http://jaeger:4318` |

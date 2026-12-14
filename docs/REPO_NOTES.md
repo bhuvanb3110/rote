@@ -54,11 +54,13 @@ report them as a metric. Unit tests: `src/surface/webSurface.test.ts`. Rationale
 
 Recorded as found; each names its planned fix or the step that owns it.
 
-1. **Screenshots show "Signed in as <username>".** The member-lookup page (`renderHome`) prints the
-   operator's username, and replay screenshots every step into evidence. The mock uses fake
-   credentials, so committed evidence is safe, but against a real bank this puts a credential value
-   in a screenshot. **Planned fix (Day 4):** Playwright's screenshot `mask` option for elements that
-   display credential values, driven from the capability's redacted inputs.
+1. ~~**Screenshots show "Signed in as <username>".**~~ **Fixed in Step 16 (D81).** The member-lookup page
+   (`renderHome`) prints the operator's username, and replay screenshots every step into evidence. Replay now masks
+   every value of the capability's `redact: true` inputs out of every screenshot (Playwright's `mask`, magenta
+   `#FF00FF`), fail closed: if the mask cannot be shown to cover the value, the screenshot is a solid magenta image of
+   the viewport. Not covered, each a solid image or a known gap: text in a `<canvas>`, CSS `::before`/`::after`
+   content, closed shadow roots (gaps); an ancestor that clips the value's overflow (solid image). Discovery's
+   screenshots are not masked (no capability yet, so no redacted inputs): an open question in Step 16.
 2. **The artifact input schema has no non-empty / min-length constraint.** `TypedParamSchema` is
    `{name, type, required, description, redact}`, and `inputsToZodSchema` maps `string` to a plain
    `z.string()`. So `""` passes validation and reaches the browser. Measured (Step 4): an empty
@@ -101,6 +103,35 @@ Recorded as found; each names its planned fix or the step that owns it.
    up to 8 workers. A worker's gap between jobs is 9–28 ms at p50, about 0.5 % of a job. (This was with the cap at
    8, not the default 2; the gap is the poll plus the dequeue either way.)
 
+## Fleet Step 16: hardening (2026-12-13/14)
+
+Branch `feat/day4-16-hardening`. The plan: `docs/plans/step-16.md`. D81–D86; D85 records the reviewer's scope changes
+(the evidence diet dropped, lookup 1.3.0 deferred, a repo tidy in Step 17).
+- **Screenshots are masked** (D81, limitation 1 above). `runReplay` passes the values of the capability's
+  `redact: true` inputs to `WebSurface.launch({ maskValues })`; nothing else needs to opt in. A screenshot that could
+  not be shown masked is a solid magenta PNG, and the run's `result` entry then carries `screenshotFullMasks`. A
+  new capability that shows a credential must mark that input `redact: true`, or its value is not masked.
+- **Pixel tests decode PNGs in Chromium** (`src/testing/pngPixels.ts`, `countColour`); no image library was added.
+  `src/surface/mask.test.ts` is a browser-project file (`vitest.browser-files.ts`).
+- **Mutant 18** drops the mask list; CI's `mutation-check` job now installs Chromium to catch it.
+- **Images are pinned by digest** (D82): the Dockerfile's `PLAYWRIGHT_DIGEST`, and `postgres:17@sha256:…` in Compose
+  and every CI service container, all the same. `npm run check:playwright-pin` checks the pins offline (CI);
+  `npm run check:playwright-pin -- --online` also asks the registry whether each tag still points at its pin. The
+  `postgres:17` tag has moved since the pin; adopting the newer image is a reviewed upgrade step, not a pin refresh.
+- **The replica** (D83): every worker span carries `replica` = the container's hostname, set by the process; no
+  caller can set it (`PROCESS_SPAN_ATTRIBUTES` in `src/telemetry/names.ts`).
+- **knip** (D84) is run, not installed:
+  `npm exec --yes --before=<today − 7 days> --package=knip@<version> -- knip --no-progress`, with `knip.json`. It
+  finds 0 unused files and 0 unused dependencies. The 15 exports and 32 types it still reports are kept on purpose
+  (Zod schemas and the types in exported signatures; the list with reasons is
+  `evidence/step-16/knip/kept-types.txt` and D84).
+- **The flake** (D86, `evidence/step-16/flakes.md`): `src/cli/breaker.db.test.ts`'s status test pinned the cooldown
+  column to `4\d s`, a wall-clock countdown that slow CLI start-up under load pushed to `39 s`. Fixed by bounding it by
+  the measured elapsed time. Every test run of the step keeps its full log in `evidence/step-16/test-logs/`
+  (`scripts/npm-test-log.ps1 -Log <file> [-Script test:fast]`).
+- **`npm run clone-size -- --out <dir>`** measures a fresh clone (`.git`, the checkout, `evidence/`, distinct blobs).
+  It was the reason the evidence diet was dropped (D85).
+
 ## Fleet Step 15: the load test (2026-12-13/14)
 
 Branch `feat/day4-15-load`. The plan: `docs/plans/step-15.md`. D79 (the method), D80 (the finding), and an
@@ -124,7 +155,8 @@ amendment to D9 (8 workers ran too).
   - the bank, Postgres, the API and the dequeue are all far from their limits;
   - 230 MiB per worker and no OOM at 8, so D9's memory worry does not bind without the telemetry stack.
 - **The laptop drifts under sustained load.** The first ~20 minutes ran about 25 % faster at 4–8 workers, at less CPU
-  time per job. That is likely the processor clock, which was not recorded. Before anyone compares a new throughput
+  time per job. That is likely thermal throttling, not measured: the processor clock was not recorded (the reviewer
+  chose not to add clock recording, D80's amendment). Before anyone compares a new throughput
   number with these, run the full interleaved matrix, not a single run; a single run can land anywhere in 61–97 at
   4 workers.
 - **`summary.md` has a run-by-run table** with the VM's CPU-seconds per job. It is the quickest way to see drift.
