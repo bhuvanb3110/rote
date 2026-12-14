@@ -99,6 +99,55 @@ Recorded as found; each names its planned fix or the step that owns it.
    empty and poll again. Correctness is unaffected (the cap is never exceeded); the cost is one poll
    interval. The Day-3 load test measures whether it matters.
 
+## Fleet Step 14: the circuit breaker per (capability, tenant) (2026-12-12/13)
+
+Branch `feat/day4-14-breaker`. The plan and the reviewer's nine decisions: `docs/plans/step-14.md`. D74–D77, plus
+amendments to D65, D69 and D71, and a note on D18.
+- **Tenant overrides changed and re-approved** (D77): tenant-c for `transfer`, `member-lookup` and
+  `transfer-history-lookup`, and tenant-b for `member-lookup` (it scored 0.667). Each moves the strategy that resolves
+  there to the front. Every tenant's run now scores 1 (`evidence/step-14/tenant-confidence/`). **A new override that
+  reorders strategies needs a re-approval** (D30's digest), and the browser test `src/tenant/tenantConfidence.test.ts`
+  pins each tenant's confidence.
+- **Migration `0010_breaker.sql`** keys `breakers` by `(capability_id, tenant_id)` and adds `breaker_events` (with a
+  `note`, required exactly for `operator`). It was amended once before it was ever applied (the note); from now on it
+  is forward-only like the rest. `TRUNCATE jobs … CASCADE` also empties `breakers` and `breaker_events` (both
+  reference `jobs`); the harnesses and `src/queue/testDb.ts` name them explicitly anyway.
+- **The pure machine is `src/fleet/breaker.ts`;** the SQL is `src/queue/breaker.ts`. **A change to either needs the
+  other and the model-vs-real test** (`src/fleet/breakerModelVsReal.db.test.ts`), which compares rows, events and
+  `DISPATCHABLE_SQL` vs `dispatchable` per job. It resets with `DELETE`, not `TRUNCATE` (TRUNCATE made it swing from
+  15 s to 145 s on the laptop; cause not proven).
+- **`breakerSignalFor` is the one place a job outcome becomes a signal.** A new outcome or state must be placed there
+  (success, failure or none); its unit test covers every `JobOutcome` shape.
+- **T4 and T5 take `breaker?`** (additive). Without it nothing is recorded, which is how every pre-Step-14 test still
+  runs unchanged. The worker passes it unless `ROTE_BREAKER=off`.
+- **The recovery sweep also runs `sweepLostProbes`** when the worker has a breaker config.
+- **A probe cannot loop forever** (the reviewer's addition; D76): its own deaths hit the crash cap and the sweep
+  reopens the breaker; reconcile only claims terminal jobs, which are never a live probe, so D59's cap covers a
+  probe's reconcile unchanged. **The breaker never gates verify or reconcile; keep it that way.**
+- **Span marks:** `breaker_probe` / `breaker.probe` on `job.dequeue`; `breaker_transition` / `breaker.opened` /
+  `breaker.closed` on `job.attempt` (not `job.complete`: D69 amendment).
+- **API gauges** (`src/telemetry/apiGauges.ts`): four new `rote_breaker_*` series with `{capability, tenant}`; the API
+  warns, never stops, on a bad `ROTE_BREAKER_MIN_SAMPLES`.
+- **The dashboard has 16 panels now** (the breaker row at the bottom). `observability-proof` waits for at least 13
+  headers and `breaker-demo` for 16.
+- **The mock bank's `/control/ui-break/:mode?tenant=`** (off, hard, drift) is reset by `chaos`, the worker test env and
+  the HTTP tests. **A new harness that drives the bank must reset it too.**
+- **`rote breaker status|close`** (`npm run breaker -- …`). `status` exits 1 when any breaker is not closed.
+- **Chaos:** the standard family fails on any open; the bank-fault families require open → half_open → closed and a
+  closed end (`src/chaos/families.ts`, `judgeBreakers`). `summary.json` has `breaker { opens, events, final }`.
+- **`npm run breaker-demo -- --mode hard|drift [--no-breaker] [--screenshot] --out <dir>`**: about 6–8 minutes, the
+  stack stopped at the end. Its judge is `src/chaos/breakerJudge.ts`.
+- **Mutant 17** (`17-half-open-admits-any-job.patch`): the mutation check's target is 17/17.
+- **Running the demo:**
+  - In `hard` and `drift` the break has no fixed length: it goes off once one probe has failed, at about the open plus
+    the 60 s cooldown plus the probe's run (74.0 s and 72.6 s here).
+  - The counterfactual must be given the measured length (`--break-for 74s`, against a 90 s default), or the two runs
+    compare different breaks.
+  - A `bank-fault` chaos run opens all three `transfer` breakers (the outage is bank-wide), so a bank-fault run with
+    fewer than 3 opens is worth a look, not a failure.
+  - The proof (all on `667d497`): `npm test` 974/974 four times; chaos standard and bank-fault-kills at seed 14; the
+    three demo runs; the matrix 23/23; mutation 17/17. Everything is in `evidence/step-14/`.
+
 ## The README rewrite: three topic docs, the link check (2026-12-09)
 
 Branch `docs/readme`, before Day 4. D73. Docs only, plus `scripts/check-links.ts`.

@@ -636,3 +636,51 @@ The check's target becomes 17/17.
    the breaker (`probe_lost`) instead of closing it. This is conservative: one more cooldown.
 7. **The standard chaos family now fails on any breaker open.** Is that the right strictness, or should an open only
    be reported?
+
+## Built (2026-12-12/13)
+
+| Commit | What | Proof before commit |
+| --- | --- | --- |
+| (`main`, `862cb67`) | baseline | — |
+| `1867bf0`, `235b72f`, `904d431` | the 13c decisions, the roadmap and this plan, the reviewer decisions | (docs) |
+| `0d16908` | 1: the two stale README pointers | `test:fast` |
+| `ef68e00` | 2: the tenant overrides and their re-approval, the evidence script, the per-tenant confidence test | `npm test` |
+| `2b974c1` | 3: `0010_breaker.sql` and the schema tests | `npm test` |
+| `cc80a13` | 4: `breaker.ts`, its unit and property tests | `npm test` |
+| `dbc0d84` | 5: the always-on confidence (D65 amendment) | `npm test` |
+| `e0aa801` | 6: the dequeue predicate and probe claim, the dequeue tests, model-vs-real | `npm test` |
+| `2da9ebd` | 7: T4/T5 signals, the lost-probe sweep, the config, `breaker.db.test.ts`, `breakerProbe.db.test.ts` | `npm test` |
+| `4b020c6` | 8: `rote breaker status|close` | `npm test` |
+| `422b508` | 9: gauges, span marks, dashboard panels, the config test | `npm test` |
+| `d0e54fc` | 10: `/control/ui-break` | `npm test` |
+| `a0c3ccc` | 11: chaos breaker rules, summary fields, `breaker-demo` and its judge | `npm test` |
+| `c9cb5dd` | 12: mutant 17 | `test:fast`; the full run below before it was pushed |
+| `667d497` | fix: the state timeline's value mappings read closed / half-open / open | `test:fast`; the full run below before it was pushed |
+| (docs commit) | D74–D77, the amendments, the D18 note, `FLEET_DESIGN`, `OPERATING`, README, REPO_NOTES, this section | `check:links` |
+| (evidence) | `evidence/step-14/` | — |
+
+Commits 2–11 were tested in the second worktree before each commit, as section 9 says. Those per-commit logs were not
+kept as files, so their counts are not quoted here. The runs below were kept, all on `667d497`:
+- `npm test`: 91 files, 974/974, once before the push (`npm-test-667d497-prepush.txt`) and ×3 at the end
+  (`npm-test-final-{1,2,3}.txt`). No flake.
+- `typecheck`, `tsc -p tsconfig.json --noEmit`, `check:links`, `npm audit` (0): `static-checks.txt`.
+- The crash matrix at 5 s / 2 s: 23/23. The mutation check: 17/17.
+- Chaos: `standard` seed 14, 100 jobs, `--observability`: PASS, 0 opens, 15 orphan spans all explained.
+  `bank-fault-kills` seed 14: PASS, all three `transfer` breakers open → half_open → closed, 100/100 succeeded.
+- The demo: `hard` PASS (5 failed attempts to the first open, 6 in all, 0 failed jobs, with the Grafana screenshot);
+  `hard --no-breaker --break-for 74s` recorded (75 failed attempts, 16 failed jobs); `drift` PASS (opened on
+  `low_confidence`, rolling 0.783, 0 failed attempts).
+
+**Off-plan:**
+- **The span marks are on `job.attempt`, not `job.complete`** (D69 amendment): a requeue and T5 emit no
+  `job.complete`, and those are the writes that open a breaker. The transition is written `from-to:reason`, because
+  attribute strings allow only `[A-Za-z0-9_.:-]`.
+- **Tenant-b's `member-lookup` also got an override** (it scored 0.667), so every (capability, tenant) scores 1 (D77).
+- **`breaker_events.note`**, for the operator's reason, was added to 0010 before it was ever applied (D74).
+- **`drift` changes only the transfer pages,** so tenant-b's `member-lookup` stays a control in the judge.
+- **The model-vs-real test resets with `DELETE`** (D74, "Also decided while building").
+- **The reviewer's D59 question** (a probe can never loop forever): already true, recorded in D76 with its three
+  bounds. No code change.
+- **`667d497`**: the first demo's screenshot labelled the state timeline's bands "< 1" and "2+" (with colour mode
+  "thresholds", Grafana rebuilds the mappings from the thresholds). Colour mode "fixed" keeps the value mappings, and
+  the config test now requires the three state texts. The committed hard-mode evidence is the rerun on `667d497`.
