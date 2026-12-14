@@ -16,7 +16,7 @@ import { evaluateCheckpoint } from "../replay/checkpoint.js";
 import { isKnownSensitiveField } from "./fieldHints.js";
 import { resolveGoalConfig, type GoalConfig } from "./goals.js";
 import { compileCapability } from "./compile.js";
-import type { DiscoveryOptions, DiscoveryOutcome, RecordedOutput, RecordedStep } from "./types.js";
+import type { DiscoveryCredentials, DiscoveryModelClient, DiscoveryOptions, DiscoveryOutcome, RecordedOutput, RecordedStep } from "./types.js";
 
 const DEFAULT_MODEL = process.env.ANTHROPIC_MODEL ?? "claude-opus-5";
 const DEFAULT_MAX_STEPS = 24;
@@ -24,7 +24,18 @@ const DEFAULT_TIMEOUT_MS = 5 * 60 * 1000;
 const MAX_CONSECUTIVE_FAILURES = 3;
 const APP_ID = "great-plains-cu-backoffice";
 
-function buildSystemPrompt(goal: GoalConfig, entryUrl: string, origin: string): string {
+/** The mock bank's login, which the system prompt hard-coded before D87. */
+export const DEFAULT_DISCOVERY_CREDENTIALS: DiscoveryCredentials = { username: "operator", password: "operator" };
+
+/**
+ * The values discovery's screenshots must never show (D87): the credentials it is given, both of them, from its
+ * first screenshot on. WebSurface masks them with D81's code, failing closed to a solid image.
+ */
+export function discoveryMaskValues(credentials: DiscoveryCredentials): string[] {
+  return [credentials.username, credentials.password];
+}
+
+function buildSystemPrompt(goal: GoalConfig, entryUrl: string, origin: string, credentials: DiscoveryCredentials): string {
   return [
     "You are a UI discovery agent. Complete the GOAL below by operating a legacy web",
     "back-office application one step at a time, using the provided tools. You cannot see",
@@ -44,8 +55,8 @@ function buildSystemPrompt(goal: GoalConfig, entryUrl: string, origin: string): 
     "  a confidence between 0 and 1.",
     '- Give a short "intent" with every action: one sentence on WHY, not a transcript of',
     "  your reasoning.",
-    '- If you land on a login screen, log in with username "operator" and password',
-    '  "operator" -- mark the password value redact: true.',
+    `- If you land on a login screen, log in with username ${JSON.stringify(credentials.username)} and password`,
+    `  ${JSON.stringify(credentials.password)} -- mark the password value redact: true.`,
     "- After an action that should produce a specific, checkable next state, call",
     "  assert_checkpoint to confirm it happened before continuing.",
     "- When you read a value the goal asked you to capture, call emit_output with a short",
@@ -75,9 +86,10 @@ function summarizeObservation(observation: {
 
 export async function runDiscovery(options: DiscoveryOptions): Promise<DiscoveryOutcome> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
+  if (!options.client && !apiKey) {
     throw new Error("ANTHROPIC_API_KEY is not set (checked process.env after loading .env).");
   }
+  const credentials = options.credentials ?? DEFAULT_DISCOVERY_CREDENTIALS;
   const goal = resolveGoalConfig(options.goal);
   const model = options.model ?? DEFAULT_MODEL;
   const maxSteps = options.maxSteps ?? DEFAULT_MAX_STEPS;
@@ -89,8 +101,8 @@ export async function runDiscovery(options: DiscoveryOptions): Promise<Discovery
   const evidence = await EvidenceRecorder.create(options.evidenceBaseDir ?? defaultEvidenceBaseDir(), runId);
   const artifactsDir = options.artifactsDir ?? "artifacts";
 
-  const client = new Anthropic({ apiKey });
-  const surface = await WebSurface.launch({ headless: options.headless ?? false });
+  const client: DiscoveryModelClient = options.client ?? new Anthropic({ apiKey });
+  const surface = await WebSurface.launch({ headless: options.headless ?? false, maskValues: discoveryMaskValues(credentials) });
 
   const steps: RecordedStep[] = [];
   const outputs: RecordedOutput[] = [];
@@ -100,7 +112,7 @@ export async function runDiscovery(options: DiscoveryOptions): Promise<Discovery
   let stepIdCounter = 0;
   const nextStepId = () => `step-${String((stepIdCounter += 1)).padStart(2, "0")}`;
 
-  const systemPrompt = buildSystemPrompt(goal, options.entryUrl, origin);
+  const systemPrompt = buildSystemPrompt(goal, options.entryUrl, origin, credentials);
   const messages: Anthropic.MessageParam[] = [];
 
   let closed = false;
@@ -114,10 +126,12 @@ export async function runDiscovery(options: DiscoveryOptions): Promise<Discovery
   async function finish(
     result: { status: "success" } | { status: "needs_human" | "failure"; reason: string },
   ): Promise<DiscoveryOutcome> {
+    // screenshotFullMasks: screenshots replaced by a solid image (D81's fail-closed gate); only when there were any.
+    const screenshotFullMasks = surface.screenshotFullMasks > 0 ? surface.screenshotFullMasks : undefined;
     await evidence.append({
       turn: -1,
       kind: "action",
-      detail: { finalStatus: result.status, reason: "reason" in result ? result.reason : undefined },
+      detail: { finalStatus: result.status, reason: "reason" in result ? result.reason : undefined, screenshotFullMasks },
     });
     await closeSurface();
 

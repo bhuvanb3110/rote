@@ -18,6 +18,7 @@
 // longer exists, or a file that starts the bank on :4100 is outside BANK_PORT_TEST_FILES.
 export const BROWSER_TEST_FILES = [
   "mock-app/transfer.browser.test.ts",
+  "src/agent/discoverMask.test.ts",
   "src/catalog/catalog.test.ts",
   "src/catalog/invoke.test.ts",
   "src/replay/confidenceGate.test.ts",
