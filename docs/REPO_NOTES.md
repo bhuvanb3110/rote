@@ -97,7 +97,38 @@ Recorded as found; each names its planned fix or the step that owns it.
 7. **With one hot tenant, a dequeuer can return `null` while a slot is free** (D18, Step 5). It skips
    a tenant whose row another dequeuer holds (`SKIP LOCKED`), so in a burst some dequeuers come back
    empty and poll again. Correctness is unaffected (the cap is never exceeded); the cost is one poll
-   interval. The Day-3 load test measures whether it matters.
+   interval. ~~The Day-3 load test measures whether it matters.~~ **Measured in Step 15 (D80):** it does not, at
+   up to 8 workers. A worker's gap between jobs is 9–28 ms at p50, about 0.5 % of a job. (This was with the cap at
+   8, not the default 2; the gap is the poll plus the dequeue either way.)
+
+## Fleet Step 15: the load test (2026-12-13/14)
+
+Branch `feat/day4-15-load`. The plan: `docs/plans/step-15.md`. D79 (the method), D80 (the finding), and an
+amendment to D9 (8 workers ran too).
+- **The per-bank cap is a column, not an env variable:** `tenants.max_concurrent` (D18, default 2). `load-run.ts` sets
+  it to 8 for a run and restores the values it found, and `run.json` records both. Anything else that changes it must
+  restore it too.
+- **Commands.**
+  - `npm run load-test -- --out <dir>` runs the whole matrix: about 65 minutes, resumable. `--rerun <id>` reruns
+    one run.
+  - `npm run load-run` runs one run.
+  - `npm run load-report -- --out <dir>` rewrites `summary.md`, `summary.json` and `throughput.svg` from the run
+    folders alone.
+- **The matrix refuses a dirty tree, and stops if a run's stamp changes.** Touch no tracked file while it runs (edit
+  docs in a scratch folder). The first matrix was discarded for that
+  (`evidence/load-test/discarded-first-matrix/README.md`).
+- **The result** (D80, `evidence/load-test/summary.md`):
+  - medians of 33.4, 56.3, 74.7, 77.4 and 79.2 jobs/min at 1, 2, 4, 6 and 8 workers;
+  - **CPU-bound past 4 workers.** The host has 4 cores and 8 threads (`cpu-topology.txt`), and a worker uses about
+    1.2 CPUs;
+  - the bank, Postgres, the API and the dequeue are all far from their limits;
+  - 230 MiB per worker and no OOM at 8, so D9's memory worry does not bind without the telemetry stack.
+- **The laptop drifts under sustained load.** The first ~20 minutes ran about 25 % faster at 4–8 workers, at less CPU
+  time per job. That is likely the processor clock, which was not recorded. Before anyone compares a new throughput
+  number with these, run the full interleaved matrix, not a single run; a single run can land anywhere in 61–97 at
+  4 workers.
+- **`summary.md` has a run-by-run table** with the VM's CPU-seconds per job. It is the quickest way to see drift.
+- **The suite never runs while a fleet is up.** `load-test` stops everything but Postgres at the end and on Ctrl-C.
 
 ## Fleet Step 14: the circuit breaker per (capability, tenant) (2026-12-12/13)
 

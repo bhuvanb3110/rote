@@ -1,0 +1,3022 @@
+{
+  "jobs": 200,
+  "ledgerRows": 200,
+  "drainTimedOut": false,
+  "byState": {
+    "succeeded": 200
+  },
+  "counts": {
+    "ok": 200,
+    "DUPLICATE": 0,
+    "MISSING_COMMIT": 0,
+    "UNRECORDED_COMMIT": 0,
+    "MISMATCH": 0,
+    "LOST": 0,
+    "PENDING": 0,
+    "ORPHAN": 0
+  },
+  "findings": [
+    {
+      "jobId": "e999f1a3-52fe-4048-896a-1c42f63d394f",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-e999f1a3-52fe-4048-896a-1c42f63d394f",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000002"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000002), confirmationRef matches"
+    },
+    {
+      "jobId": "9472d03c-1a9c-49d0-8c9a-d4e618d2f74c",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-9472d03c-1a9c-49d0-8c9a-d4e618d2f74c",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000001"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000001), confirmationRef matches"
+    },
+    {
+      "jobId": "e28f1510-88da-4326-a7c4-4dde63e40161",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-e28f1510-88da-4326-a7c4-4dde63e40161",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000004"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000004), confirmationRef matches"
+    },
+    {
+      "jobId": "0dfee0c9-c1c0-415c-bd6a-43df8c529418",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-0dfee0c9-c1c0-415c-bd6a-43df8c529418",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000003"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000003), confirmationRef matches"
+    },
+    {
+      "jobId": "d80d5d68-ab04-422a-a6fe-dc80a574e3b0",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-d80d5d68-ab04-422a-a6fe-dc80a574e3b0",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000008"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000008), confirmationRef matches"
+    },
+    {
+      "jobId": "2ef66f43-09b7-43fe-ad06-f6c26302cea3",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-2ef66f43-09b7-43fe-ad06-f6c26302cea3",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000005"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000005), confirmationRef matches"
+    },
+    {
+      "jobId": "11e1e8ad-f72f-4301-a73b-d80160094b07",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-11e1e8ad-f72f-4301-a73b-d80160094b07",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000007"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000007), confirmationRef matches"
+    },
+    {
+      "jobId": "bdfe959f-aca4-4eea-96d2-1c9928446d1e",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-bdfe959f-aca4-4eea-96d2-1c9928446d1e",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000006"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000006), confirmationRef matches"
+    },
+    {
+      "jobId": "c9e74880-61aa-46b4-91f6-a315d98d6342",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-c9e74880-61aa-46b4-91f6-a315d98d6342",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000009"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000009), confirmationRef matches"
+    },
+    {
+      "jobId": "71865c8b-6a8a-4b43-b7f8-d5eb94d35361",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-71865c8b-6a8a-4b43-b7f8-d5eb94d35361",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000010"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000010), confirmationRef matches"
+    },
+    {
+      "jobId": "ed9acbe2-7471-4ce7-a1a1-b665a89bef24",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-ed9acbe2-7471-4ce7-a1a1-b665a89bef24",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000011"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000011), confirmationRef matches"
+    },
+    {
+      "jobId": "e5395df6-1372-486d-880e-42eaea7cf183",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-e5395df6-1372-486d-880e-42eaea7cf183",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000012"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000012), confirmationRef matches"
+    },
+    {
+      "jobId": "731bdd02-96ac-4dc9-828e-c9e7a2169ded",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-731bdd02-96ac-4dc9-828e-c9e7a2169ded",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000013"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000013), confirmationRef matches"
+    },
+    {
+      "jobId": "315983e3-8741-404d-82cf-46649e8ee5ad",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-315983e3-8741-404d-82cf-46649e8ee5ad",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000014"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000014), confirmationRef matches"
+    },
+    {
+      "jobId": "582c538f-e0db-4d0a-965a-9bb7b7ae1d6e",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-582c538f-e0db-4d0a-965a-9bb7b7ae1d6e",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000015"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000015), confirmationRef matches"
+    },
+    {
+      "jobId": "99c61c9f-3b97-4dab-b2ab-e8f4600d5ddd",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-99c61c9f-3b97-4dab-b2ab-e8f4600d5ddd",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000016"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000016), confirmationRef matches"
+    },
+    {
+      "jobId": "e8e0b247-e417-412f-b998-870d73830918",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-e8e0b247-e417-412f-b998-870d73830918",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000018"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000018), confirmationRef matches"
+    },
+    {
+      "jobId": "67dd310c-e3d8-4523-9607-4f5b3ca5a664",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-67dd310c-e3d8-4523-9607-4f5b3ca5a664",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000017"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000017), confirmationRef matches"
+    },
+    {
+      "jobId": "5d638080-c4a5-4422-9083-23575bb207a6",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-5d638080-c4a5-4422-9083-23575bb207a6",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000020"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000020), confirmationRef matches"
+    },
+    {
+      "jobId": "45cafa04-c42a-412b-adc4-b722ba47450b",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-45cafa04-c42a-412b-adc4-b722ba47450b",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000019"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000019), confirmationRef matches"
+    },
+    {
+      "jobId": "0bad4c55-bdbb-4080-9bac-20405ef56281",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-0bad4c55-bdbb-4080-9bac-20405ef56281",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000021"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000021), confirmationRef matches"
+    },
+    {
+      "jobId": "5978c382-69b1-478e-b325-fe728195ccd2",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-5978c382-69b1-478e-b325-fe728195ccd2",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000022"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000022), confirmationRef matches"
+    },
+    {
+      "jobId": "e94522d3-54a1-48f6-9d5e-750d7dcbc37f",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-e94522d3-54a1-48f6-9d5e-750d7dcbc37f",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000024"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000024), confirmationRef matches"
+    },
+    {
+      "jobId": "620783a6-2f43-4354-a1ff-d4d5b94b41b6",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-620783a6-2f43-4354-a1ff-d4d5b94b41b6",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000023"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000023), confirmationRef matches"
+    },
+    {
+      "jobId": "269f784a-4037-4e8a-b04a-6af51cce7751",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-269f784a-4037-4e8a-b04a-6af51cce7751",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000025"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000025), confirmationRef matches"
+    },
+    {
+      "jobId": "3de37161-4df5-4d98-a6f2-f8fcaeafa090",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-3de37161-4df5-4d98-a6f2-f8fcaeafa090",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000026"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000026), confirmationRef matches"
+    },
+    {
+      "jobId": "a22cbeaa-aa74-4cf8-8ec2-ab1a5c0d23e8",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-a22cbeaa-aa74-4cf8-8ec2-ab1a5c0d23e8",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000028"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000028), confirmationRef matches"
+    },
+    {
+      "jobId": "587dc013-b112-42c2-a98c-39577eabb721",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-587dc013-b112-42c2-a98c-39577eabb721",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000027"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000027), confirmationRef matches"
+    },
+    {
+      "jobId": "680c758c-136f-4bb6-aaf2-2c85fd3f6793",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-680c758c-136f-4bb6-aaf2-2c85fd3f6793",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000029"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000029), confirmationRef matches"
+    },
+    {
+      "jobId": "2158c89e-2b6b-4834-9234-ad214da86f4d",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-2158c89e-2b6b-4834-9234-ad214da86f4d",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000030"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000030), confirmationRef matches"
+    },
+    {
+      "jobId": "620ebf44-6717-48f0-9db9-10b2edc4708e",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-620ebf44-6717-48f0-9db9-10b2edc4708e",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000031"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000031), confirmationRef matches"
+    },
+    {
+      "jobId": "c4f8588b-4ff3-41f9-afac-8f977b6e3db7",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-c4f8588b-4ff3-41f9-afac-8f977b6e3db7",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000032"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000032), confirmationRef matches"
+    },
+    {
+      "jobId": "cbdbe55a-5283-45fa-b58a-708bda2f1cd1",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-cbdbe55a-5283-45fa-b58a-708bda2f1cd1",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000033"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000033), confirmationRef matches"
+    },
+    {
+      "jobId": "32d09b7e-d358-45a7-9c5d-825f05361dbc",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-32d09b7e-d358-45a7-9c5d-825f05361dbc",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000034"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000034), confirmationRef matches"
+    },
+    {
+      "jobId": "7b7426e3-e4ba-4637-aed3-549fd50461f8",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-7b7426e3-e4ba-4637-aed3-549fd50461f8",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000035"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000035), confirmationRef matches"
+    },
+    {
+      "jobId": "a5709c85-e7e1-4d52-be4c-be67b66d9614",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-a5709c85-e7e1-4d52-be4c-be67b66d9614",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000036"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000036), confirmationRef matches"
+    },
+    {
+      "jobId": "2f122e3e-d275-4067-95a8-78ef0c76bc1a",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-2f122e3e-d275-4067-95a8-78ef0c76bc1a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000037"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000037), confirmationRef matches"
+    },
+    {
+      "jobId": "38994669-9e0c-46c3-b3e4-86aadab3df28",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-38994669-9e0c-46c3-b3e4-86aadab3df28",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000038"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000038), confirmationRef matches"
+    },
+    {
+      "jobId": "db5736d6-9593-4308-ace6-e7b0fcba9756",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-db5736d6-9593-4308-ace6-e7b0fcba9756",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000039"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000039), confirmationRef matches"
+    },
+    {
+      "jobId": "4cb395f6-9169-4d39-b680-806c8527d414",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-4cb395f6-9169-4d39-b680-806c8527d414",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000040"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000040), confirmationRef matches"
+    },
+    {
+      "jobId": "956ba303-7417-4c23-8cd8-565b94f667ab",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-956ba303-7417-4c23-8cd8-565b94f667ab",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000042"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000042), confirmationRef matches"
+    },
+    {
+      "jobId": "797b58af-5f2d-4095-be20-57d7f0bd8b4d",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-797b58af-5f2d-4095-be20-57d7f0bd8b4d",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000041"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000041), confirmationRef matches"
+    },
+    {
+      "jobId": "85aec217-343e-48e1-8c83-b15717603960",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-85aec217-343e-48e1-8c83-b15717603960",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000043"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000043), confirmationRef matches"
+    },
+    {
+      "jobId": "7be2e928-5f55-4429-9886-c6b458eece78",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-7be2e928-5f55-4429-9886-c6b458eece78",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000044"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000044), confirmationRef matches"
+    },
+    {
+      "jobId": "b6cb02e4-8de9-46c8-ae4f-29d7e415785a",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-b6cb02e4-8de9-46c8-ae4f-29d7e415785a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000045"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000045), confirmationRef matches"
+    },
+    {
+      "jobId": "8b503b89-707f-4d09-970d-7bd2b71c4a8b",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-8b503b89-707f-4d09-970d-7bd2b71c4a8b",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000046"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000046), confirmationRef matches"
+    },
+    {
+      "jobId": "fca3e048-ea16-4b3f-9521-746306381a98",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-fca3e048-ea16-4b3f-9521-746306381a98",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000047"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000047), confirmationRef matches"
+    },
+    {
+      "jobId": "b6acbb07-c712-4db5-a019-eb60449bd7fd",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-b6acbb07-c712-4db5-a019-eb60449bd7fd",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000048"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000048), confirmationRef matches"
+    },
+    {
+      "jobId": "1884e8d9-d068-4358-bfb6-f494c6e9abc9",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-1884e8d9-d068-4358-bfb6-f494c6e9abc9",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000049"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000049), confirmationRef matches"
+    },
+    {
+      "jobId": "e1186203-4761-435a-b2c8-b8a90eea3a1f",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-e1186203-4761-435a-b2c8-b8a90eea3a1f",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000050"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000050), confirmationRef matches"
+    },
+    {
+      "jobId": "a0445c98-5b37-499f-9ec1-a741ef5dabc0",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-a0445c98-5b37-499f-9ec1-a741ef5dabc0",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000051"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000051), confirmationRef matches"
+    },
+    {
+      "jobId": "c3ed2892-9c45-499b-bc8a-bae5d76ea219",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-c3ed2892-9c45-499b-bc8a-bae5d76ea219",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000052"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000052), confirmationRef matches"
+    },
+    {
+      "jobId": "d048ad75-6823-4901-a66e-d20ddbf466fa",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-d048ad75-6823-4901-a66e-d20ddbf466fa",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000053"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000053), confirmationRef matches"
+    },
+    {
+      "jobId": "5ceb441f-c83f-43aa-807d-9a6716d19963",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-5ceb441f-c83f-43aa-807d-9a6716d19963",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000054"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000054), confirmationRef matches"
+    },
+    {
+      "jobId": "1000e346-7f63-444a-a417-aea8061b9472",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-1000e346-7f63-444a-a417-aea8061b9472",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000055"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000055), confirmationRef matches"
+    },
+    {
+      "jobId": "187a7b06-4e36-4767-9bea-89d6a56ccc76",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-187a7b06-4e36-4767-9bea-89d6a56ccc76",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000056"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000056), confirmationRef matches"
+    },
+    {
+      "jobId": "14b48fbe-0089-4e02-bde1-633236904318",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-14b48fbe-0089-4e02-bde1-633236904318",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000057"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000057), confirmationRef matches"
+    },
+    {
+      "jobId": "3ee3f499-0238-4574-854b-5ca176c046bb",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-3ee3f499-0238-4574-854b-5ca176c046bb",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000058"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000058), confirmationRef matches"
+    },
+    {
+      "jobId": "99117f35-b396-4bd6-b108-3cd74f94bff5",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-99117f35-b396-4bd6-b108-3cd74f94bff5",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000059"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000059), confirmationRef matches"
+    },
+    {
+      "jobId": "4996e028-0855-48b7-bf5c-a68f854a1aac",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-4996e028-0855-48b7-bf5c-a68f854a1aac",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000060"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000060), confirmationRef matches"
+    },
+    {
+      "jobId": "6856ea81-a15f-44bd-ba59-b0429d81e6ea",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-6856ea81-a15f-44bd-ba59-b0429d81e6ea",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000061"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000061), confirmationRef matches"
+    },
+    {
+      "jobId": "98a2457c-99b2-4673-a4dc-8e7ac5828be1",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-98a2457c-99b2-4673-a4dc-8e7ac5828be1",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000062"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000062), confirmationRef matches"
+    },
+    {
+      "jobId": "af6ec261-4ef9-4b4f-9ade-46f9a68587bc",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-af6ec261-4ef9-4b4f-9ade-46f9a68587bc",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000063"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000063), confirmationRef matches"
+    },
+    {
+      "jobId": "bb0cd9c6-d5cf-4b27-ab95-6eb2cfb840b0",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-bb0cd9c6-d5cf-4b27-ab95-6eb2cfb840b0",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000064"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000064), confirmationRef matches"
+    },
+    {
+      "jobId": "383f4553-79a8-4c74-9901-f871df84706a",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-383f4553-79a8-4c74-9901-f871df84706a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000065"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000065), confirmationRef matches"
+    },
+    {
+      "jobId": "c4cbfebe-5fce-4201-b4c8-840517cf5ee4",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-c4cbfebe-5fce-4201-b4c8-840517cf5ee4",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000066"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000066), confirmationRef matches"
+    },
+    {
+      "jobId": "0434cc57-e549-4d5a-b08c-f71adfeb0d7d",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-0434cc57-e549-4d5a-b08c-f71adfeb0d7d",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000067"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000067), confirmationRef matches"
+    },
+    {
+      "jobId": "9ff0d203-38e4-46f7-956e-36bb67880cf3",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-9ff0d203-38e4-46f7-956e-36bb67880cf3",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000068"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000068), confirmationRef matches"
+    },
+    {
+      "jobId": "ed6fd649-3384-417e-8eeb-74417b249510",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-ed6fd649-3384-417e-8eeb-74417b249510",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000069"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000069), confirmationRef matches"
+    },
+    {
+      "jobId": "5631089c-2901-4335-b62c-4d9bcdb9b908",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-5631089c-2901-4335-b62c-4d9bcdb9b908",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000070"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000070), confirmationRef matches"
+    },
+    {
+      "jobId": "ac494a85-5a26-486d-be8e-f8d00cda5a0c",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-ac494a85-5a26-486d-be8e-f8d00cda5a0c",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000071"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000071), confirmationRef matches"
+    },
+    {
+      "jobId": "30b9185f-6657-4359-859d-8f6490eea305",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-30b9185f-6657-4359-859d-8f6490eea305",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000072"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000072), confirmationRef matches"
+    },
+    {
+      "jobId": "e43309ef-c51a-4a94-8dbd-b18bea697600",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-e43309ef-c51a-4a94-8dbd-b18bea697600",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000073"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000073), confirmationRef matches"
+    },
+    {
+      "jobId": "68e871cd-f5c0-44cd-8af0-95f11816a71b",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-68e871cd-f5c0-44cd-8af0-95f11816a71b",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000074"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000074), confirmationRef matches"
+    },
+    {
+      "jobId": "1c38f49e-579d-4b0a-b7ab-e30e138b9950",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-1c38f49e-579d-4b0a-b7ab-e30e138b9950",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000075"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000075), confirmationRef matches"
+    },
+    {
+      "jobId": "92ef4a93-065d-46e9-a32b-af8b12956ad2",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-92ef4a93-065d-46e9-a32b-af8b12956ad2",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000076"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000076), confirmationRef matches"
+    },
+    {
+      "jobId": "477b45ac-d7ee-4be4-9147-2842ab528f20",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-477b45ac-d7ee-4be4-9147-2842ab528f20",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000079"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000079), confirmationRef matches"
+    },
+    {
+      "jobId": "5cbfc552-8c75-438c-9e08-a391280e1b23",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-5cbfc552-8c75-438c-9e08-a391280e1b23",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000077"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000077), confirmationRef matches"
+    },
+    {
+      "jobId": "b346e76d-1f44-4d2c-a7aa-3f0f704df76f",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-b346e76d-1f44-4d2c-a7aa-3f0f704df76f",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000078"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000078), confirmationRef matches"
+    },
+    {
+      "jobId": "2a631c9b-c593-4cb8-873b-2231366df672",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-2a631c9b-c593-4cb8-873b-2231366df672",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000080"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000080), confirmationRef matches"
+    },
+    {
+      "jobId": "90ec00e6-730e-4491-9569-fef65a01f56e",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-90ec00e6-730e-4491-9569-fef65a01f56e",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000081"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000081), confirmationRef matches"
+    },
+    {
+      "jobId": "4dc35ae6-891e-46eb-abf6-f4a96225e62b",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-4dc35ae6-891e-46eb-abf6-f4a96225e62b",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000083"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000083), confirmationRef matches"
+    },
+    {
+      "jobId": "bf86c52f-3df7-4c7c-bcc8-6b8852ef97dd",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-bf86c52f-3df7-4c7c-bcc8-6b8852ef97dd",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000082"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000082), confirmationRef matches"
+    },
+    {
+      "jobId": "67fb3210-e4e4-40c1-9a94-c11984c73302",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-67fb3210-e4e4-40c1-9a94-c11984c73302",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000084"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000084), confirmationRef matches"
+    },
+    {
+      "jobId": "07cf4ff6-8e74-466c-81a4-fbae5339781a",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-07cf4ff6-8e74-466c-81a4-fbae5339781a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000085"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000085), confirmationRef matches"
+    },
+    {
+      "jobId": "930a4751-bd5a-4723-82dd-955aec1786e7",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-930a4751-bd5a-4723-82dd-955aec1786e7",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000086"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000086), confirmationRef matches"
+    },
+    {
+      "jobId": "4acb90eb-68b8-4e2f-877a-d2668daebf70",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-4acb90eb-68b8-4e2f-877a-d2668daebf70",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000087"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000087), confirmationRef matches"
+    },
+    {
+      "jobId": "b1bfcf81-b845-4a59-bc7b-2f8d154ff3db",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-b1bfcf81-b845-4a59-bc7b-2f8d154ff3db",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000088"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000088), confirmationRef matches"
+    },
+    {
+      "jobId": "2ac4fa0c-09d2-4f84-b868-2e4446fa6bc5",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-2ac4fa0c-09d2-4f84-b868-2e4446fa6bc5",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000089"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000089), confirmationRef matches"
+    },
+    {
+      "jobId": "ef87abb4-7311-43ee-9a0c-99db0ad9e831",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-ef87abb4-7311-43ee-9a0c-99db0ad9e831",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000091"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000091), confirmationRef matches"
+    },
+    {
+      "jobId": "14380459-d7fe-45a4-84f2-6ec9eda98829",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-14380459-d7fe-45a4-84f2-6ec9eda98829",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000090"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000090), confirmationRef matches"
+    },
+    {
+      "jobId": "4b5a9cdb-98d2-4e8e-bc49-6609d943d670",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-4b5a9cdb-98d2-4e8e-bc49-6609d943d670",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000092"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000092), confirmationRef matches"
+    },
+    {
+      "jobId": "d7814485-13de-4ff4-9f5e-227f3973ade3",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-d7814485-13de-4ff4-9f5e-227f3973ade3",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000093"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000093), confirmationRef matches"
+    },
+    {
+      "jobId": "e5fdfd62-69f1-4367-9e19-9a6d247ca9fb",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-e5fdfd62-69f1-4367-9e19-9a6d247ca9fb",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000094"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000094), confirmationRef matches"
+    },
+    {
+      "jobId": "23ab2d67-7c84-47e7-ba9f-a2d4acb259ec",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-23ab2d67-7c84-47e7-ba9f-a2d4acb259ec",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000096"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000096), confirmationRef matches"
+    },
+    {
+      "jobId": "636813b9-c072-43e6-b34d-cdb5ac52e348",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-636813b9-c072-43e6-b34d-cdb5ac52e348",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000095"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000095), confirmationRef matches"
+    },
+    {
+      "jobId": "e3cbe2d0-1ae4-4382-877c-d01ab636d87f",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-e3cbe2d0-1ae4-4382-877c-d01ab636d87f",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000097"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000097), confirmationRef matches"
+    },
+    {
+      "jobId": "083ca0ba-c4a3-438d-9527-0e8bea620803",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-083ca0ba-c4a3-438d-9527-0e8bea620803",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000098"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000098), confirmationRef matches"
+    },
+    {
+      "jobId": "1f26216d-aacd-4485-8266-3477c91753dd",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-1f26216d-aacd-4485-8266-3477c91753dd",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000099"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000099), confirmationRef matches"
+    },
+    {
+      "jobId": "d9ab7f7a-b110-4018-bad2-5b0fe8fe2324",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-d9ab7f7a-b110-4018-bad2-5b0fe8fe2324",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000100"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000100), confirmationRef matches"
+    },
+    {
+      "jobId": "1b1c6f3a-b573-4a0e-a742-b899dd98a7f8",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-1b1c6f3a-b573-4a0e-a742-b899dd98a7f8",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000101"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000101), confirmationRef matches"
+    },
+    {
+      "jobId": "89b44ca3-7ece-4c8b-9f9e-fa718500957a",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-89b44ca3-7ece-4c8b-9f9e-fa718500957a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000102"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000102), confirmationRef matches"
+    },
+    {
+      "jobId": "cc4a1c76-171a-4d4f-8770-e23b2f46d24a",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-cc4a1c76-171a-4d4f-8770-e23b2f46d24a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000103"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000103), confirmationRef matches"
+    },
+    {
+      "jobId": "352f692c-bd9b-4c30-ad48-9bed7e03c170",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-352f692c-bd9b-4c30-ad48-9bed7e03c170",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000104"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000104), confirmationRef matches"
+    },
+    {
+      "jobId": "979cfe70-42b2-4026-a54d-717827026341",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-979cfe70-42b2-4026-a54d-717827026341",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000105"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000105), confirmationRef matches"
+    },
+    {
+      "jobId": "a987e1ee-1c7c-4bcd-8ec8-5ec79d9fe8b4",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-a987e1ee-1c7c-4bcd-8ec8-5ec79d9fe8b4",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000106"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000106), confirmationRef matches"
+    },
+    {
+      "jobId": "ef5402c4-fe7f-45cf-8f41-7c0d5ce6c10d",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-ef5402c4-fe7f-45cf-8f41-7c0d5ce6c10d",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000107"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000107), confirmationRef matches"
+    },
+    {
+      "jobId": "6826f9de-bf88-4793-b8a3-e46f3bf1010b",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-6826f9de-bf88-4793-b8a3-e46f3bf1010b",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000108"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000108), confirmationRef matches"
+    },
+    {
+      "jobId": "38a3f10f-d337-4aaf-9fcd-235e366104e5",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-38a3f10f-d337-4aaf-9fcd-235e366104e5",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000109"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000109), confirmationRef matches"
+    },
+    {
+      "jobId": "8d4e9d5d-630c-4f37-96b4-f55f170e8c9e",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-8d4e9d5d-630c-4f37-96b4-f55f170e8c9e",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000110"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000110), confirmationRef matches"
+    },
+    {
+      "jobId": "154122a4-aab4-487b-a786-4f0c1e39ba11",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-154122a4-aab4-487b-a786-4f0c1e39ba11",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000111"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000111), confirmationRef matches"
+    },
+    {
+      "jobId": "fdc1fd27-1828-4175-84ec-466261ae6a8f",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-fdc1fd27-1828-4175-84ec-466261ae6a8f",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000112"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000112), confirmationRef matches"
+    },
+    {
+      "jobId": "8136a3fd-5828-4aa8-b541-465e4ed75e0c",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-8136a3fd-5828-4aa8-b541-465e4ed75e0c",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000113"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000113), confirmationRef matches"
+    },
+    {
+      "jobId": "35054f57-faa1-41a5-91e0-e042c22e9019",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-35054f57-faa1-41a5-91e0-e042c22e9019",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000114"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000114), confirmationRef matches"
+    },
+    {
+      "jobId": "a403291b-f73a-431c-9ed6-00162a72a887",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-a403291b-f73a-431c-9ed6-00162a72a887",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000115"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000115), confirmationRef matches"
+    },
+    {
+      "jobId": "d6c2b233-4b7a-4e7e-b36e-770e646551d0",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-d6c2b233-4b7a-4e7e-b36e-770e646551d0",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000116"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000116), confirmationRef matches"
+    },
+    {
+      "jobId": "161d47c5-fab4-4c72-a914-2a0c9d14f89f",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-161d47c5-fab4-4c72-a914-2a0c9d14f89f",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000117"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000117), confirmationRef matches"
+    },
+    {
+      "jobId": "9c26a5d5-0c3f-4f0f-9774-3dcdef1f167e",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-9c26a5d5-0c3f-4f0f-9774-3dcdef1f167e",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000118"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000118), confirmationRef matches"
+    },
+    {
+      "jobId": "46dc5eed-4017-452c-8c5d-e857a69bc941",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-46dc5eed-4017-452c-8c5d-e857a69bc941",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000119"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000119), confirmationRef matches"
+    },
+    {
+      "jobId": "ac12a486-26e4-4b40-a90e-509d117e26b2",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-ac12a486-26e4-4b40-a90e-509d117e26b2",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000120"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000120), confirmationRef matches"
+    },
+    {
+      "jobId": "edb6a0bf-8e2e-4a66-ba8d-92e0ff36e5c2",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-edb6a0bf-8e2e-4a66-ba8d-92e0ff36e5c2",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000121"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000121), confirmationRef matches"
+    },
+    {
+      "jobId": "44ae8608-cb4f-4786-a186-93fa288804de",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-44ae8608-cb4f-4786-a186-93fa288804de",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000122"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000122), confirmationRef matches"
+    },
+    {
+      "jobId": "efac98fe-b0b0-41e4-bd86-96ca499f3a33",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-efac98fe-b0b0-41e4-bd86-96ca499f3a33",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000124"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000124), confirmationRef matches"
+    },
+    {
+      "jobId": "3151555a-214c-4979-836f-a65697fdc481",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-3151555a-214c-4979-836f-a65697fdc481",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000123"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000123), confirmationRef matches"
+    },
+    {
+      "jobId": "be989453-13f2-40c1-90eb-b47c0f26516c",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-be989453-13f2-40c1-90eb-b47c0f26516c",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000125"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000125), confirmationRef matches"
+    },
+    {
+      "jobId": "d52d713b-0f41-4d07-b208-a2a4cb34f097",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-d52d713b-0f41-4d07-b208-a2a4cb34f097",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000126"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000126), confirmationRef matches"
+    },
+    {
+      "jobId": "cb0bf78c-33e1-450f-aba4-97727ba3423c",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-cb0bf78c-33e1-450f-aba4-97727ba3423c",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000127"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000127), confirmationRef matches"
+    },
+    {
+      "jobId": "90aee172-06b6-41b2-a8a6-b1de1d76e476",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-90aee172-06b6-41b2-a8a6-b1de1d76e476",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000128"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000128), confirmationRef matches"
+    },
+    {
+      "jobId": "616d1397-2bed-4c33-b114-dcc478e03bcb",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-616d1397-2bed-4c33-b114-dcc478e03bcb",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000130"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000130), confirmationRef matches"
+    },
+    {
+      "jobId": "713712fc-4602-4b39-96cb-14dc6c23bba0",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-713712fc-4602-4b39-96cb-14dc6c23bba0",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000129"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000129), confirmationRef matches"
+    },
+    {
+      "jobId": "8def4ca5-72a6-4afd-9436-239cd255b06a",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-8def4ca5-72a6-4afd-9436-239cd255b06a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000131"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000131), confirmationRef matches"
+    },
+    {
+      "jobId": "be2b5d53-af03-4ca4-9b56-398ef83835f4",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-be2b5d53-af03-4ca4-9b56-398ef83835f4",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000132"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000132), confirmationRef matches"
+    },
+    {
+      "jobId": "92981bab-d13e-4068-aab4-c52697804c00",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-92981bab-d13e-4068-aab4-c52697804c00",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000134"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000134), confirmationRef matches"
+    },
+    {
+      "jobId": "159aa4c4-f193-4f0e-8046-fa35ae3cc984",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-159aa4c4-f193-4f0e-8046-fa35ae3cc984",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000133"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000133), confirmationRef matches"
+    },
+    {
+      "jobId": "841ef406-f4fb-4cfc-b67b-33cb2f479d9a",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-841ef406-f4fb-4cfc-b67b-33cb2f479d9a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000135"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000135), confirmationRef matches"
+    },
+    {
+      "jobId": "91b40c6a-da69-4341-affd-2845c3086f95",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-91b40c6a-da69-4341-affd-2845c3086f95",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000136"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000136), confirmationRef matches"
+    },
+    {
+      "jobId": "ca6199e7-d180-4966-9a73-4a479c113d1c",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-ca6199e7-d180-4966-9a73-4a479c113d1c",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000138"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000138), confirmationRef matches"
+    },
+    {
+      "jobId": "5bd10889-6a97-41b0-87c8-96d863f1c84a",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-5bd10889-6a97-41b0-87c8-96d863f1c84a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000137"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000137), confirmationRef matches"
+    },
+    {
+      "jobId": "54cff7ac-5a62-450d-a621-66bfe3e174f0",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-54cff7ac-5a62-450d-a621-66bfe3e174f0",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000139"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000139), confirmationRef matches"
+    },
+    {
+      "jobId": "0234dd35-14c4-4b6d-b177-3864bf2da99d",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-0234dd35-14c4-4b6d-b177-3864bf2da99d",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000140"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000140), confirmationRef matches"
+    },
+    {
+      "jobId": "1d65889e-dc59-4035-a074-79a286dc100a",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-1d65889e-dc59-4035-a074-79a286dc100a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000141"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000141), confirmationRef matches"
+    },
+    {
+      "jobId": "1090d480-e22f-4d17-bab1-070e1f4fb3c0",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-1090d480-e22f-4d17-bab1-070e1f4fb3c0",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000142"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000142), confirmationRef matches"
+    },
+    {
+      "jobId": "9ba5431c-a650-4354-8642-f085b5a3f421",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-9ba5431c-a650-4354-8642-f085b5a3f421",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000143"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000143), confirmationRef matches"
+    },
+    {
+      "jobId": "cecb8949-a94d-4c1c-98e1-81776e12d065",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-cecb8949-a94d-4c1c-98e1-81776e12d065",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000144"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000144), confirmationRef matches"
+    },
+    {
+      "jobId": "b3b78d4f-4eb8-4a02-adbc-eb7d59607b85",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-b3b78d4f-4eb8-4a02-adbc-eb7d59607b85",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000145"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000145), confirmationRef matches"
+    },
+    {
+      "jobId": "8bddb6bb-1137-43bd-94f1-88a12ccf5c72",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-8bddb6bb-1137-43bd-94f1-88a12ccf5c72",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000146"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000146), confirmationRef matches"
+    },
+    {
+      "jobId": "1f8a52f7-0a0a-4bf8-9d04-2309a4574298",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-1f8a52f7-0a0a-4bf8-9d04-2309a4574298",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000147"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000147), confirmationRef matches"
+    },
+    {
+      "jobId": "a0f84669-aa73-40bf-b2c4-4209e8366c3a",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-a0f84669-aa73-40bf-b2c4-4209e8366c3a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000148"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000148), confirmationRef matches"
+    },
+    {
+      "jobId": "7e254d76-7dc1-460a-b012-ef2a3275674d",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-7e254d76-7dc1-460a-b012-ef2a3275674d",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000149"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000149), confirmationRef matches"
+    },
+    {
+      "jobId": "91a25043-3020-4f9d-ae41-6d662a6e66d0",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-91a25043-3020-4f9d-ae41-6d662a6e66d0",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000150"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000150), confirmationRef matches"
+    },
+    {
+      "jobId": "436f9a58-06f2-4590-aff7-f831a3006217",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-436f9a58-06f2-4590-aff7-f831a3006217",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000151"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000151), confirmationRef matches"
+    },
+    {
+      "jobId": "0e63a807-e8e4-4d15-9bdd-daf52d4ce21b",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-0e63a807-e8e4-4d15-9bdd-daf52d4ce21b",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000152"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000152), confirmationRef matches"
+    },
+    {
+      "jobId": "f147dabe-ca3d-46ab-9a7d-c5989e494b99",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-f147dabe-ca3d-46ab-9a7d-c5989e494b99",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000153"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000153), confirmationRef matches"
+    },
+    {
+      "jobId": "2f68f62b-b57a-4168-b096-ca4288ad3cce",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-2f68f62b-b57a-4168-b096-ca4288ad3cce",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000154"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000154), confirmationRef matches"
+    },
+    {
+      "jobId": "77ab2eb8-da88-4a52-a613-653d68e0b009",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-77ab2eb8-da88-4a52-a613-653d68e0b009",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000155"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000155), confirmationRef matches"
+    },
+    {
+      "jobId": "4a3efb3c-5bbc-4ed0-828d-7da3ba8c98f2",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-4a3efb3c-5bbc-4ed0-828d-7da3ba8c98f2",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000156"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000156), confirmationRef matches"
+    },
+    {
+      "jobId": "a32faba4-d1c8-4bb5-bb53-90897cb3ab10",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-a32faba4-d1c8-4bb5-bb53-90897cb3ab10",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000157"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000157), confirmationRef matches"
+    },
+    {
+      "jobId": "952eb725-2cf4-43f6-9232-f7664baad4ba",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-952eb725-2cf4-43f6-9232-f7664baad4ba",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000158"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000158), confirmationRef matches"
+    },
+    {
+      "jobId": "a2fd5a13-32c1-4652-b74d-7a589801bec9",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-a2fd5a13-32c1-4652-b74d-7a589801bec9",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000159"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000159), confirmationRef matches"
+    },
+    {
+      "jobId": "a11256e9-5424-4470-afc0-004895344912",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-a11256e9-5424-4470-afc0-004895344912",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000160"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000160), confirmationRef matches"
+    },
+    {
+      "jobId": "129b8c15-6057-4727-8f96-f181c08adbd2",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-129b8c15-6057-4727-8f96-f181c08adbd2",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000161"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000161), confirmationRef matches"
+    },
+    {
+      "jobId": "10e5ac16-d842-45a0-92e8-0a2d5b0b57d1",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-10e5ac16-d842-45a0-92e8-0a2d5b0b57d1",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000162"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000162), confirmationRef matches"
+    },
+    {
+      "jobId": "ed1080c9-6ca8-40c2-9f5f-68f245f77b0d",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-ed1080c9-6ca8-40c2-9f5f-68f245f77b0d",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000163"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000163), confirmationRef matches"
+    },
+    {
+      "jobId": "b7ad0113-d39b-43f9-9805-f83cb3b2f350",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-b7ad0113-d39b-43f9-9805-f83cb3b2f350",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000164"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000164), confirmationRef matches"
+    },
+    {
+      "jobId": "8e2f977e-5e70-40b6-be44-40fa97e83c76",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-8e2f977e-5e70-40b6-be44-40fa97e83c76",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000165"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000165), confirmationRef matches"
+    },
+    {
+      "jobId": "d707f04e-ecd9-4df8-8db5-e76fc3831f9d",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-d707f04e-ecd9-4df8-8db5-e76fc3831f9d",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000166"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000166), confirmationRef matches"
+    },
+    {
+      "jobId": "f3ec7491-e588-4373-962b-aa3ecaf7e671",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-f3ec7491-e588-4373-962b-aa3ecaf7e671",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000167"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000167), confirmationRef matches"
+    },
+    {
+      "jobId": "530e76b8-436c-427e-bab1-13c7a216e3f6",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-530e76b8-436c-427e-bab1-13c7a216e3f6",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000168"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000168), confirmationRef matches"
+    },
+    {
+      "jobId": "e7b14375-9cd3-49dd-8206-1d3650280676",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-e7b14375-9cd3-49dd-8206-1d3650280676",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000169"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000169), confirmationRef matches"
+    },
+    {
+      "jobId": "9741cc88-295b-4217-8a7c-db596f7431ab",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-9741cc88-295b-4217-8a7c-db596f7431ab",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000170"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000170), confirmationRef matches"
+    },
+    {
+      "jobId": "ee2f9b56-a596-41fd-8f61-8c50a2974128",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-ee2f9b56-a596-41fd-8f61-8c50a2974128",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000171"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000171), confirmationRef matches"
+    },
+    {
+      "jobId": "922fb65c-2756-460f-bd3a-e101a83710b3",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-922fb65c-2756-460f-bd3a-e101a83710b3",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000172"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000172), confirmationRef matches"
+    },
+    {
+      "jobId": "cf0fc5fa-4e7c-4682-9a26-a55edfcba1cb",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-cf0fc5fa-4e7c-4682-9a26-a55edfcba1cb",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000173"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000173), confirmationRef matches"
+    },
+    {
+      "jobId": "a62e7ca5-042e-4045-b153-9c22a5694194",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-a62e7ca5-042e-4045-b153-9c22a5694194",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000174"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000174), confirmationRef matches"
+    },
+    {
+      "jobId": "9aaa3967-d011-4910-aa34-53e56f7e6820",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-9aaa3967-d011-4910-aa34-53e56f7e6820",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000175"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000175), confirmationRef matches"
+    },
+    {
+      "jobId": "4d22b804-a9c4-4900-9598-10d41e69e98a",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-4d22b804-a9c4-4900-9598-10d41e69e98a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000176"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000176), confirmationRef matches"
+    },
+    {
+      "jobId": "c1f37ff3-ecf5-42a5-a298-8017159d03e7",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-c1f37ff3-ecf5-42a5-a298-8017159d03e7",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000177"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000177), confirmationRef matches"
+    },
+    {
+      "jobId": "6ac1e72c-48be-4591-a731-d26c6771bcd5",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-6ac1e72c-48be-4591-a731-d26c6771bcd5",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000178"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000178), confirmationRef matches"
+    },
+    {
+      "jobId": "bba20038-67c7-4d15-92f0-946d3ffdbf5e",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-bba20038-67c7-4d15-92f0-946d3ffdbf5e",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000179"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000179), confirmationRef matches"
+    },
+    {
+      "jobId": "92459558-4f83-480a-83c2-c41f8ac895fb",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-92459558-4f83-480a-83c2-c41f8ac895fb",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000180"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000180), confirmationRef matches"
+    },
+    {
+      "jobId": "a3228196-45af-4b8d-ac88-a0f8af8775e3",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-a3228196-45af-4b8d-ac88-a0f8af8775e3",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000181"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000181), confirmationRef matches"
+    },
+    {
+      "jobId": "87e0f3e6-546e-4f93-909f-41373a617e24",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-87e0f3e6-546e-4f93-909f-41373a617e24",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000182"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000182), confirmationRef matches"
+    },
+    {
+      "jobId": "0ac6d9b1-2968-4571-be33-a9ae7212210a",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-0ac6d9b1-2968-4571-be33-a9ae7212210a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000184"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000184), confirmationRef matches"
+    },
+    {
+      "jobId": "26981203-8aac-4b78-bed5-3cd851093947",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-26981203-8aac-4b78-bed5-3cd851093947",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000183"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000183), confirmationRef matches"
+    },
+    {
+      "jobId": "05104458-55a3-4387-96b4-2d68a095be30",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-05104458-55a3-4387-96b4-2d68a095be30",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000185"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000185), confirmationRef matches"
+    },
+    {
+      "jobId": "857d8818-cafe-4128-ae94-e6fed61314b8",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-857d8818-cafe-4128-ae94-e6fed61314b8",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000186"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000186), confirmationRef matches"
+    },
+    {
+      "jobId": "f2017081-d9e9-4556-ba1c-8aac00c4c7b1",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-f2017081-d9e9-4556-ba1c-8aac00c4c7b1",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000188"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000188), confirmationRef matches"
+    },
+    {
+      "jobId": "3bfc9a81-2557-4968-81b7-1e06facdc183",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-3bfc9a81-2557-4968-81b7-1e06facdc183",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000187"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000187), confirmationRef matches"
+    },
+    {
+      "jobId": "7aab6ead-9f45-4a48-8241-9aa390f0f4ee",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-7aab6ead-9f45-4a48-8241-9aa390f0f4ee",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000189"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000189), confirmationRef matches"
+    },
+    {
+      "jobId": "9ae47c7f-55ac-43b7-be28-a9fe93a5c6c7",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-9ae47c7f-55ac-43b7-be28-a9fe93a5c6c7",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000190"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000190), confirmationRef matches"
+    },
+    {
+      "jobId": "ae5d5f6b-7466-4372-a508-d6ff055bf52e",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-ae5d5f6b-7466-4372-a508-d6ff055bf52e",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000191"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000191), confirmationRef matches"
+    },
+    {
+      "jobId": "a0b544b6-b999-46b0-a133-9dcfa48e9b4f",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-a0b544b6-b999-46b0-a133-9dcfa48e9b4f",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000192"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000192), confirmationRef matches"
+    },
+    {
+      "jobId": "84e8a2db-0500-4ba3-a5b7-d4c549e6e82f",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-84e8a2db-0500-4ba3-a5b7-d4c549e6e82f",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000193"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000193), confirmationRef matches"
+    },
+    {
+      "jobId": "076df4f9-374c-4f1e-83e8-f8331bc08589",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-076df4f9-374c-4f1e-83e8-f8331bc08589",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000194"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000194), confirmationRef matches"
+    },
+    {
+      "jobId": "d639b00e-f6f7-4f8d-80c1-5face61fc66b",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-d639b00e-f6f7-4f8d-80c1-5face61fc66b",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000195"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000195), confirmationRef matches"
+    },
+    {
+      "jobId": "acdea65b-b06e-437f-ba8b-468dc37cfa9f",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-acdea65b-b06e-437f-ba8b-468dc37cfa9f",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000196"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000196), confirmationRef matches"
+    },
+    {
+      "jobId": "aae79328-8b64-430e-a112-ec701f2f3a8a",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-aae79328-8b64-430e-a112-ec701f2f3a8a",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000197"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000197), confirmationRef matches"
+    },
+    {
+      "jobId": "50debf19-0fdd-4641-aff4-a16f7ca25a1b",
+      "tenant": "tenant-c",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-50debf19-0fdd-4641-aff4-a16f7ca25a1b",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000198"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000198), confirmationRef matches"
+    },
+    {
+      "jobId": "57984689-e80d-4e60-80b5-6dd6c0e3a8da",
+      "tenant": "tenant-a",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-57984689-e80d-4e60-80b5-6dd6c0e3a8da",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000200"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000200), confirmationRef matches"
+    },
+    {
+      "jobId": "024c62fe-6d3a-43e2-b2bc-cba9357c5013",
+      "tenant": "tenant-b",
+      "state": "succeeded",
+      "outcome": "success",
+      "attempt": 1,
+      "memoKey": "rote-024c62fe-6d3a-43e2-b2bc-cba9357c5013",
+      "leaseOwner": null,
+      "rows": 1,
+      "rowIds": [
+        "TXN-000199"
+      ],
+      "verdict": "ok",
+      "detail": "1 row (TXN-000199), confirmationRef matches"
+    }
+  ],
+  "orphans": [],
+  "pass": true
+}

@@ -1,0 +1,33 @@
+Load run run-06-w1, started 2026-12-14T01:44:45.089Z (code 3d3230f+dirty)
+workers: 1, jobs: 200, no chaos (no kills, no pauses, no bank faults); per-bank cap set to 8; drain timeout 1800000 ms
+database: postgres://rote:***@127.0.0.1:55432/rote
+per-bank cap: tenants.max_concurrent was tenant-a=2, tenant-b=2, tenant-c=2; set to 8 for this run
+reset: queue tables truncated; bank ledger rows: 0; bank knobs: errors: off, latency: 0ms, history lag: 0ms, ui-break: off
+1 worker(s) healthy; observability stack stopped
+enqueued: 200/200 x 201 in 2922 ms (statuses: {"201":200})
+drain: every job settled 341 s after the first enqueue
+
+final job states: succeeded x200
+throughput: 200 terminal jobs in 340.2 s (first attempt start 2026-12-14T01:45:05.062Z .. last end 2026-12-14T01:50:45.235Z) = 35.28 jobs/min
+job duration: p50 1582 ms, p95 2129 ms (min 1391, max 3109); enqueue-to-end latency p50 172834 ms, p95 320625 ms
+attempts: 200 (at most 1 on one job); per worker: 200
+worker idle gap (attempt end -> same worker's next start): p50 9 ms, p95 13 ms, max 34 ms over 199 gaps
+circuit breaker opens: 0
+resources over the busy window (108 samples, ~3 s apart):
+  Docker VM: busy 21 % of all CPUs (peak 32 %); available memory min 2560 of 3920 MiB
+  bank: CPU mean 6 % (peak 20 %), memory peak 51 MiB
+  postgres: CPU mean 4 % (peak 14 %), memory peak 104 MiB
+  api: CPU mean 7 % (peak 104 %), memory peak 161 MiB
+  rote-worker-1: CPU mean 117 % (peak 149 %), memory mean 210 MiB, peak 243 MiB
+  whole stack (sum over rote-* containers): peak 509 MiB; host: free memory min 720 MiB, CPU busy mean 30 %
+
+Ledger oracle (docs/DECISIONS.md D32): every job judged by the bank's own ledger, matched by memo_key
+jobs: 200; ledger rows: 200; drain timed out: no
+job states: succeeded=200
+verdicts: ok=200, DUPLICATE=0, MISSING_COMMIT=0, UNRECORDED_COMMIT=0, MISMATCH=0, LOST=0, PENDING=0, ORPHAN=0
+duplicates: 0; lost: 0 (of which after commit: 0); orphan rows: 0
+RESULT: PASS
+OOMKilled on the 7 rote-* containers: none; workers not running: none
+per-bank cap restored: tenant-a=2, tenant-b=2, tenant-c=2
+
+RUN: ORACLE PASS

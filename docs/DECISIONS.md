@@ -189,6 +189,11 @@ at N workers because each context needs X MB" to a big number.
 
 **Date.** 2026-11-09
 
+**Amendment (2026-12-14, Step 15): the load test ran 8 workers too.** The step's request asked for 1, 2, 4, 6 and 8,
+with the observability stack off, and an OOM at 8 counted as a finding. There was none: at 8 workers each worker
+peaked at about 230 MiB, and the Docker VM kept at least 1,060 MiB available (D80). The memory ceiling this decision
+guarded against is not reached at 8 workers without the telemetry stack. Chaos stays at 4 workers.
+
 ## D10: "The commit may have happened" is an optional `commitUncertain` field, not a fifth status
 
 **Decision.** `ReplayResult`'s `business_outcome`, `needs_human` and `failure` members gain an
@@ -3540,3 +3545,130 @@ automatically, or fail. The cost is wall time: the two files no longer overlap t
 on CI).
 
 **Date.** 2026-12-13
+
+## D79: The load test measures steady service with nothing broken, interleaved, from the database's own clock
+
+(Step 15; docs/plans/step-15.md; reviewer decision 9 on the roadmap.)
+
+**Decision.**
+- **What a run is.** 200 transfers over the three banks in turn, with no chaos: no kills, no pauses, and every bank
+  fault knob off. The observability stack is stopped, and the circuit breaker stays on at its production defaults.
+- **The per-bank cap is raised to 8 for every bank during a run** (`UPDATE tenants SET max_concurrent = 8`; it is a
+  column, D18, not an environment variable). 8 is the most workers in the matrix, so at most 8 jobs are active in
+  all, and the cap can never bind. The values found are restored when the run ends, failure or not, and `run.json`
+  records both.
+- **Each run starts clean.**
+  - The queue tables are truncated, the ledger is reset, and the bank's knobs are turned off.
+  - The workers, API and bank are stopped at the end, so every run gets a fresh bank process and fresh worker
+    containers.
+  - Every worker is healthy before the first enqueue, so Chromium start-up is never timed.
+- **The numbers come from the database's timestamps:**
+  - **throughput** = terminal jobs ÷ (the last job's end − the first attempt's start);
+  - **job duration** = a job's first attempt start to its last recorded end;
+  - **the worker idle gap** = one attempt's end to the same worker's next attempt start. It measures what the
+    dequeue costs (REPO_NOTES limitation 7).
+- **The resources are sampled every ~3 s:**
+  - `docker stats` for each container;
+  - the Docker VM's CPU busy share and available memory, read from `/proc/stat` and `/proc/meminfo` inside the
+    Postgres container (a container sees the VM kernel's figures);
+  - the host's free memory and CPU.
+- **The order.** A labelled warm-up (4 workers, 40 jobs) is discarded from every figure. Then 3 passes over 1, 2,
+  4, 6 and 8 workers, each pass in that order. The figure for a worker count is the median of its 3 runs, with
+  the min–max shown.
+- **One matrix, one commit.**
+  - The runner refuses a folder holding runs from another commit. A run that fails the oracle stays in the summary.
+  - It also refuses a dirty tree, and stops after any run whose stamp differs from the one it started with.
+  - Why: the first matrix was discarded for exactly that. Two tracked docs were edited while it ran, so its 15
+    measured runs are stamped `+dirty` and only the warm-up is clean
+    (`evidence/load-test/discarded-first-matrix/`). The image was the same, but the stamp cannot show it.
+- **The 8-worker point** runs with the worker `mem_limit` unchanged (700m). An OOM there would be a finding, never
+  a reason to lower a limit.
+
+**Alternatives considered.**
+- **Reusing `chaos.ts` with no kills:** its families all inject something (kills, a pause, or bank faults), and its
+  judge is built around them. A plain run harness is smaller and says what it measures.
+- **Enqueueing all 200 jobs before starting the workers:** the first jobs would then wait for Chromium to start,
+  and start-up would land in the throughput. Healthy workers first, then the enqueue, times only the work. The enqueue
+  ran at about 60 jobs per second in the smoke run (12 in 189 ms), more than ten times what 8 workers take, so it
+  never starves a worker.
+- **Throughput from host-side polling:** it would be quantized to the poll interval. The database's timestamps
+  are exact, and every other figure in the fleet's evidence already uses them.
+- **Each worker count's 3 runs back to back:** slow drift on the laptop (heat, background work) would land on one
+  count. Interleaving spreads it across all of them.
+- **A random order per pass:** this balances drift no better over 3 passes, and the fixed order is easier to read
+  in the log.
+
+**Why.** The question is where throughput stops growing, and why. A clean, fault-free run with the cap out of the
+way isolates what the fleet itself can do on this machine. The VM's own CPU and memory figures, and the per-container
+breakdown, name the resource that runs out.
+
+**Date.** 2026-12-14
+
+## D80: On this laptop, throughput stops growing past 4 workers because the CPU runs out
+
+(Step 15: the finding of the load test in D79. The evidence is `evidence/load-test/summary.md`, all 16 runs on `991981f`.)
+
+**Decision.** The fleet's measured throughput on the builder's laptop is the following. Each figure is the median
+of 3 runs, with the min–max in brackets:
+- 1 worker: 33.4 (24.3–34.3) jobs/min;
+- 2 workers: 56.3 (49.4–57.8);
+- 4 workers: 74.7 (61.4–92.6);
+- 6 workers: 77.4 (73.2–97.1);
+- 8 workers: 79.2 (76.2–95.3).
+
+Against 1 worker, that is 1.68×, 2.24×, 2.32× and 2.37×, where ideal scaling is 2×, 4×, 6× and 8×. Past 4
+workers, each step adds at most 4 %. **The bottleneck is CPU.** Docker's 8 CPUs are the host's 8 logical
+processors, which are 4 physical cores (`cpu-topology.txt`), and one Chromium worker uses about 1.2 CPUs. All 15
+measured runs, and the warm-up, passed the ledger oracle: 3,040 transfers, 0 duplicates, 0 lost, no OOM and no breaker
+open.
+So the documented operating point on this machine is **4 workers**. 6 and 8 work correctly but buy almost nothing.
+
+**What shows it is the CPU.** These are medians at 1 → 4 → 8 workers:
+- **The CPUs fill up.** The VM is 22 → 65 → 86 % busy; the host is 33 → 77 → 93 % busy.
+- **Each worker gets less CPU.** About 120 % per worker up to 4 workers, then 95 % at 6 and 77 % at 8.
+- **Each job takes longer.** p50 job time is 1.7 → 3.1 → 5.5 s. Twice the workers at twice the job time is the same
+  throughput.
+- **Each job costs more CPU time.** The VM's CPU-seconds per job are 3.16 → 4.15 → 5.31. Every job does the same work,
+  so each CPU-second did less: more processes per core, and past 4 busy CPUs the extra ones are hyperthreads.
+
+**What it is not**, each measured at 8 workers:
+- **Not memory.** A worker peaks at 230 MiB, against a 700 MiB limit. The VM keeps at least 1,060 MiB available.
+  No container was OOM-killed.
+- **Not the mock bank.** Its mean is 16 % of one core, with a peak of 70 %. As a single Node process its ceiling is
+  100 %. It is not the bottleneck here.
+- **Not Postgres:** 11 % of one core.
+- **Not the API:** 18 %.
+- **Not the dequeue.** A worker's idle gap between jobs is 28 ms at p50, about 0.5 % of a 5.5 s job. REPO_NOTES
+  limitation 7 (the hot tenant) costs nothing measurable at this scale.
+- **Not the per-bank cap.** It was raised to 8, so it could not bind.
+
+**Drift: the first pass ran faster.** At 4, 6 and 8 workers the first pass ran 92.6, 97.1 and 95.3 jobs/min, at
+3.2–4.3 CPU-seconds per job. The later two passes ran 61.4–79.2, at 4.15–5.44.
+- So the same jobs cost up to 60 % more CPU time later in the hour. That is what a slower processor clock looks
+  like: a laptop on sustained load lowers it once its turbo budget or its temperature runs out.
+- The clock was not recorded, so that cause is a likely one, not a proven one.
+- The discarded first matrix showed a similar pattern: its first pass was the fastest at 2 and 4 workers.
+- The interleaved order (D79) did its job. Each worker count got one first-pass run, and the medians at 4–8 workers
+  are the later passes.
+- Within passes 1 and 2 the curve is flat from 4 to 8 workers (+3 % and +2 %). Pass 3's 4-worker run is the lowest
+  of the three (61.4), and pass 3 climbs from it to 79.2 at 8, the level pass 2 had already reached. In
+  every pass, 6 and 8 workers land within 9 % of each other (−2 %, −2 %, +8 %).
+- run-01-w1 (24.3 jobs/min, the first run after the warm-up) is slow at 4.71 CPU-seconds per job. The cause is not
+  known; it is the minimum of the 1-worker spread and does not move the median.
+
+**Alternatives considered.**
+- **Reporting the best run (97 jobs/min at 6 workers).** It is real, but it is the first pass on a cool machine.
+  The median is what the laptop sustains.
+- **Raising Docker's CPUs or memory.** Docker already has every logical processor, and memory is not what binds.
+- **Rerunning until the drift goes away.** It is a property of this machine under sustained load. A rerun would
+  reproduce it, and both matrices did.
+- **Recording the processor clock** (Windows' `% Processor Performance` counter) to prove the drift's cause. This is
+  worth adding to the sampler before the next measurement on this laptop. It is listed as an open question, not built
+  here.
+
+**Why.** The brief asks for "where it stops growing and why", with an honest number rather than a big one. The
+numbers say plainly that the fleet's own parts (the queue, the dequeue, Postgres, the bank) are far from their
+limits, and that a laptop with 4 cores runs out of CPU for browsers at 4 workers. More throughput means more cores,
+which here means more machines (FLEET_DESIGN, "Beyond one machine").
+
+**Date.** 2026-12-14

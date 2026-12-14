@@ -327,9 +327,72 @@ Not guaranteed:
   emits its attempt span under a fresh id, so the spans it already exported have no parent, and nothing explains
   them. That is intended: a lost lease is the zombie path, and it must be loud, not explained away.
 
+## How fast it goes: the load test
+
+**What was measured.** 200 transfers per run with nothing broken: no kills, no pauses, no bank faults, and the
+telemetry stack off. The per-bank cap was raised from 2 to 8, so it could not bind. 3 runs each at 1, 2, 4, 6 and 8
+workers, interleaved in passes, after one discarded warm-up. The machine is one laptop: an i5-1135G7 with 4 cores
+and 8 threads and 7,835 MiB of RAM, with Docker given all 8 logical CPUs and 3,920 MiB
+([environment.json](../evidence/load-test/environment.json)). Every run ended with the ledger
+oracle. All 16 passed: 0 duplicates and 0 lost over 3,040 transfers, no OOM, and no breaker opened
+([summary](../evidence/load-test/summary.md), [how to run it](OPERATING.md)).
+
+![Throughput against workers: the measured median flattens near 80 jobs/min from 4 workers on, far below the ideal line](../evidence/load-test/throughput.svg)
+
+| Workers | Jobs/min, median (min–max) | Speed-up (ideal) | p50 job | VM CPU busy | CPU per worker | VM CPU-seconds per job |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 33.4 (24.3–34.3) | 1.00× (1×) | 1.7 s | 22 % | 123 % | 3.16 |
+| 2 | 56.3 (49.4–57.8) | 1.68× (2×) | 2.0 s | 38 % | 127 % | 3.27 |
+| 4 | 74.7 (61.4–92.6) | 2.24× (4×) | 3.1 s | 65 % | 116 % | 4.15 |
+| 6 | 77.4 (73.2–97.1) | 2.32× (6×) | 4.4 s | 77 % | 95 % | 4.80 |
+| 8 | 79.2 (76.2–95.3) | 2.37× (8×) | 5.5 s | 86 % | 77 % | 5.31 |
+
+All figures are medians over 3 runs, from [summary.md](../evidence/load-test/summary.md). CPU is `docker stats`, where
+100 % is one CPU.
+
+**Where it stops growing: past 4 workers.** 2 → 4 workers adds 33 %, 4 → 6 adds 4 % and 6 → 8 adds 2 %.
+
+**Why: the laptop runs out of CPU.** One worker's Chromium uses about 1.2 CPUs. The host's 8 logical CPUs are 4
+physical cores ([cpu-topology.txt](../evidence/load-test/cpu-topology.txt)). So 4 workers already ask for more than 4
+cores. From there:
+- **The CPUs fill up.** The VM is 86 % busy at 8 workers, and the whole host 93 %.
+- **Each worker gets less CPU.** It falls from about 120 % to 77 %.
+- **Each job takes longer.** p50 goes from 3.1 s at 4 workers to 5.5 s at 8. Twice the workers, each taking about
+  twice as long, give the same throughput.
+- **The same job costs more CPU time:** 3.2 → 5.3 CPU-seconds from 1 to 8 workers. Each CPU-second does less when
+  processes share cores and hyperthreads.
+
+**What it is not**, at 8 workers:
+
+| Suspect | Measured | Verdict |
+| --- | --- | --- |
+| Browser memory | 230 MiB peak per worker (limit 700 MiB); the VM keeps ≥ 1,060 MiB available; no OOM | not the limit |
+| The mock bank (one Node process) | 16 % of one core on average, 70 % at peak | **not the bottleneck** |
+| Postgres | 11 % of one core | not the limit |
+| The API | 18 % of one core | not the limit |
+| The dequeue (`SKIP LOCKED`, the hot-tenant case) | 28 ms p50 between a worker's jobs, about 0.5 % of a job | costs nothing measurable |
+| The per-bank cap | raised to 8 for the test | could not bind |
+
+**The spread, and a drift.** The first pass ran faster than the other two at 4, 6 and 8 workers: about 95 jobs/min
+against about 75. Its jobs also cost less CPU time: 3.2–4.3 CPU-seconds against 4.2–5.4 later in the hour. The same
+work costing up to 60 % more CPU time later on is what a laptop's processor looks like when sustained load makes it
+lower its clock. The clock was not recorded, so this cause is likely but not proven.
+- The interleaved order puts one fast first-pass run in each worker count. The medians are the later passes, which
+  is what the machine sustains.
+- The [run-by-run table](../evidence/load-test/summary.md#every-run-in-the-order-it-ran) shows it.
+- In every pass the curve is flat beyond 4–6 workers.
+
+**What it means.**
+- On this laptop, **4 workers is the operating point**. 6 and 8 run correctly, with 0 duplicates and 0 lost, but
+  they add about 6 % throughput for nearly twice the job time.
+- The fleet's own parts (the queue, Postgres, the bank, the API) use a small share of one core each. More
+  throughput needs more CPU for browsers, which means more cores or more machines (below).
+
 ## Beyond one machine
 
 A design only: nothing here is built or measured. Multiple machines, Kubernetes and autoscaling stay out of scope.
+The [load test](#how-fast-it-goes-the-load-test) shows why more machines would be the next step: one 4-core laptop
+runs out of CPU for browsers at 4 workers, while Postgres and the bank stay far from their limits.
 
 **What already carries over.** Postgres is the only coordinator. Workers share nothing else, so any host that
 reaches Postgres and the bank can run one. `SKIP LOCKED` dequeue and recovery work the same from many hosts. Leases

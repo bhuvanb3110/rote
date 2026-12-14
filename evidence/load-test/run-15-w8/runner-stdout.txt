@@ -1,0 +1,40 @@
+Load run run-15-w8, started 2026-12-14T03:49:54.894Z (code 991981f)
+workers: 8, jobs: 200, no chaos (no kills, no pauses, no bank faults); per-bank cap set to 8; drain timeout 1800000 ms
+database: postgres://rote:***@127.0.0.1:55432/rote
+per-bank cap: tenants.max_concurrent was tenant-a=2, tenant-b=2, tenant-c=2; set to 8 for this run
+reset: queue tables truncated; bank ledger rows: 0; bank knobs: errors: off, latency: 0ms, history lag: 0ms, ui-break: off
+8 worker(s) healthy; observability stack stopped
+enqueued: 200/200 x 201 in 14707 ms (statuses: {"201":200})
+drain: every job settled 153 s after the first enqueue
+
+final job states: succeeded x200
+throughput: 200 terminal jobs in 151.4 s (first attempt start 2026-12-14T03:50:20.490Z .. last end 2026-12-14T03:52:51.919Z) = 79.25 jobs/min
+job duration: p50 5491 ms, p95 7869 ms (min 4169, max 15297); enqueue-to-end latency p50 78855 ms, p95 132904 ms
+attempts: 200 (at most 1 on one job); per worker: 24, 26, 25, 25, 24, 25, 25, 26
+worker idle gap (attempt end -> same worker's next start): p50 28 ms, p95 90 ms, max 147 ms over 192 gaps
+circuit breaker opens: 0
+resources over the busy window (44 samples, ~3 s apart):
+  Docker VM: busy 88 % of all CPUs (peak 95 %); available memory min 1083 of 3920 MiB
+  bank: CPU mean 16 % (peak 57 %), memory peak 49 MiB
+  postgres: CPU mean 11 % (peak 28 %), memory peak 133 MiB
+  api: CPU mean 17 % (peak 74 %), memory peak 182 MiB
+  rote-worker-1: CPU mean 78 % (peak 97 %), memory mean 188 MiB, peak 212 MiB
+  rote-worker-2: CPU mean 76 % (peak 98 %), memory mean 191 MiB, peak 211 MiB
+  rote-worker-3: CPU mean 77 % (peak 97 %), memory mean 199 MiB, peak 228 MiB
+  rote-worker-4: CPU mean 77 % (peak 105 %), memory mean 191 MiB, peak 218 MiB
+  rote-worker-5: CPU mean 79 % (peak 115 %), memory mean 191 MiB, peak 213 MiB
+  rote-worker-6: CPU mean 80 % (peak 111 %), memory mean 201 MiB, peak 224 MiB
+  rote-worker-7: CPU mean 81 % (peak 118 %), memory mean 193 MiB, peak 217 MiB
+  rote-worker-8: CPU mean 80 % (peak 98 %), memory mean 200 MiB, peak 226 MiB
+  whole stack (sum over rote-* containers): peak 1955 MiB; host: free memory min 432 MiB, CPU busy mean 94 %
+
+Ledger oracle (docs/DECISIONS.md D32): every job judged by the bank's own ledger, matched by memo_key
+jobs: 200; ledger rows: 200; drain timed out: no
+job states: succeeded=200
+verdicts: ok=200, DUPLICATE=0, MISSING_COMMIT=0, UNRECORDED_COMMIT=0, MISMATCH=0, LOST=0, PENDING=0, ORPHAN=0
+duplicates: 0; lost: 0 (of which after commit: 0); orphan rows: 0
+RESULT: PASS
+OOMKilled on the 14 rote-* containers: none; workers not running: none
+per-bank cap restored: tenant-a=2, tenant-b=2, tenant-c=2
+
+RUN: ORACLE PASS

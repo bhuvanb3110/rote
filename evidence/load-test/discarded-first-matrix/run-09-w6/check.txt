@@ -1,0 +1,38 @@
+Load run run-09-w6, started 2026-12-14T01:58:30.227Z (code 3d3230f+dirty)
+workers: 6, jobs: 200, no chaos (no kills, no pauses, no bank faults); per-bank cap set to 8; drain timeout 1800000 ms
+database: postgres://rote:***@127.0.0.1:55432/rote
+per-bank cap: tenants.max_concurrent was tenant-a=2, tenant-b=2, tenant-c=2; set to 8 for this run
+reset: queue tables truncated; bank ledger rows: 0; bank knobs: errors: off, latency: 0ms, history lag: 0ms, ui-break: off
+6 worker(s) healthy; observability stack stopped
+enqueued: 200/200 x 201 in 8981 ms (statuses: {"201":200})
+drain: every job settled 152 s after the first enqueue
+
+final job states: succeeded x200
+throughput: 200 terminal jobs in 150.5 s (first attempt start 2026-12-14T01:58:51.429Z .. last end 2026-12-14T02:01:21.911Z) = 79.74 jobs/min
+job duration: p50 4213 ms, p95 5253 ms (min 2846, max 10884); enqueue-to-end latency p50 79395 ms, p95 136354 ms
+attempts: 200 (at most 1 on one job); per worker: 33, 34, 33, 34, 33, 33
+worker idle gap (attempt end -> same worker's next start): p50 19 ms, p95 50 ms, max 123 ms over 194 gaps
+circuit breaker opens: 0
+resources over the busy window (45 samples, ~3 s apart):
+  Docker VM: busy 77 % of all CPUs (peak 89 %); available memory min 1480 of 3920 MiB
+  bank: CPU mean 14 % (peak 37 %), memory peak 35 MiB
+  postgres: CPU mean 9 % (peak 32 %), memory peak 117 MiB
+  api: CPU mean 15 % (peak 88 %), memory peak 180 MiB
+  rote-worker-1: CPU mean 94 % (peak 121 %), memory mean 192 MiB, peak 214 MiB
+  rote-worker-2: CPU mean 93 % (peak 120 %), memory mean 194 MiB, peak 220 MiB
+  rote-worker-3: CPU mean 93 % (peak 110 %), memory mean 198 MiB, peak 224 MiB
+  rote-worker-4: CPU mean 95 % (peak 133 %), memory mean 191 MiB, peak 216 MiB
+  rote-worker-5: CPU mean 94 % (peak 109 %), memory mean 194 MiB, peak 213 MiB
+  rote-worker-6: CPU mean 95 % (peak 110 %), memory mean 190 MiB, peak 211 MiB
+  whole stack (sum over rote-* containers): peak 1521 MiB; host: free memory min 375 MiB, CPU busy mean 86 %
+
+Ledger oracle (docs/DECISIONS.md D32): every job judged by the bank's own ledger, matched by memo_key
+jobs: 200; ledger rows: 200; drain timed out: no
+job states: succeeded=200
+verdicts: ok=200, DUPLICATE=0, MISSING_COMMIT=0, UNRECORDED_COMMIT=0, MISMATCH=0, LOST=0, PENDING=0, ORPHAN=0
+duplicates: 0; lost: 0 (of which after commit: 0); orphan rows: 0
+RESULT: PASS
+OOMKilled on the 12 rote-* containers: none; workers not running: none
+per-bank cap restored: tenant-a=2, tenant-b=2, tenant-c=2
+
+RUN: ORACLE PASS

@@ -125,6 +125,7 @@ npm run crash-matrix -- --lease-seconds 30 --heartbeat-seconds 10 --expect step-
 npm run verify-scenarios -- --family lag|outage       # verify against a lagging history / a 30 s bank outage
 npm run mutation-check -- --out <dir>
 npm run breaker-demo -- --mode hard|drift [--no-breaker] [--screenshot] --out <dir>
+npm run load-test -- --out <dir>                      # throughput at 1, 2, 4, 6 and 8 workers, 3 runs each
 ```
 
 - **Chaos** ([`scripts/chaos.ts`](../scripts/chaos.ts)) builds and starts the stack, resets the queue and the bank's
@@ -166,6 +167,29 @@ npm run breaker-demo -- --mode hard|drift [--no-breaker] [--screenshot] --out <d
   the break held for `--break-for`, 90 s by default), judged only on the oracle and the cap. `--screenshot` brings up
   the observability stack and captures the dashboard while the breaker is open. About 6 minutes; the stack is stopped
   at the end.
+- **The load test** ([`scripts/load-test.ts`](../scripts/load-test.ts)) measures throughput with nothing broken.
+  - **The matrix.** One warm-up run (4 workers, 40 jobs; in no figure), then 3 passes over 1, 2, 4, 6 and 8
+    workers, 200 transfers each. The order is saved up front in `plan.json`.
+  - **One run** ([`scripts/load-run.ts`](../scripts/load-run.ts)):
+    - It stops the observability stack, resets the queue and the bank's ledger, and turns every bank fault off.
+    - It raises the per-bank cap to 8 for the run, then restores it. The cap is the `tenants.max_concurrent` column,
+      not an environment variable.
+    - It waits until every worker is healthy, then enqueues.
+    - Every ~3 s it samples `docker stats`, the Docker VM's `/proc/stat` and `/proc/meminfo`, and the host's free
+      memory.
+    - When every job is settled it runs the ledger oracle, and writes `run.json` last.
+  - **Unattended and resumable,** like chaos-seeds:
+    - `--out` is required, and runs of different commits never mix.
+    - It refuses a dirty tree, and stops if a run's commit stamp changes mid-matrix. Edit no tracked file while it
+      runs.
+    - A finished run is skipped; an interrupted one is set aside, never deleted.
+    - `--rerun <id>` runs one again.
+  - **The report.** `summary.md`, `summary.json` and the chart `throughput.svg` are rewritten after every run.
+    `npm run load-report -- --out <dir>` re-renders them from the run folders alone. `summary.md` also lists every
+    run in the order it ran, so drift over the hour shows.
+  - **Time:** about 65 minutes on the laptop ([the measured matrix](../evidence/load-test/runner-log.jsonl)). It
+    never runs the test suite, and it stops everything but Postgres at the end.
+  - **The result and its analysis** are in [FLEET_DESIGN](FLEET_DESIGN.md#how-fast-it-goes-the-load-test).
 
 ## Operating jobs
 
