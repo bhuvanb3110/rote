@@ -1,6 +1,6 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -9,9 +9,12 @@ import app from "../../mock-app/app.js";
 import { deserializeCapability, type Capability } from "../artifact/index.js";
 import { EscalationController } from "../escalation/index.js";
 import { approvalKey, approveCapability } from "../confidence/index.js";
-import { runReplay as runReplayUnapproved } from "./replay.js";
+import { chromium } from "playwright";
+import { runReplay as runReplayUnapproved, screenshotMaskValues } from "./replay.js";
 import type { ReplayOptions } from "./types.js";
 import { listenOnSafePort } from "../testing/listen.js";
+import { countColour } from "../testing/pngPixels.js";
+import { SCREENSHOT_MASK_RGB } from "../surface/screenshotMask.js";
 
 let server: Server;
 let baseUrl: string;
@@ -76,6 +79,37 @@ beforeAll(async () => {
 afterAll(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()));
   await rm(statusDir, { recursive: true, force: true });
+});
+
+describe("credentials are masked in replay screenshots (D81, REPO_NOTES known limitation 1)", () => {
+  it("the mask values are the redact: true inputs' values, from the artifact, not selectors", () => {
+    expect(screenshotMaskValues(capability, { ...CREDS, username: "op-user", memberId: "10001" }).sort()).toEqual(["op-user", "operator"].sort());
+    expect(capability.inputs.filter((i) => i.redact).map((i) => i.name).sort()).toEqual(["password", "username"]);
+  });
+
+  it("member lookup: every screenshot showing the username carries the mask colour; the member page, showing none, does not", async () => {
+    const evidenceBaseDir = await mkdtemp(path.join(tmpdir(), "rote-replay-mask-"));
+    const browser = await chromium.launch({ headless: true });
+    try {
+      const result = await runReplay({ capability, params: { ...CREDS, memberId: "10001" }, entryUrl: baseUrl, browser, evidenceBaseDir });
+      expect(result.status).toBe("success");
+      const [runDir] = await readdir(evidenceBaseDir);
+      const dir = path.join(evidenceBaseDir, runDir!);
+      const shots = (await readdir(dir)).filter((f) => f.endsWith(".png")).sort();
+      // One screenshot per step: 1 the User ID typed, 2 both fields typed, 3 the home page ("Signed in as operator"),
+      // 4 the member id typed there, 5 the member page, 6 the balance read from it.
+      expect(shots).toEqual(["step-001.png", "step-002.png", "step-003.png", "step-004.png", "step-005.png", "step-006.png"]);
+      const masked = await Promise.all(shots.map(async (f) => (await countColour(browser, await readFile(path.join(dir, f)), SCREENSHOT_MASK_RGB)).matching));
+      expect(masked.slice(0, 4).every((n) => n > 0), JSON.stringify(masked)).toBe(true);
+      expect(masked.slice(4), JSON.stringify(masked)).toEqual([0, 0]);
+      // No screenshot was replaced by the fail-closed solid image (the result entry records it only when one was).
+      const log = await readFile(path.join(dir, "run.jsonl"), "utf8");
+      expect(log).not.toContain("screenshotFullMasks");
+    } finally {
+      await browser.close();
+      await rm(evidenceBaseDir, { recursive: true, force: true });
+    }
+  }, 60_000);
 });
 
 describe("replay against the mock app", () => {

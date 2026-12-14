@@ -25,6 +25,7 @@ export const BROWSER_TEST_FILES = [
   "src/replay/replay.test.ts",
   "src/replay/transfer.test.ts",
   "src/surface/locate.test.ts",
+  "src/surface/mask.test.ts",
   "src/telemetry/metricsPort.db.test.ts",
   "src/tenant/multiTenant.test.ts",
   "src/tenant/tenantConfidence.test.ts",
