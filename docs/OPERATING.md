@@ -200,7 +200,7 @@ npm run load-test -- --out <dir>                      # throughput at 1, 2, 4, 6
   - **The report.** `summary.md`, `summary.json` and the chart `throughput.svg` are rewritten after every run.
     `npm run load-report -- --out <dir>` re-renders them from the run folders alone. `summary.md` also lists every
     run in the order it ran, so drift over the hour shows.
-  - **Time:** about 65 minutes on the laptop ([the measured matrix](../evidence/load-test/runner-log.jsonl)). It
+  - **Time:** about 65 minutes on the laptop ([the measured matrix](../evidence/proof/load-test/runner-log.jsonl)). It
     never runs the test suite, and it stops everything but Postgres at the end.
   - **The result and its analysis** are in [FLEET_DESIGN](FLEET_DESIGN.md#how-fast-it-goes-the-load-test).
 
@@ -239,7 +239,7 @@ npm run load-test -- --out <dir>                      # throughput at 1, 2, 4, 6
 
 ## Memory
 
-The builder's laptop has 8 GB, and Docker's VM 3,920 MiB. In the [canonical observability run](../evidence/step-13c/README.md)
+The builder's laptop has 8 GB, and Docker's VM 3,920 MiB. In the [canonical observability run](../evidence/history/step-13c/README.md)
 `docker stats` was sampled every 5 s over all 10 containers; the whole stack peaked at **1,504 MiB**, and nothing was
 killed for memory.
 

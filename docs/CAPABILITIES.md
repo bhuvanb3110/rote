@@ -102,8 +102,8 @@ runs up to that step and pauses. Open the operator console at `http://localhost:
 4. Replay re-perceives the page, sees the success condition now holds, and logs `operator: success`: resumed in
    place, not restarted.
 
-Saved runs of each scenario are in the [evidence index](../evidence/README.md): discovery, replay success, the
-business outcome, and the [escalation handoff](../evidence/escalation-handoff/).
+Saved runs of each scenario are in the [evidence index](../evidence/history/README.md): discovery, replay success, the
+business outcome, and the [escalation handoff](../evidence/history/escalation-handoff/).
 
 ## The catalog and its HTTP API
 
@@ -123,7 +123,7 @@ curl -X POST http://localhost:4300/capabilities/member-lookup/invoke -H "content
 ```
 
 `npm run demo:agent` lists the capabilities over HTTP, picks one by name, and invokes it with typed arguments, the way
-a tool-calling model would. [A saved run](../evidence/catalog-agent-invoke/) shows it took the same replay path as
+a tool-calling model would. [A saved run](../evidence/history/catalog-agent-invoke/) shows it took the same replay path as
 every other entry point. The fleet adds an asynchronous mode to the same endpoint
 ([FLEET_DESIGN.md](FLEET_DESIGN.md#the-async-api)).
 
@@ -143,7 +143,7 @@ browser launches) until it has proven itself. Every promotion is logged to a per
   fails if any committed artifact no longer matches its approval.
 - **Fleet workers run only approved capabilities** and never opt a run in.
 
-[A saved sequence](../evidence/confidence-approval-gate/) shows a capability refused while `draft`, promoted after
+[A saved sequence](../evidence/history/confidence-approval-gate/) shows a capability refused while `draft`, promoted after
 qualifying runs, then replaying unattended with no flag.
 
 ## Tenants and overrides
@@ -155,7 +155,7 @@ associations, no table for the balance).
 - **One artifact serves all three.** A tenant override in [overrides/](../overrides/) changes only what differs: its
   entry URL and a few steps' strategies. `--tenant <id>` applies it.
 - **The ranked strategies absorb the rest.** On `tenant-c`, every step fell back from its first strategy to a later
-  one, and the lookup still read the same balance ([run](../evidence/replay-hostile-tenant/)); on `tenant-b` two
-  steps drifted ([run](../evidence/replay-tenant-b/)). Each drift is logged, and it lowers the run's confidence.
+  one, and the lookup still read the same balance ([run](../evidence/history/replay-hostile-tenant/)); on `tenant-b` two
+  steps drifted ([run](../evidence/history/replay-tenant-b/)). Each drift is logged, and it lowers the run's confidence.
 - **Approvals cover overrides too.** An approval records the digest of each tenant's override, and a tenant run is
   refused if its override was never approved or has changed since.

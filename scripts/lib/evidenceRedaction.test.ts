@@ -130,7 +130,7 @@ describe("the evidence credential gate", () => {
   });
 
   it("control: it sees the leak in a worker-inspect.json committed before this fix, and none once that file is redacted", async () => {
-    const committed = path.join("evidence", "step-13a", "chaos-seed-412432443", "worker-inspect.json");
+    const committed = path.join("evidence", "history", "step-13a", "chaos-seed-412432443", "worker-inspect.json");
     const creds = await envExampleCredentials();
     const [hit] = await scanFilesForCredentials([committed], creds);
     expect(hit?.keys.sort()).toEqual(Object.keys(creds).sort());

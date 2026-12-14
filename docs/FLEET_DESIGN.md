@@ -150,22 +150,22 @@ whichever worker recovered the expired job.
 **Why two looks, and the settle period.** A history that lags the ledger reads 0 for a transfer that happened, and
 that 0 would resubmit it. The settle period must exceed the bank's longest history delay. That is a property of each
 bank, so it is a deployment setting, and the fleet cannot check it by itself. The
-[lag scenarios](../evidence/settle-vs-history-lag/summary.md) show both sides: a lag inside the settle period is
+[lag scenarios](../evidence/proof/settle-vs-history-lag/summary.md) show both sides: a lag inside the settle period is
 rescued as `[0, 1]`, and a lag beyond it gives `[0, 0]` and a duplicate, which the reconcile pass then flags.
 
 **Why defer instead of escalating on an outage.** For a legacy back office an outage is the expected failure. A
 deferral costs nothing in safety: no decision is made without a readable history. The job stays `verifying` with its
 token bumped (so the deferring worker holds nothing) and a lease set to the backoff (5 s, doubling, capped at 60 s).
 When it expires, any worker resumes the verify. After 10 minutes of deferral (`ROTE_VERIFY_DEFER_BUDGET_SECONDS`) it
-escalates as `needs_human` / `verify_unavailable`. In the [30 s outage run](../evidence/verify-bank-outage-30s/summary.md)
+escalates as `needs_human` / `verify_unavailable`. In the [30 s outage run](../evidence/proof/verify-bank-outage-30s/summary.md)
 every verify deferred and was decided after the bank came back; none escalated.
 
 ## Two budgets: attempts and crashes
 
 **Why two.** A job's own failures and a worker's death are different evidence. Counting kills against attempts
-failed healthy jobs under chaos: in a [bank-outage run with kills](../evidence/chaos/bank-fault-kills-seed-41379566/README.md),
+failed healthy jobs under chaos: in a [bank-outage run with kills](../evidence/proof/bank-fault-kills-seed-41379566/README.md),
 2 jobs failed because kills had used up the attempts meant for the outage. The
-[same seed with two budgets](../evidence/chaos/bank-fault-kills-seed-41379566-after-d57/check.txt) passed 100/100.
+[same seed with two budgets](../evidence/proof/bank-fault-kills-seed-41379566-after-fix/check.txt) passed 100/100.
 
 - **Attempts (3)** are the job's own failures. A requeue after one backs off: 10 s × 3^(attempt − 1), jittered,
   capped at 120 s, so a 30 s bank outage fails no job.
@@ -174,7 +174,7 @@ failed healthy jobs under chaos: in a [bank-outage run with kills](../evidence/c
   (one that kills every worker that runs it) ends visibly instead of looping.
 
 **What the cap costs.** Bad luck alone can reach it. In the 10,000-job chaos batch,
-[one job](../evidence/chaos/day2-exit-final/README.md) had its worker killed right after the intent and then four
+[one job](../evidence/proof/chaos-20-seeds/README.md) had its worker killed right after the intent and then four
 verifiers in a row killed by the schedule. It went to `needs_human` / `crash_limit` with no ledger row: the transfer
 had not happened, but a person had to be asked. The fleet cannot tell that job from a real poison job.
 `npm run jobs -- reverify <jobId>` hands such a job back to verify.
@@ -210,17 +210,17 @@ bank.
   transaction as the job's completion, so the two never disagree after a crash. A property test and a model-vs-real
   test check the machine against Postgres.
 - **Measured.** 4 workers, 200 transfers and 40 member lookups over the three banks, and bank b's Transfer button
-  renamed for 74 s ([demo](../evidence/step-14/breaker-demo-hard/check.txt)). The breaker opened after 5 failed
+  renamed for 74 s ([demo](../evidence/proof/breaker/demo-hard/check.txt)). The breaker opened after 5 failed
   attempts and held the rest: 6 failed attempts in all, **0 failed jobs**, and banks a and c kept completing (59 and 58
   transfers while it was open). The same break without the breaker
-  ([counterfactual](../evidence/step-14/breaker-demo-hard-no-breaker/check.txt)): **75 failed attempts and 16 failed
+  ([counterfactual](../evidence/proof/breaker/demo-hard-no-breaker/check.txt)): **75 failed attempts and 16 failed
   jobs**. A page that still works by its last-resort strategies
-  ([drift](../evidence/step-14/breaker-demo-drift/check.txt), confidence 0.5 a run) opened it on the rolling
+  ([drift](../evidence/proof/breaker/demo-drift/check.txt), confidence 0.5 a run) opened it on the rolling
   confidence alone (0.783), with 0 failed attempts. In every run the ledger oracle found 0 duplicates and 0 lost jobs,
   and the cap held at 2 per bank. In chaos, the standard family opened no breaker, and a 30 s bank outage opened all
   three `transfer` breakers, which half-opened and closed when it ended
-  ([standard](../evidence/step-14/chaos-standard-seed-14/check.txt),
-  [bank fault](../evidence/step-14/chaos-bank-fault-kills-seed-14/check.txt)).
+  ([standard](../evidence/proof/breaker/chaos-standard-seed-14/check.txt),
+  [bank fault](../evidence/proof/breaker/chaos-bank-fault-kills-seed-14/check.txt)).
 
 ## The reconcile pass
 
@@ -237,7 +237,7 @@ on the client side can stop that click. The design makes it loud instead.
 - **A reconciler's deaths are counted apart** from the job's crash budget. After 5, the pass abandons that job's
   reconcile: the job keeps its state, gets `reconcile: "abandoned"`, and is counted. The end-of-day batch still
   covers it.
-- **Measured.** The [zombie-window run](../evidence/zombie-window-limit/summary.md) stages exactly this: the duplicate
+- **Measured.** The [zombie-window run](../evidence/proof/zombie-window-limit/summary.md) stages exactly this: the duplicate
   happens (2 ledger rows), and the pass flags it as `duplicate_suspected`.
 
 ## The full state machine
@@ -298,7 +298,7 @@ oracle**, gives every verdict for every harness:
   and 60 s of slowness. The seed fixes the schedule, not the interleaving.
 - **The mutation check** plants known bugs one at a time and requires each to turn its named tests red.
 
-Results, each with its evidence, are in the [README](../README.md#results) and the [evidence index](../evidence/README.md).
+Results, each with its evidence, are in the [README](../README.md#results) and the [evidence index](../evidence/history/README.md).
 
 ## What is guaranteed, and what is not
 
@@ -335,11 +335,11 @@ Not guaranteed:
 telemetry stack off. The per-bank cap was raised from 2 to 8, so it could not bind. 3 runs each at 1, 2, 4, 6 and 8
 workers, interleaved in passes, after one discarded warm-up. The machine is one laptop: an i5-1135G7 with 4 cores
 and 8 threads and 7,835 MiB of RAM, with Docker given all 8 logical CPUs and 3,920 MiB
-([environment.json](../evidence/load-test/environment.json)). Every run ended with the ledger
+([environment.json](../evidence/proof/load-test/environment.json)). Every run ended with the ledger
 oracle. All 16 passed: 0 duplicates and 0 lost over 3,040 transfers, no OOM, and no breaker opened
-([summary](../evidence/load-test/summary.md), [how to run it](OPERATING.md)).
+([summary](../evidence/proof/load-test/summary.md), [how to run it](OPERATING.md)).
 
-![Throughput against workers: the measured median flattens near 80 jobs/min from 4 workers on, far below the ideal line](../evidence/load-test/throughput.svg)
+![Throughput against workers: the measured median flattens near 80 jobs/min from 4 workers on, far below the ideal line](../evidence/proof/load-test/throughput.svg)
 
 | Workers | Jobs/min, median (min–max) | Speed-up (ideal) | p50 job | VM CPU busy | CPU per worker | VM CPU-seconds per job |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -349,13 +349,13 @@ oracle. All 16 passed: 0 duplicates and 0 lost over 3,040 transfers, no OOM, and
 | 6 | 77.4 (73.2–97.1) | 2.32× (6×) | 4.4 s | 77 % | 95 % | 4.80 |
 | 8 | 79.2 (76.2–95.3) | 2.37× (8×) | 5.5 s | 86 % | 77 % | 5.31 |
 
-All figures are medians over 3 runs, from [summary.md](../evidence/load-test/summary.md). CPU is `docker stats`, where
+All figures are medians over 3 runs, from [summary.md](../evidence/proof/load-test/summary.md). CPU is `docker stats`, where
 100 % is one CPU.
 
 **Where it stops growing: past 4 workers.** 2 → 4 workers adds 33 %, 4 → 6 adds 4 % and 6 → 8 adds 2 %.
 
 **Why: the laptop runs out of CPU.** One worker's Chromium uses about 1.2 CPUs. The host's 8 logical CPUs are 4
-physical cores ([cpu-topology.txt](../evidence/load-test/cpu-topology.txt)). So 4 workers already ask for more than 4
+physical cores ([cpu-topology.txt](../evidence/proof/load-test/cpu-topology.txt)). So 4 workers already ask for more than 4
 cores. From there:
 - **The CPUs fill up.** The VM is 86 % busy at 8 workers, and the whole host 93 %.
 - **Each worker gets less CPU.** It falls from about 120 % to 77 %.
@@ -381,7 +381,7 @@ work costing up to 60 % more CPU time later on is likely thermal throttling, not
 not recorded.
 - The interleaved order puts one fast first-pass run in each worker count. The medians are the later passes, which
   is what the machine sustains.
-- The [run-by-run table](../evidence/load-test/summary.md#every-run-in-the-order-it-ran) shows it.
+- The [run-by-run table](../evidence/proof/load-test/summary.md#every-run-in-the-order-it-ran) shows it.
 - In every pass the curve is flat beyond 4–6 workers.
 
 **What it means.**
@@ -401,7 +401,7 @@ reaches Postgres and the bank can run one. `SKIP LOCKED` dequeue and recovery wo
 and fencing are judged on the database clock, so clock skew between machines changes nothing. The per-tenant cap is
 enforced inside the dequeue transaction, so it holds fleet-wide however many machines dequeue (measured on one
 machine with 4 workers: at most 2 active per bank over 212 one-second samples,
-[breaker demo](../evidence/step-14/breaker-demo-hard/check.txt), item 7). The trace id lives on
+[breaker demo](../evidence/proof/breaker/demo-hard/check.txt), item 7). The trace id lives on
 the job row, so a trace already spans workers.
 
 **What would change.**
@@ -522,10 +522,10 @@ Counters go through `rate` / `increase` because a killed worker's counter resets
 **The proof run.** A script ([`scripts/observability-proof.ts`](../scripts/observability-proof.ts)) makes the README's
 two screenshots from a chaos run's own data: it takes the dashboard only after Prometheus reports both a kill and a
 recovery, and it picks the traced job by rules from the run's rows, never by hand. In the
-[canonical run](../evidence/step-13c/README.md) (seed 2079684057, 13 kills and a 45 s freeze) the oracle read
+[canonical run](../evidence/history/step-13c/README.md) (seed 2079684057, 13 kills and a 45 s freeze) the oracle read
 100/100 ok and 0 duplicates, all 100 traces were read back (1,846 spans, 0 orphans), and the whole stack of
 10 containers peaked at 1,504 MiB with nothing killed for memory. With Jaeger and Prometheus stopped 75 s into
-[the same seed](../evidence/step-13c/chaos-telemetry-stopped-seed-2079684057/check.txt), the workers logged
+[the same seed](../evidence/proof/telemetry-failure/chaos-telemetry-stopped-seed-2079684057/check.txt), the workers logged
 `telemetry: degraded` 7 times and carried on: 100/100 ok, 0 duplicates.
 
 **Limits.**

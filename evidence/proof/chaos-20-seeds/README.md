@@ -20,8 +20,8 @@ npm run chaos-seeds -- --seeds 20 --jobs 500 --out evidence/chaos/day2-exit-fina
   was due). Then the ledger oracle (D32) judges every job by the mock bank's own ledger, and the family judge
   (D56, D58) runs.
 - **The seeds:** all 20 were saved in `seeds.json` before the run (committed in `9d38bb2`). Seeds 1–2 are the
-  same two as in [`../day2-exit/`](../day2-exit/README.md) (before D58) and
-  [`../day2-exit-after-d58/`](../day2-exit-after-d58/README.md). None was re-drawn or dropped.
+  same two as in [`../day2-exit/`](../../history/chaos/day2-exit/README.md) (before D58) and
+  [`../day2-exit-after-d58/`](../../history/chaos/day2-exit-after-d58/README.md). None was re-drawn or dropped.
 - **The run:** 2026-11-19 02:48–07:24 UTC (4 h 36 min), about 14 min per seed. It was not interrupted:
   `runner-log.jsonl` has one start and one end per seed and no set-aside run. Every seed exited 0 except
   seed 20, which exited 3 ("PASS with an attributed escalation").
@@ -34,8 +34,8 @@ this README came from `9d38bb2`). Nothing it wrote was edited after the run.
   `attempts` / `verifications` tables, the bank's `ledger.json`, `oracle.json`, `events.jsonl` (each kill and
   pause, as executed), `schedule.json`, the container logs and `docker stats`.
 
-**Checked before it was committed** by [`../../step-11/check-day2-exit-final.mjs`](../../step-11/check-day2-exit-final.mjs),
-output in [`../../step-11/day2-exit-final-check.txt`](../../step-11/day2-exit-final-check.txt), `RESULT: PASS`.
+**Checked before it was committed** by [`../../step-11/check-day2-exit-final.mjs`](../chaos-20-seeds-recount/recount.mjs),
+output in [`../../step-11/day2-exit-final-check.txt`](../chaos-20-seeds-recount/recount.txt), `RESULT: PASS`.
 The script checks that:
 
 - the folder has 20 seed folders and no stray, `.interrupted` or `.rerun` folder, and every `summary.json` and

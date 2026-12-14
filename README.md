@@ -18,15 +18,15 @@ Every number is read from a committed, script-written run. Correctness is judged
 
 | What was tested | Result | Evidence |
 | --- | --- | --- |
-| Chaos: 20 seeded runs × 500 transfers on 4 workers, a worker killed every 5–15 s, plus one 45 s freeze per run | 10,000 transfers, 1,582 kills: **0 duplicate transfers, 0 lost jobs**. 1 job went to a person by design (it hit the 5-death crash cap); the ledger shows no money moved for it | [tally](evidence/chaos/day2-exit-final/tally.md), [write-up](evidence/chaos/day2-exit-final/README.md), [independent recount](evidence/step-11/day2-exit-final-check.txt) |
-| Crash-point matrix: a worker killed at each of 16 points in a transfer, plus 7 two-fault recovery scenarios | **23/23**, exactly 1 ledger row each, at production timing (30 s lease, 10 s heartbeat) and at 5 s / 2 s | [production timing](evidence/crash-matrix/step-10-production-30-10/README.md), [current code](evidence/step-16/crash-matrix/matrix.md) |
-| Mutation check: known bugs planted one at a time, including a screenshot taken without its credential mask | **18/18** caught by the tests | [report](evidence/step-16/mutation-check/report.md) |
-| Circuit breaker: one bank's Transfer button renamed for 74 s, 4 workers, 200 transfers over three banks | A broken locator stopped after **6 failed attempts and 0 failed jobs**, against **75 failed attempts and 16 failed jobs** without the breaker. The other banks kept running; 0 duplicates, 0 lost in both | [with the breaker](evidence/step-14/breaker-demo-hard/check.txt), [without](evidence/step-14/breaker-demo-hard-no-breaker/check.txt) |
-| A fresh clone, running the Quickstart below verbatim (at commit `d6c3cc8`) | PASS: every command exit 0; the chaos run 100/100 ok, 0 duplicates, 0 lost; Grafana and Jaeger up | [log](evidence/clean-clone-check/2026-12-10-quickstart/README.md) |
-| Telemetry does not change outcomes | Jaeger and Prometheus stopped mid-run: 100/100 ok, 0 duplicates. Crash matrix with every export failing: 23/23 | [chaos](evidence/step-13c/chaos-telemetry-stopped-seed-2079684057/check.txt), [matrix](evidence/step-13a/crash-matrix-telemetry-dead/matrix.md) |
-| Load test: 200 transfers per run, no faults, 3 runs each at 1, 2, 4, 6 and 8 workers on one 4-core laptop | Median **33.4 → 74.7 → 79.2 jobs/min** at 1 → 4 → 8 workers: 2.2× at 4 workers, then flat, because the laptop's CPU runs out (the bank, Postgres and the queue stay far from their limits). 0 duplicates, 0 lost in all 16 runs. 4 workers is the operating point on this laptop; beyond that, add CPU or machines | [summary](evidence/load-test/summary.md), [analysis](docs/FLEET_DESIGN.md#how-fast-it-goes-the-load-test) |
+| Chaos: 20 seeded runs × 500 transfers on 4 workers, a worker killed every 5–15 s, plus one 45 s freeze per run | 10,000 transfers, 1,582 kills: **0 duplicate transfers, 0 lost jobs**. 1 job went to a person by design (it hit the 5-death crash cap); the ledger shows no money moved for it | [tally](evidence/proof/chaos-20-seeds/tally.md), [write-up](evidence/proof/chaos-20-seeds/README.md), [independent recount](evidence/proof/chaos-20-seeds-recount/recount.txt) |
+| Crash-point matrix: a worker killed at each of 16 points in a transfer, plus 7 two-fault recovery scenarios | **23/23**, exactly 1 ledger row each, at production timing (30 s lease, 10 s heartbeat) and at 5 s / 2 s | [production timing](evidence/proof/crash-matrix-30s-10s/README.md), [current code](evidence/proof/crash-matrix-5s-2s/matrix.md) |
+| Mutation check: known bugs planted one at a time, including a screenshot taken without its credential mask | **18/18** caught by the tests | [report](evidence/history/step-16/mutation-check/report.md) |
+| Circuit breaker: one bank's Transfer button renamed for 74 s, 4 workers, 200 transfers over three banks | A broken locator stopped after **6 failed attempts and 0 failed jobs**, against **75 failed attempts and 16 failed jobs** without the breaker. The other banks kept running; 0 duplicates, 0 lost in both | [with the breaker](evidence/proof/breaker/demo-hard/check.txt), [without](evidence/proof/breaker/demo-hard-no-breaker/check.txt) |
+| A fresh clone, running the Quickstart below verbatim (at commit `d6c3cc8`) | PASS: every command exit 0; the chaos run 100/100 ok, 0 duplicates, 0 lost; Grafana and Jaeger up | [log](evidence/history/clean-clone-check/2026-12-10-quickstart/README.md) |
+| Telemetry does not change outcomes | Jaeger and Prometheus stopped mid-run: 100/100 ok, 0 duplicates. Crash matrix with every export failing: 23/23 | [chaos](evidence/proof/telemetry-failure/chaos-telemetry-stopped-seed-2079684057/check.txt), [matrix](evidence/proof/telemetry-failure/crash-matrix-telemetry-dead/matrix.md) |
+| Load test: 200 transfers per run, no faults, 3 runs each at 1, 2, 4, 6 and 8 workers on one 4-core laptop | Median **33.4 → 74.7 → 79.2 jobs/min** at 1 → 4 → 8 workers: 2.2× at 4 workers, then flat, because the laptop's CPU runs out (the bank, Postgres and the queue stay far from their limits). 0 duplicates, 0 lost in all 16 runs. 4 workers is the operating point on this laptop; beyond that, add CPU or machines | [summary](evidence/proof/load-test/summary.md), [analysis](docs/FLEET_DESIGN.md#how-fast-it-goes-the-load-test) |
 
-![Throughput against workers: the median flattens near 80 jobs/min from 4 workers on, far below ideal scaling](evidence/load-test/throughput.svg)
+![Throughput against workers: the median flattens near 80 jobs/min from 4 workers on, far below ideal scaling](evidence/proof/load-test/throughput.svg)
 
 ## The problem
 
@@ -87,20 +87,20 @@ stateDiagram-v2
 
 ## What it looks like
 
-![Grafana "rote fleet" dashboard during chaos run seed 2079684057: workers alive dips below 4 as workers are killed and restarted, and recoveries by result and kind rise.](evidence/step-13c/observability-proof-seed-2079684057/dashboard-during-chaos.png)
+![Grafana "rote fleet" dashboard during chaos run seed 2079684057: workers alive dips below 4 as workers are killed and restarted, and recoveries by result and kind rise.](evidence/history/step-13c/observability-proof-seed-2079684057/dashboard-during-chaos.png)
 
 The Grafana dashboard during a chaos run: workers alive dips as workers are killed, and a recovery is counted.
 
-![Jaeger trace of one job from chaos run seed 2079684057: worker A was killed after Submit (its attempt recovered and synthesized), worker B's verify found the transfer already done, and the job completed without resubmitting.](evidence/step-13c/observability-proof-seed-2079684057/trace-recovered-job.png)
+![Jaeger trace of one job from chaos run seed 2079684057: worker A was killed after Submit (its attempt recovered and synthesized), worker B's verify found the transfer already done, and the job completed without resubmitting.](evidence/history/step-13c/observability-proof-seed-2079684057/trace-recovered-job.png)
 
 One job's trace: worker A was killed after Submit; worker B found the transfer in the bank's history and finished
 the job without paying again. Both pictures are made by a script from the run's own data
-([how](evidence/step-13c/README.md)).
+([how](evidence/history/step-13c/README.md)).
 
 ## Quickstart
 
 Prerequisites: Node 22+ and Docker with Compose. The whole stack of 10 containers peaked at 1,504 MiB in a
-[measured run](evidence/step-13c/README.md).
+[measured run](evidence/history/step-13c/README.md).
 
 ```
 git clone https://github.com/bhuvanb3110/rote.git
@@ -128,9 +128,9 @@ The chaos run takes a few minutes and ends with `RESULT: PASS` or `RESULT: FAIL`
   Multiple machines are a design only ([what carries over, what would change](docs/FLEET_DESIGN.md#beyond-one-machine)).
 - **The zombie window is detected, not closed.** A worker frozen after its intent, past its lease and the settle
   period, can wake and click after another worker resubmitted. The bank has no lease to check. The window is
-  [staged and shown to be caught](evidence/zombie-window-limit/summary.md) by the reconcile pass.
+  [staged and shown to be caught](evidence/proof/zombie-window-limit/summary.md) by the reconcile pass.
 - **The settle period must exceed the bank's history delay** (`ROTE_VERIFY_SETTLE_MS`, default 5 s). Shorter, and a
-  "not found" can be wrong ([measured](evidence/settle-vs-history-lag/summary.md)). The fleet cannot check this itself.
+  "not found" can be wrong ([measured](evidence/proof/settle-vs-history-lag/summary.md)). The fleet cannot check this itself.
 - **Grafana is anonymous and read-only, for local use only.** Every port is bound to 127.0.0.1.
 - **Traces can have gaps.** A worker killed in the half-second after its last write loses spans that were not yet
   exported. The database and the ledger say what happened; every chaos run with the stack up counts these gaps.
@@ -152,7 +152,7 @@ The chaos run takes a few minutes and ends with `RESULT: PASS` or `RESULT: FAIL`
 | [artifacts/](artifacts/) | The approved capability artifacts |
 | [scripts/](scripts/) | Chaos, the crash matrix, the mutation check, the proof scripts |
 | [observability/](observability/) | Jaeger, Prometheus and Grafana configuration, the dashboard |
-| [evidence/](evidence/README.md) | Every committed run behind every number |
+| [evidence/](evidence/history/README.md) | Every committed run behind every number |
 
 ## Further reading
 
@@ -160,6 +160,6 @@ The chaos run takes a few minutes and ends with `RESULT: PASS` or `RESULT: FAIL`
 - [docs/OPERATING.md](docs/OPERATING.md): setup, tests, CI, chaos, the crash matrix, operating commands, observability.
 - [docs/CAPABILITIES.md](docs/CAPABILITIES.md): discovery, the capability artifact, the catalog API and approval.
 - [docs/DECISIONS.md](docs/DECISIONS.md): every design decision, with the alternatives considered.
-- [evidence/README.md](evidence/README.md): the index of every saved run.
+- [evidence/README.md](evidence/history/README.md): the index of every saved run.
 - [REPORT.md](REPORT.md): the replay engine's report: artifact schema, determinism, tenants, escalation, safety, and
   the design for desktop apps.

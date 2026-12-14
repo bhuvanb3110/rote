@@ -8,7 +8,9 @@ export async function gitCommitStamp(cwd?: string): Promise<string> {
   const run = promisify(execFile);
   try {
     const head = (await run("git", ["rev-parse", "--short", "HEAD"], { cwd })).stdout.trim();
-    const dirty = (await run("git", ["status", "--porcelain", "--untracked-files=no"], { cwd })).stdout.trim() !== "";
+    // A large buffer: with thousands of changed files (the repo tidy staged 11,230 renames) the default 1 MiB overflowed,
+    // the call threw, and a dirty tree was stamped "unknown" instead of "+dirty".
+    const dirty = (await run("git", ["status", "--porcelain", "--untracked-files=no"], { cwd, maxBuffer: 256 * 1024 * 1024 })).stdout.trim() !== "";
     return dirty ? `${head}+dirty` : head;
   } catch {
     return "unknown";

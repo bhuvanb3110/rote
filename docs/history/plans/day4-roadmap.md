@@ -44,7 +44,7 @@ Rules for every step:
 Given after PR #10 (Step 15) merged into `main` (`dea79b0`).
 - **Dropped: the evidence diet** (Step 16). Git stores identical files once, compressed, so the repo's size on disk
   overstates what a clone costs. Measured by `scripts/clone-size.ts` on a full clone of `main` at `dea79b0`
-  ([summary](../../evidence/step-16/clone-size/summary.md)):
+  ([summary](../../../evidence/history/step-16/clone-size/summary.md)):
   - **a clone's `.git` folder is 23.2 MiB;**
   - **the checked-out files are 153.6 MiB** (11,192 files), 150.3 MiB of it `evidence/`.
   
