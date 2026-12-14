@@ -10,7 +10,7 @@ import pg from "pg";
 import { createPool, quoteIdent, redactDatabaseUrl, sqlState, type Pool } from "./db.js";
 import { migrate } from "./migrate.js";
 
-export const DEFAULT_TEST_DATABASE_URL = "postgres://rote:rote_dev_only@127.0.0.1:55432/rote_test";
+const DEFAULT_TEST_DATABASE_URL = "postgres://rote:rote_dev_only@127.0.0.1:55432/rote_test";
 
 export function testDatabaseUrl(): string {
   return process.env.ROTE_TEST_DATABASE_URL ?? DEFAULT_TEST_DATABASE_URL;
@@ -55,7 +55,7 @@ export async function assertReachable(url: string, timeoutMs = 5000): Promise<vo
  * 42P04 duplicate_database, or 23505 unique_violation on pg_database's name index when the two
  * CREATEs overlap; both mean "it exists now".
  */
-export async function ensureTestDatabase(url = testDatabaseUrl()): Promise<void> {
+async function ensureTestDatabase(url = testDatabaseUrl()): Promise<void> {
   const target = new URL(url);
   const dbName = decodeURIComponent(target.pathname.replace(/^\//, ""));
   const maintenance = new URL(url);
@@ -125,7 +125,7 @@ export async function createTestSchema(
 }
 
 /** The dev tenant seed from 0001_init.sql. */
-export const SEED_TENANTS = [
+const SEED_TENANTS = [
   { id: "tenant-a", maxConcurrent: 2 },
   { id: "tenant-b", maxConcurrent: 2 },
   { id: "tenant-c", maxConcurrent: 2 },

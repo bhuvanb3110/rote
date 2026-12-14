@@ -41,7 +41,7 @@ export interface ErrorSummary {
 export type ErrorSummaryLog = (summary: ErrorSummary) => void;
 
 /** The default sink: one JSON line on stderr (the mock bank has no logger of its own). */
-export const stderrErrorLog: ErrorSummaryLog = (summary) => {
+const stderrErrorLog: ErrorSummaryLog = (summary) => {
   process.stderr.write(`${JSON.stringify({ level: "error", time: new Date().toISOString(), msg: "http: request failed", ...summary })}\n`);
 };
 

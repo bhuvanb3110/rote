@@ -16,7 +16,7 @@ import {
 
 export const DEFAULT_STATUS_DIR = "status";
 export const DEFAULT_CONFIDENCE_THRESHOLD = 0.8;
-export const DEFAULT_REQUIRED_CONSECUTIVE_RUNS = 3;
+const DEFAULT_REQUIRED_CONSECUTIVE_RUNS = 3;
 
 function statusPath(capabilityId: string, statusDir: string): string {
   return path.join(statusDir, `${capabilityId}.json`);

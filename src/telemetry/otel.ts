@@ -73,8 +73,8 @@ export interface BatchConfig {
   exportTimeoutMillis: number;
 }
 
-export const DEFAULT_BATCH: BatchConfig = { maxQueueSize: 2048, maxExportBatchSize: 512, scheduledDelayMillis: 500, exportTimeoutMillis: 2000 };
-export const DEGRADED_LOG_INTERVAL_MS = 60_000;
+const DEFAULT_BATCH: BatchConfig = { maxQueueSize: 2048, maxExportBatchSize: 512, scheduledDelayMillis: 500, exportTimeoutMillis: 2000 };
+const DEGRADED_LOG_INTERVAL_MS = 60_000;
 
 export interface OtelTelemetryConfig {
   serviceName: string;

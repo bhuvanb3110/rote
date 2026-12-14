@@ -60,10 +60,10 @@ const ALL_ACTION_KINDS: ExecutableAction["kind"][] = [
  * "submit" is always expressed as a click on a button with that accessible name; there's no
  * separate action kind for it to classify structurally.
  */
-export const RISK_ELIGIBLE_KINDS: ReadonlySet<ExecutableAction["kind"]> = new Set(["click"]);
+const RISK_ELIGIBLE_KINDS: ReadonlySet<ExecutableAction["kind"]> = new Set(["click"]);
 
 /** Default irreversible-click name patterns — illustrative for the demo app, not exhaustive. */
-export const DEFAULT_RISKY_CLICK_NAMES: RegExp[] = [
+const DEFAULT_RISKY_CLICK_NAMES: RegExp[] = [
   /^confirm$/i,
   /^submit$/i,
   /^delete$/i,

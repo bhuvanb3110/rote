@@ -15,7 +15,7 @@
 // database clock (rows).
 
 /** The host's clock (chaos events) vs Postgres's clock (rows) on one machine: well under this. */
-export const SKEW_MS = 2_000;
+const SKEW_MS = 2_000;
 
 export interface AttemptRowForDeaths {
   job_id: string;

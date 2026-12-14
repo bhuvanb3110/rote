@@ -33,7 +33,7 @@ export const TENANT_A: TenantConfig = {
   hostile: false,
 };
 
-export const TENANT_B: TenantConfig = {
+const TENANT_B: TenantConfig = {
   id: "tenant-b",
   institutionName: "Rolling Hills Credit Union",
   pathPrefix: "/tenant-b",
@@ -43,7 +43,7 @@ export const TENANT_B: TenantConfig = {
   hostile: false,
 };
 
-export const TENANT_C: TenantConfig = {
+const TENANT_C: TenantConfig = {
   id: "tenant-c",
   institutionName: "Frontier Legacy Credit Union",
   pathPrefix: "/tenant-c",

@@ -65,7 +65,7 @@ import { PhaseSpans, recordVerifyDecision, verifyResult } from "./telemetryEvent
 /** The states T7 ends a job in (job.complete); `queued` (resubmitted) and `verifying` (deferred) are not endings. */
 const TERMINAL_STATES_FOR_SPANS = new Set(["succeeded", "failed", "business_outcome", "needs_human"]);
 
-export const LOOKUP_CAPABILITY_ID = "transfer-history-lookup";
+const LOOKUP_CAPABILITY_ID = "transfer-history-lookup";
 
 /** A lookup run's observer: its screenshot retries only (step-13a; the lookup's spans are 13b's). */
 function lookupObserver(telemetry: Telemetry): (event: ReplayObservation) => void {

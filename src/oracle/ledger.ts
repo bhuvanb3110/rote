@@ -36,10 +36,10 @@ export type LedgerRow = z.infer<typeof LedgerRowSchema>;
 export type OracleJob = Pick<JobRow, "id" | "tenant_id" | "state" | "memo_key" | "result" | "lease_owner"> &
   Partial<Pick<JobRow, "attempt" | "outcome" | "error">>;
 
-export const JOB_VERDICTS = ["ok", "DUPLICATE", "MISSING_COMMIT", "UNRECORDED_COMMIT", "MISMATCH", "LOST", "PENDING"] as const;
+const JOB_VERDICTS = ["ok", "DUPLICATE", "MISSING_COMMIT", "UNRECORDED_COMMIT", "MISMATCH", "LOST", "PENDING"] as const;
 export type JobVerdict = (typeof JOB_VERDICTS)[number];
 /** Every verdict but "ok" fails the run, as does any ORPHAN row. */
-export const FAILING_VERDICTS: readonly JobVerdict[] = JOB_VERDICTS.filter((v) => v !== "ok");
+const FAILING_VERDICTS: readonly JobVerdict[] = JOB_VERDICTS.filter((v) => v !== "ok");
 
 export interface JobFinding {
   jobId: string;
@@ -154,7 +154,7 @@ export function checkLedger(input: { jobs: OracleJob[]; ledger: LedgerRow[]; dra
 const SEVERITY: JobVerdict[] = ["DUPLICATE", "UNRECORDED_COMMIT", "MISSING_COMMIT", "MISMATCH", "LOST", "PENDING"];
 
 /** Fixed format; the last line is exactly "RESULT: PASS" or "RESULT: FAIL". */
-export function renderReport(report: Omit<OracleReport, "text">): string {
+function renderReport(report: Omit<OracleReport, "text">): string {
   const lines: string[] = [];
   lines.push("Ledger oracle (docs/DECISIONS.md D32): every job judged by the bank's own ledger, matched by memo_key");
   lines.push(`jobs: ${report.jobs}; ledger rows: ${report.ledgerRows}; drain timed out: ${report.drainTimedOut ? "yes" : "no"}`);

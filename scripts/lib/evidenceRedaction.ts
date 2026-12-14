@@ -24,7 +24,7 @@ export const REDACTED = "[redacted]";
  * worker environment and the image's ENV lines). Anything else, ROTE_DATABASE_URL included (it carries the database
  * password), is written as KEY=[redacted]. The key itself is always kept, so the file still shows what was set.
  */
-export const ENV_VALUE_ALLOWLIST: ReadonlySet<string> = new Set([
+const ENV_VALUE_ALLOWLIST: ReadonlySet<string> = new Set([
   // the worker (src/worker/main.ts) and Compose
   "ROTE_WORKER_ID",
   "ROTE_LEASE_SECONDS",
@@ -55,7 +55,7 @@ export const ENV_VALUE_ALLOWLIST: ReadonlySet<string> = new Set([
 ]);
 
 /** A key whose value is masked whatever the allowlist says. */
-export const CREDENTIAL_KEY_RE = /^ROTE_CRED_|PASSWORD|PASSWD|SECRET|TOKEN|KEY|CREDENTIAL|AUTH|COOKIE|SESSION|PRIVATE|_URL$|^DATABASE_URL$/i;
+const CREDENTIAL_KEY_RE = /^ROTE_CRED_|PASSWORD|PASSWD|SECRET|TOKEN|KEY|CREDENTIAL|AUTH|COOKIE|SESSION|PRIVATE|_URL$|^DATABASE_URL$/i;
 
 export function isCredentialLikeKey(key: string): boolean {
   return CREDENTIAL_KEY_RE.test(key);

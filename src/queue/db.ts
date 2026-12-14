@@ -4,7 +4,7 @@
 import pg from "pg";
 
 /** The dev database in docker-compose.yml. 127.0.0.1, not localhost: the port is bound to IPv4. */
-export const DEFAULT_DATABASE_URL = "postgres://rote:rote_dev_only@127.0.0.1:55432/rote";
+const DEFAULT_DATABASE_URL = "postgres://rote:rote_dev_only@127.0.0.1:55432/rote";
 
 export function databaseUrlFromEnv(): string {
   return process.env.ROTE_DATABASE_URL ?? DEFAULT_DATABASE_URL;

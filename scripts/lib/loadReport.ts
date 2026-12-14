@@ -23,7 +23,7 @@ export async function readJson<T>(file: string): Promise<T | null> {
   }
 }
 
-export async function readRecords(outDir: string, plan: MatrixPlan): Promise<Map<string, RunRecord>> {
+async function readRecords(outDir: string, plan: MatrixPlan): Promise<Map<string, RunRecord>> {
   const records = new Map<string, RunRecord>();
   for (const p of plan.runs) {
     const r = await readJson<RunRecord>(path.join(outDir, p.id, "run.json"));

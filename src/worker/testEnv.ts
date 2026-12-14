@@ -27,10 +27,10 @@ import { InMemoryCounters } from "./metrics.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.join(here, "../..");
 
-export const TENANT_PREFIX: Record<string, string> = { "tenant-a": "", "tenant-b": "/tenant-b", "tenant-c": "/tenant-c" };
+const TENANT_PREFIX: Record<string, string> = { "tenant-a": "", "tenant-b": "/tenant-b", "tenant-c": "/tenant-c" };
 
 /** Fake, distinctive values so a test can grep every stored row and response for them. */
-export const FAKE_ENV = {
+const FAKE_ENV = {
   ROTE_CRED_TENANT_A_USERNAME: "fleet-op-a-x91",
   ROTE_CRED_TENANT_A_PASSWORD: "pw-a-Zq83-fake",
   ROTE_CRED_TENANT_B_USERNAME: "fleet-op-b-x92",

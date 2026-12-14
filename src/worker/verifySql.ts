@@ -54,7 +54,7 @@ import {
  * lease_expired_in_committing: T6.4), or all of them when none does. Dead = still open, crashed,
  * lease_lost or illegal_transition. "Deferred for" = now() - the end of the cycle's first deferral.
  */
-export const VERIFY_CYCLE_SQL = `
+const VERIFY_CYCLE_SQL = `
 WITH start AS (
   SELECT COALESCE(max(id), 0) AS id FROM job_verifications
   WHERE job_id = $1 AND reason IN ('commit_uncertain', 'lease_expired_in_committing')
@@ -91,7 +91,7 @@ export async function readVerifyCycle(db: Queryable, jobId: string): Promise<Ver
 }
 
 /** A verifier fenced out of its own phase: its row says lease_lost (keeping recovery's note) or illegal_transition. */
-export const MARK_PHASE_FENCED_OUT_SQL = `
+const MARK_PHASE_FENCED_OUT_SQL = `
 UPDATE job_verifications
 SET decision = $3, ended_at = COALESCE(ended_at, now()),
     error = $4 || COALESCE(' [recovery had recorded: ' || error || ']', '')
@@ -106,7 +106,7 @@ export async function markPhaseFencedOut(
 
 // ---------------------------------------------------------------------------------------------- T5
 
-export const COMPLETE_INTO_VERIFY_SQL = `
+const COMPLETE_INTO_VERIFY_SQL = `
 UPDATE jobs
 SET state = 'verifying', outcome = 'commit_uncertain', error = $5, result = $6::jsonb,
     fencing_token = fencing_token + 1, lease_expires_at = now() + make_interval(secs => $4), updated_at = now()
@@ -165,7 +165,7 @@ export async function completeIntoVerify(
 
 // ---------------------------------------------------------------------------------------------- T7
 
-export const VERIFY_RESULT_SQL = `
+const VERIFY_RESULT_SQL = `
 UPDATE jobs
 SET state = $4, outcome = $5, error = $6,
     result = CASE WHEN $4 = 'succeeded' THEN $7::jsonb
@@ -239,7 +239,7 @@ export async function writeVerifyResult(
 
 // ---------------------------------------------------------------------------------------------- T8
 
-export const VERIFY_DEFER_SQL = `
+const VERIFY_DEFER_SQL = `
 UPDATE jobs
 SET fencing_token = fencing_token + 1, lease_expires_at = now() + make_interval(secs => $4), error = $5, updated_at = now()
 WHERE id = $1 AND fencing_token = $2 AND lease_owner = $3 AND state = 'verifying'
@@ -269,14 +269,14 @@ export async function deferVerify(
 
 // ------------------------------------------------------------------------------------------ reverify
 
-export const REVERIFY_SQL = `
+const REVERIFY_SQL = `
 UPDATE jobs
 SET state = 'verifying', outcome = 'commit_uncertain', fencing_token = fencing_token + 1,
     lease_owner = $3, lease_expires_at = now() - interval '1 second', error = $4, updated_at = now()
 WHERE id = $1 AND ($2::text IS NULL OR tenant_id = $2) AND state = 'needs_human' AND outcome = ANY($5::text[])
 RETURNING fencing_token, result->>'status' AS prior`;
 
-export const INSERT_HANDED_OFF_PHASE_SQL = `
+const INSERT_HANDED_OFF_PHASE_SQL = `
 INSERT INTO job_verifications (job_id, fencing_token, worker_id, reason, prior_status, ended_at, decision, error)
 VALUES ($1, $2, $3, 'commit_uncertain', $4, now(), 'handed_off', $5)`;
 

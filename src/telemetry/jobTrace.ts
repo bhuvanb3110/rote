@@ -18,7 +18,7 @@ export interface JobTrace {
   rootSpanId: string | null;
 }
 
-export const SPAN_ID_RE = /^[0-9a-f]{16}$/;
+const SPAN_ID_RE = /^[0-9a-f]{16}$/;
 
 /** A valid span id: 16 lower-case hex, not all zeros (the W3C invalid id). */
 export function isSpanId(value: unknown): value is string {

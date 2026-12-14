@@ -21,7 +21,7 @@ import { testDatabaseUrl, type TestSchema } from "../queue/testDb.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-export const BANK_PORT = 4100;
+const BANK_PORT = 4100;
 export const BANK = `http://127.0.0.1:${BANK_PORT}`;
 export const TERMINAL = new Set(["succeeded", "business_outcome", "failed", "needs_human"]);
 
@@ -107,7 +107,7 @@ export function workerEnv(db: TestSchema, extra: Record<string, string>): Record
 }
 
 /** "signal SIGKILL" on Linux; Windows' process.kill(SIGKILL) is TerminateProcess (exit code 1). */
-export function describeExit(end: { code: number | null; signal: NodeJS.Signals | null } | "timeout", timeoutMs: number): string {
+function describeExit(end: { code: number | null; signal: NodeJS.Signals | null } | "timeout", timeoutMs: number): string {
   if (end === "timeout") return `still alive after ${timeoutMs} ms (killed)`;
   return end.signal ? `signal ${end.signal}` : `exit ${end.code}`;
 }

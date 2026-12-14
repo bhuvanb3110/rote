@@ -28,7 +28,7 @@ import { DEFAULT_MAX_CRASHES, JobRowSchema, type JobRow } from "./types.js";
  */
 export const MEMO_INPUT = "memo";
 
-export const DEFAULT_MAX_ATTEMPTS = 3;
+const DEFAULT_MAX_ATTEMPTS = 3;
 
 export type EnqueueCapability = Pick<Capability, "id" | "inputs" | "steps">;
 
@@ -162,7 +162,7 @@ export function newTraceId(): string {
  * The job's root span id (0009, D68): 8 random bytes as 16 lowercase hex, never all zeros (the W3C invalid id).
  * The API's job.enqueue span adopts it; every worker's spans hang under it.
  */
-export function newRootSpanId(): string {
+function newRootSpanId(): string {
   for (;;) {
     const id = randomBytes(8).toString("hex");
     if (id !== "0000000000000000") return id;

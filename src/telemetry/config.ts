@@ -24,7 +24,7 @@ export interface TelemetrySettings {
   listen: { port: number; host: string } | null;
 }
 
-export const DEFAULT_METRICS_HOST = "127.0.0.1";
+const DEFAULT_METRICS_HOST = "127.0.0.1";
 
 /** Settings from the environment, plus a warning for each setting that was ignored. Never throws. */
 export function telemetrySettingsFromEnv(

@@ -52,7 +52,7 @@ export const RECONCILE_TRIGGERS_SQL = sqlList(RECONCILE_TRIGGERS);
 /** A verify once read [0, 0] on job $1 (T4's, T6's and T7's mark; D50, D55). */
 export const RECONCILE_TRIGGERED_SQL = `EXISTS (SELECT 1 FROM job_verifications v WHERE v.job_id = $1 AND v.decision IN (${RECONCILE_TRIGGERS_SQL}))`;
 
-export const COMPLETE_JOB_SQL = `
+const COMPLETE_JOB_SQL = `
 UPDATE jobs
 SET state = $4, outcome = $5, error = $6, result = $7::jsonb,
     not_before = CASE WHEN $4 = 'queued' THEN now() + make_interval(secs => $8) END,
@@ -81,7 +81,7 @@ SET ended_at = now(), outcome = 'lease_lost', commit_uncertain = commit_uncertai
 WHERE job_id = $1 AND fencing_token = $2`;
 
 /** The re-read after a fenced write matched 0 rows: is the token still the one this worker presented? */
-export const READ_FENCE_SQL = `SELECT fencing_token, lease_owner, state FROM jobs WHERE id = $1`;
+const READ_FENCE_SQL = `SELECT fencing_token, lease_owner, state FROM jobs WHERE id = $1`;
 
 /**
  * The token did not move: this worker's own request was refused by the state guard (a bug). Only an

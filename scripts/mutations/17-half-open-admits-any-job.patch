@@ -10,4 +10,4 @@ index 1db66b0..807ca1c 100644
 +        OR (b.state = 'half_open' AND false)))`;
  
  /** B1: the row exists (two first completions at once: ON CONFLICT settles it). */
- export const ENSURE_BREAKER_SQL = `
+ const ENSURE_BREAKER_SQL = `

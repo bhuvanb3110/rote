@@ -29,7 +29,7 @@ WHERE id = $1 AND fencing_token = $2 AND lease_owner = $3
   AND state = 'running' AND lease_expires_at > now()
 RETURNING commit_intent_at`;
 
-export const STAMP_ATTEMPT_INTENT_SQL = `
+const STAMP_ATTEMPT_INTENT_SQL = `
 UPDATE job_attempts SET commit_intent_at = now()
 WHERE job_id = $1 AND fencing_token = $2`;
 

@@ -134,7 +134,7 @@ function jobLink(job: Pick<JobRow, "id" | "tenant_id">): string {
 }
 
 /** The public shape of a job. Never credentials: they are never stored (D23). */
-export function jobView(job: JobRow) {
+function jobView(job: JobRow) {
   return {
     id: job.id,
     tenant: job.tenant_id,

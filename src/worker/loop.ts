@@ -49,10 +49,10 @@ export interface WorkerLogger {
   error(obj: Record<string, unknown>, msg: string): void;
 }
 
-export const silentLogger: WorkerLogger = { info() {}, warn() {}, error() {} };
+const silentLogger: WorkerLogger = { info() {}, warn() {}, error() {} };
 
 /** The reason a shutdown abort carries (runReplay rejects with it). */
-export class ShutdownAbortError extends Error {
+class ShutdownAbortError extends Error {
   constructor() {
     super("worker shutting down: shutdown grace period expired");
     this.name = "AbortError";

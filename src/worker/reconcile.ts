@@ -56,7 +56,7 @@ import { PhaseSpans } from "./telemetryEvents.js";
 const CLAIM_COLUMNS = "id, state, fencing_token, tenant_id, params, memo_key, attempt, max_attempts, result, reconcile_crashes, max_crashes, trace_id, root_span_id, lease_expires_at";
 
 /** R1, the worker's claim: the due job with the earliest reconcile_after that nobody holds and the pass has not abandoned (D59). */
-export const RECONCILE_CLAIM_SQL = `
+const RECONCILE_CLAIM_SQL = `
 SELECT ${CLAIM_COLUMNS}
 FROM jobs
 WHERE state IN (${RECONCILABLE_STATES_SQL}) AND reconciled_at IS NULL AND reconcile_abandoned_at IS NULL AND reconcile_after <= now()
@@ -66,7 +66,7 @@ LIMIT 1
 FOR UPDATE SKIP LOCKED`;
 
 /** The batch's claim of one job (rote reconcile --since): regardless of reconciled_at and reconcile_abandoned_at. */
-export const RECONCILE_CLAIM_JOB_SQL = `
+const RECONCILE_CLAIM_JOB_SQL = `
 SELECT ${CLAIM_COLUMNS}
 FROM jobs
 WHERE id = $1 AND state IN (${RECONCILABLE_STATES_SQL}) AND reconcile_after IS NOT NULL
@@ -74,17 +74,17 @@ WHERE id = $1 AND state IN (${RECONCILABLE_STATES_SQL}) AND reconcile_after IS N
 FOR UPDATE SKIP LOCKED`;
 
 /** Whether a reconciler died: its phase (the job's current token) is still open although its lease expired. */
-export const OPEN_RECONCILE_PHASE_SQL = `
+const OPEN_RECONCILE_PHASE_SQL = `
 SELECT count(*)::int AS n FROM job_verifications WHERE job_id = $1 AND fencing_token = $2 AND ended_at IS NULL`;
 
 /** A dead reconciler's phase (its lease expired with the row still open). RETURNING: its synthesized span (13b, D68). */
-export const CLOSE_DEAD_RECONCILE_SQL = `
+const CLOSE_DEAD_RECONCILE_SQL = `
 UPDATE job_verifications SET ended_at = now(), decision = 'crashed', error = $3
 WHERE job_id = $1 AND fencing_token = $2 AND ended_at IS NULL
 RETURNING worker_id, started_at`;
 
 /** R1's lease. $5 = reconcile_crashes, with the death this claim closed (D59). */
-export const RECONCILE_LEASE_SQL = `
+const RECONCILE_LEASE_SQL = `
 UPDATE jobs SET fencing_token = fencing_token + 1, lease_owner = $3,
        lease_expires_at = now() + make_interval(secs => $4), reconcile_crashes = $5, updated_at = now()
 WHERE id = $1 AND fencing_token = $2 AND state IN (${RECONCILABLE_STATES_SQL})
@@ -95,13 +95,13 @@ RETURNING fencing_token`;
  * reconciler's late R2 is fenced out as lease_lost), the lease released, reconcile_crashes ($3) recorded,
  * reconcile_abandoned_at = now(). The state, outcome, result and error are kept.
  */
-export const RECONCILE_ABANDON_SQL = `
+const RECONCILE_ABANDON_SQL = `
 UPDATE jobs SET fencing_token = fencing_token + 1, lease_owner = NULL, lease_expires_at = NULL,
        reconcile_crashes = $3, reconcile_abandoned_at = now(), updated_at = now()
 WHERE id = $1 AND fencing_token = $2 AND state IN (${RECONCILABLE_STATES_SQL}) AND reconciled_at IS NULL AND reconcile_abandoned_at IS NULL
 RETURNING fencing_token`;
 
-export const INSERT_RECONCILE_PHASE_SQL = `
+const INSERT_RECONCILE_PHASE_SQL = `
 INSERT INTO job_verifications (job_id, fencing_token, worker_id, reason) VALUES ($1, $2, $3, 'reconcile')`;
 
 /**
@@ -110,7 +110,7 @@ INSERT INTO job_verifications (job_id, fencing_token, worker_id, reason) VALUES 
  * deferral's backoff in seconds (reconcile_deferred only). The guard: the job is still in a reconcilable
  * terminal state, and $4 is that same state or needs_human (never failed -> succeeded).
  */
-export const RECONCILE_RESULT_SQL = `
+const RECONCILE_RESULT_SQL = `
 UPDATE jobs
 SET state = $4,
     outcome = CASE WHEN $4 = 'needs_human' THEN $5 ELSE outcome END,
@@ -124,7 +124,7 @@ WHERE id = $1 AND fencing_token = $2 AND lease_owner = $3 AND state IN (${RECONC
 RETURNING id`;
 
 /** The job's reconcile deferrals: how many, and seconds since the first one ended (database clock). */
-export const RECONCILE_CYCLE_SQL = `
+const RECONCILE_CYCLE_SQL = `
 SELECT count(*) FILTER (WHERE decision = 'reconcile_deferred')::int AS deferrals,
        EXTRACT(EPOCH FROM now() - min(ended_at) FILTER (WHERE decision = 'reconcile_deferred'))::float8 AS deferred_for_seconds
 FROM job_verifications WHERE job_id = $1 AND reason = 'reconcile'`;
@@ -292,7 +292,7 @@ export async function claimReconcileJob(pool: Pool, input: { jobId: string; work
   });
 }
 
-export async function readReconcileCycle(db: Queryable, jobId: string): Promise<{ deferrals: number; deferredForSeconds: number | null }> {
+async function readReconcileCycle(db: Queryable, jobId: string): Promise<{ deferrals: number; deferredForSeconds: number | null }> {
   const row = (await db.query<{ deferrals: number; deferred_for_seconds: number | null }>(RECONCILE_CYCLE_SQL, [jobId])).rows[0]!;
   return { deferrals: row.deferrals, deferredForSeconds: row.deferred_for_seconds };
 }
@@ -342,7 +342,7 @@ export interface ReconcilePhaseOutcome {
  * reaches back `since` plus one delay: a few more jobs than strictly "ended in the window", never fewer (it
  * is read-only).
  */
-export const RECONCILE_WINDOW_SQL = `
+const RECONCILE_WINDOW_SQL = `
 SELECT id, tenant_id, state, reconcile_after, reconciled_at, reconcile_abandoned_at, (reconciled_at IS NULL AND reconcile_after > now()) AS not_due
 FROM jobs
 WHERE state IN (${RECONCILABLE_STATES_SQL}) AND reconcile_after IS NOT NULL

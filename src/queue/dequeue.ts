@@ -35,7 +35,7 @@ import { JobRowSchema, type JobRow } from "./types.js";
 import { claimProbe, DISPATCHABLE_SQL, type BreakerChange } from "./breaker.js";
 import { DEFAULT_BREAKER_CONFIG, type BreakerConfig } from "../fleet/breaker.js";
 
-export const DEFAULT_LEASE_SECONDS = 30;
+const DEFAULT_LEASE_SECONDS = 30;
 
 export interface DequeueOptions {
   /** The worker taking the lease; recorded as lease_owner and job_attempts.worker_id. */

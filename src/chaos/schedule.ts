@@ -62,7 +62,7 @@ export const BANK_OUTAGE_MS = 30_000;
 export const BANK_SLOW_MS = 60_000;
 export const BANK_LATENCY_MS = 2_000;
 /** Bank faults need a window this long: each half must hold the 60 s slow period plus a 10 s lead. */
-export const BANK_FAULT_MIN_DURATION_MS = 150_000;
+const BANK_FAULT_MIN_DURATION_MS = 150_000;
 
 export interface BankFaultPlan {
   outage: { fromMs: number; toMs: number };

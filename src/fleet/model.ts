@@ -57,8 +57,8 @@ import {
   type VerifyReason,
 } from "./stateMachine.js";
 
-export const MODEL_ACTIVE_STATES: readonly JobState[] = ["running", "committing", "verifying"];
-export const MODEL_TERMINAL_STATES: readonly JobState[] = ["succeeded", "business_outcome", "failed", "needs_human"];
+const MODEL_ACTIVE_STATES: readonly JobState[] = ["running", "committing", "verifying"];
+const MODEL_TERMINAL_STATES: readonly JobState[] = ["succeeded", "business_outcome", "failed", "needs_human"];
 
 export interface ModelJob {
   readonly id: string;
@@ -173,11 +173,11 @@ const due = (job: ModelJob, now: number) => job.notBefore === null || job.notBef
  * The two queued CHECKs (0006, 0007; D57, D58) for a job about to be (or being) queued: an own attempt left
  * (`attempt - lease_crashes < max_attempts`) and under the crash cap (`crashes < max_crashes`). Also PICK_JOB_SQL's filter.
  */
-export const queueable = (job: Pick<ModelJob, "attempt" | "crashes" | "leaseCrashes" | "maxAttempts" | "maxCrashes">): boolean =>
+const queueable = (job: Pick<ModelJob, "attempt" | "crashes" | "leaseCrashes" | "maxAttempts" | "maxCrashes">): boolean =>
   job.attempt - job.leaseCrashes < job.maxAttempts && job.crashes < job.maxCrashes;
 
 /** Thrown where Postgres would reject a statement with a CHECK violation the caller does not expect (T6, a bug). */
-export class ModelCheckViolation extends Error {
+class ModelCheckViolation extends Error {
   constructor(what: string) {
     super(`model: ${what} would violate a jobs CHECK (23514)`);
     this.name = "ModelCheckViolation";
@@ -245,10 +245,10 @@ export interface ModelCompleteOptions {
 }
 
 /** The default reconcile delay (lease 30 + settle 5 + margin 25), as complete.ts's. */
-export const MODEL_DEFAULT_RECONCILE_DUE = 60;
+const MODEL_DEFAULT_RECONCILE_DUE = 60;
 
 /** Did a verify ever read [0, 0] on the job (a phase decided resubmitted / exhausted / not_committed_final)? T4's, T6's, T7's EXISTS. */
-export const verifiedNotCommitted = (job: ModelJob): boolean => job.phases.some((p) => p.decision !== null && RECONCILE_TRIGGERS.includes(p.decision));
+const verifiedNotCommitted = (job: ModelJob): boolean => job.phases.some((p) => p.decision !== null && RECONCILE_TRIGGERS.includes(p.decision));
 
 /**
  * reconcile_after after a write to `to`: set by a terminal write (succeeded, failed, business_outcome) of a

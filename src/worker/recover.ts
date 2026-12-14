@@ -47,7 +47,7 @@ import { NO_FAULT, type FaultInjector } from "./fault.js";
 import { NO_TELEMETRY, jobTraceOf, type JobTrace, type Telemetry } from "../telemetry/index.js";
 import { recordReconcileClaim, recordReconcileClaimSpans, recordRecovery, recordRecoverySpans } from "./telemetryEvents.js";
 
-export const DEFAULT_RECOVER_PER_ITERATION = 10;
+const DEFAULT_RECOVER_PER_ITERATION = 10;
 
 /** T6.0: one expired lease, oldest first (served by the partial index jobs_lease_expiry). */
 export const CLAIM_EXPIRED_SQL = `
@@ -92,7 +92,7 @@ WHERE id = $1 AND fencing_token = $2 AND state = $3 AND lease_expires_at < now()
 RETURNING fencing_token`;
 
 /** The dead holder's attempt row. RETURNING (13b, D68): what its synthesized span (job.attempt.recovered) says. */
-export const CLOSE_DEAD_ATTEMPT_SQL = `
+const CLOSE_DEAD_ATTEMPT_SQL = `
 UPDATE job_attempts
 SET ended_at = now(), outcome = 'crashed', error = $3
 WHERE job_id = $1 AND fencing_token = $2 AND ended_at IS NULL
@@ -102,7 +102,7 @@ RETURNING attempt, worker_id, started_at, commit_intent_at`;
  * The dead verifier's phase row (only an open one: a deferred or handed-off phase is already closed). RETURNING (13b,
  * D68): what its synthesized commit.verify says.
  */
-export const CLOSE_DEAD_PHASE_SQL = `
+const CLOSE_DEAD_PHASE_SQL = `
 UPDATE job_verifications
 SET ended_at = now(), decision = 'crashed', error = $3
 WHERE job_id = $1 AND fencing_token = $2 AND ended_at IS NULL

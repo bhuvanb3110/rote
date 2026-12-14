@@ -20,20 +20,20 @@ export const GAUGE_CONNECT_TIMEOUT_MS = 1000;
 /** The whole read's cap per scrape (each statement is already capped by statement_timeout). */
 export const GAUGE_READ_CAP_MS = 4000;
 
-export const QUEUE_DEPTH_SQL = `
+const QUEUE_DEPTH_SQL = `
 SELECT t.id AS tenant, count(j.id)::int AS n
 FROM tenants t LEFT JOIN jobs j ON j.tenant_id = t.id AND j.state = 'queued'
 GROUP BY t.id ORDER BY t.id`;
 
-export const BREAKER_STATE_SQL = `SELECT capability_id AS capability, tenant_id AS tenant, state FROM breakers ORDER BY capability_id, tenant_id`;
+const BREAKER_STATE_SQL = `SELECT capability_id AS capability, tenant_id AS tenant, state FROM breakers ORDER BY capability_id, tenant_id`;
 
 /**
  * Step 14: the rest of every breaker's row in one query (READ_BREAKERS_SQL's held-jobs count, which uses the dequeue's
  * own DISPATCHABLE_SQL); the rolling confidence is computed in TypeScript with the workers' rollingConfidence.
  */
-export const BREAKER_DETAIL_SQL = READ_BREAKERS_SQL;
+const BREAKER_DETAIL_SQL = READ_BREAKERS_SQL;
 
-export const CRASHES_SUM_SQL = `
+const CRASHES_SUM_SQL = `
 SELECT COALESCE(sum(crashes), 0)::int AS n FROM jobs WHERE state IN ('queued', 'running', 'committing', 'verifying')`;
 
 const BREAKER_VALUE: Record<string, number> = { closed: 0, half_open: 1, open: 2 };

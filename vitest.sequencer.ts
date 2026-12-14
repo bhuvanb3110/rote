@@ -11,7 +11,7 @@
 import { relative } from "node:path";
 import { BaseSequencer, type TestSpecification } from "vitest/node";
 
-export const SLOW_PROJECT = "slow";
+const SLOW_PROJECT = "slow";
 
 export class GroupDurationSequencer extends BaseSequencer {
   override async sort(files: TestSpecification[]): Promise<TestSpecification[]> {
