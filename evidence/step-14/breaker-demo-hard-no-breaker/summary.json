@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "mode": "hard",
+  "breaker": "off",
+  "commit": "667d497",
+  "startedAt": "2026-12-13T23:47:37.157Z",
+  "wallMs": 177566,
+  "workers": 4,
+  "jobs": {
+    "transfer": 200,
+    "memberLookup": 40
+  },
+  "target": {
+    "capability": "transfer",
+    "tenant": "tenant-b"
+  },
+  "breakOn": "2026-12-13T23:48:18.235Z",
+  "breakOff": "2026-12-13T23:49:32.256Z",
+  "breakSeconds": 74,
+  "drainTimedOut": false,
+  "oracle": {
+    "pass": true,
+    "counts": {
+      "ok": 200,
+      "DUPLICATE": 0,
+      "MISSING_COMMIT": 0,
+      "UNRECORDED_COMMIT": 0,
+      "MISMATCH": 0,
+      "LOST": 0,
+      "PENDING": 0,
+      "ORPHAN": 0
+    },
+    "ledgerRows": 184
+  },
+  "items": [
+    {
+      "item": 1,
+      "name": "opens within K + (max_concurrent - 1) failures",
+      "pass": false,
+      "detail": "transfer/tenant-b never opened (75 failed attempt(s) in all)",
+      "judged": false
+    },
+    {
+      "item": 2,
+      "name": "only probes start while open or half-open",
+      "pass": false,
+      "detail": "0 transfer/tenant-b attempt(s) started in 0 open window(s), 0 of them probes",
+      "judged": false
+    },
+    {
+      "item": 3,
+      "name": "the other tenants keep running",
+      "pass": false,
+      "detail": "completed during the open windows: transfer/tenant-a 0, transfer/tenant-c 0, member-lookup/tenant-b 0; other breakers opened: none",
+      "judged": false
+    },
+    {
+      "item": 4,
+      "name": "closes after the break is off; every job settles",
+      "pass": false,
+      "detail": "break off yes; last close: none; final state closed; 0 job(s) not settled",
+      "judged": false
+    },
+    {
+      "item": 5,
+      "name": "the oracle passes",
+      "pass": true,
+      "detail": "0 duplicates, 0 lost, 0 mismatches",
+      "judged": true
+    },
+    {
+      "item": 6,
+      "name": "0 failed and 0 needs_human transfer jobs",
+      "pass": false,
+      "detail": "16 failed, 0 needs_human of 200",
+      "judged": false
+    },
+    {
+      "item": 7,
+      "name": "the per-tenant cap held",
+      "pass": true,
+      "detail": "max active over 155 samples: tenant-a 2/2, tenant-b 2/2, tenant-c 2/2",
+      "judged": true
+    }
+  ],
+  "numbers": {
+    "failedTargetAttemptsBeforeOpen": null,
+    "failedTargetAttempts": 75,
+    "failedJobs": 16,
+    "needsHumanJobs": 0,
+    "opens": 0,
+    "openWindows": [],
+    "controlCompletionsDuringOpen": {
+      "transfer/tenant-a": 0,
+      "transfer/tenant-c": 0,
+      "member-lookup/tenant-b": 0
+    },
+    "maxActive": {
+      "tenant-a": 2,
+      "tenant-b": 2,
+      "tenant-c": 2
+    }
+  },
+  "finalBreakerStates": {},
+  "screenshot": null,
+  "problems": [],
+  "pass": true
+}

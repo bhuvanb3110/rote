@@ -1,0 +1,62 @@
+[
+  {
+    "at": "2026-12-12T23:39:21.110Z",
+    "capability_id": "transfer",
+    "tenant_id": "tenant-b",
+    "from_state": "closed",
+    "to_state": "open",
+    "reason": "consecutive_failures",
+    "job_id": "f47a8900-d861-467a-bf3e-a987069a39a5",
+    "worker_id": "c92817bbdf76-7-bf7e",
+    "consecutive_failures": 5,
+    "rolling_confidence": null
+  },
+  {
+    "at": "2026-12-12T23:40:21.633Z",
+    "capability_id": "transfer",
+    "tenant_id": "tenant-b",
+    "from_state": "open",
+    "to_state": "half_open",
+    "reason": "cooldown_elapsed",
+    "job_id": "fe5aff90-d5f9-4f9f-9036-af6aa251d14b",
+    "worker_id": "ae270132c086-7-c134",
+    "consecutive_failures": 5,
+    "rolling_confidence": null
+  },
+  {
+    "at": "2026-12-12T23:40:23.566Z",
+    "capability_id": "transfer",
+    "tenant_id": "tenant-b",
+    "from_state": "half_open",
+    "to_state": "open",
+    "reason": "probe_failed",
+    "job_id": "fe5aff90-d5f9-4f9f-9036-af6aa251d14b",
+    "worker_id": "ae270132c086-7-c134",
+    "consecutive_failures": 6,
+    "rolling_confidence": null
+  },
+  {
+    "at": "2026-12-12T23:41:23.874Z",
+    "capability_id": "transfer",
+    "tenant_id": "tenant-b",
+    "from_state": "open",
+    "to_state": "half_open",
+    "reason": "cooldown_elapsed",
+    "job_id": "fe5aff90-d5f9-4f9f-9036-af6aa251d14b",
+    "worker_id": "ae270132c086-7-c134",
+    "consecutive_failures": 6,
+    "rolling_confidence": null
+  },
+  {
+    "at": "2026-12-12T23:41:25.316Z",
+    "capability_id": "transfer",
+    "tenant_id": "tenant-b",
+    "from_state": "half_open",
+    "to_state": "closed",
+    "reason": "probe_succeeded",
+    "job_id": "fe5aff90-d5f9-4f9f-9036-af6aa251d14b",
+    "worker_id": "ae270132c086-7-c134",
+    "consecutive_failures": 0,
+    "rolling_confidence": null
+  }
+]
