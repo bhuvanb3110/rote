@@ -118,13 +118,13 @@ describe("judgeTrace", () => {
 });
 
 describe("rankPicks", () => {
-  it("intent and Submit both shown first, then the Submit, then more of A's spans, then the job id; failures dropped", () => {
+  it("intent and Submit both shown first, then the intent, then the Submit, then more of A's spans, then the job id; failures dropped", () => {
     const j = (jobId: string, submitShown: boolean, spansOfA: number, ok = true, intentShown = false) => ({
       jobId,
       judgement: { ok, why: [], intentShown, submitShown, spansOfA, spans: 10, orphans: 0 },
     });
     const ranked = rankPicks([j("j5", false, 9), j("j4", true, 3), j("j3", true, 5), j("j2", true, 5), j("j1", true, 99, false), j("j7", true, 1, true, true), j("j6", false, 50, true, true)]);
-    // j7 has both; j6 has the intent without the Submit, so it ranks with the Submit-less jobs by its spans.
-    expect(ranked.map((r) => r.jobId)).toEqual(["j7", "j2", "j3", "j4", "j6", "j5"]);
+    // j7 has both; j6 has the intent without the Submit, ahead of every intent-less job.
+    expect(ranked.map((r) => r.jobId)).toEqual(["j7", "j6", "j2", "j3", "j4", "j5"]);
   });
 });

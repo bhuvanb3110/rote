@@ -185,13 +185,17 @@ export function fullStoryShown(j: Pick<TraceJudgement, "intentShown" | "submitSh
   return j.intentShown && j.submitShown;
 }
 
-/** The qualifying jobs, best first: A's intent and Submit both shown, then the Submit, then more of A's spans, then the job id. */
+/**
+ * The qualifying jobs, best first: A's intent and Submit both shown, then the intent (observability-proof requires it:
+ * the Submit's span rarely survives, D91), then the Submit, then more of A's spans, then the job id.
+ */
 export function rankPicks<T extends { jobId: string; judgement: TraceJudgement }>(qualifying: readonly T[]): T[] {
   return [...qualifying]
     .filter((q) => q.judgement.ok)
     .sort(
       (a, b) =>
         Number(fullStoryShown(b.judgement)) - Number(fullStoryShown(a.judgement)) ||
+        Number(b.judgement.intentShown) - Number(a.judgement.intentShown) ||
         Number(b.judgement.submitShown) - Number(a.judgement.submitShown) ||
         b.judgement.spansOfA - a.judgement.spansOfA ||
         (a.jobId < b.jobId ? -1 : a.jobId > b.jobId ? 1 : 0),

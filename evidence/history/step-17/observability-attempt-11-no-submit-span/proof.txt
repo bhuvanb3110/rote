@@ -1,0 +1,21 @@
+Observability proof, seed 1736478136, out evidence/proof/observability (started 2026-12-14T11:27:58.486Z)
+stack up and empty: Grafana, Prometheus and Jaeger answer; Prometheus holds no rote_ series and no workers in the last hour
+dashboard watch: 4 workers alive at 2026-12-14T11:29:01.040Z
+dashboard watch: kills 1, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 4
+dashboard watch: kills 2, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 4
+dashboard watch: kills 2, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 2, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 3, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 3, recovered crashes >= 1.1, verify decisions >= 1.1, min alive 2
+dashboard watch: kills 4, recovered crashes >= 1.1, verify decisions >= 1.1, min alive 2
+dashboard watch: kills 4, recovered crashes >= 2.1, verify decisions >= 1.1, min alive 2
+dashboard watch: kills 5, recovered crashes >= 2.1, verify decisions >= 1.1, min alive 2
+dashboard watch: kills 5, recovered crashes >= 3.1, verify decisions >= 1.1, min alive 2
+credential gate, dashboard page text (1182 chars): none
+dashboard screenshot at 2026-12-14T11:30:08.636Z: {"min_over_time(rote_workers_alive[56s])":2,"sum(increase(rote_worker_crashes_total[97s]))":3.129529914273517,"sum(max_over_time(rote_worker_crashes_total[97s]))":3,"sum(increase(rote_recoveries_total[97s]))":1.0563538461538462,"sum(max_over_time(rote_recoveries_total[97s]))":1}
+chaos child exited 0 (PASS)
+trace pick: 2 job(s) qualify by their rows, 2 by their trace too; 1 near job(s) rejected (pick.json)
+picked 0d56a8f2-7e06-4cd5-8310-a519eebadc48: killed 766e328ebc03-7-e6de (rote-worker-4 at 10920 ms), verified by 0f715756d9df-7-ec30; A's commit.intent shown: true, Submit shown: false; 19 spans, 0 orphans
+ERROR: Error: no qualifying job's trace shows both worker A's commit.intent and its Submit (the kill took that export batch): rerun with a new drawn seed, or pass --accept-partial-trace
+    at main (C:\Users\hp\Downloads\rote\scripts\observability-proof.ts:286:13)
+RESULT: FAIL

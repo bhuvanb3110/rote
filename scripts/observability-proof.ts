@@ -27,9 +27,12 @@
 //      finished without resubmitting, 1 ledger row, and a trace with no orphan span. Jaeger's trace page is
 //      screenshotted (trace-recovered-job.png) with the recovered attempt and the verify opened; pick.json says why
 //      every near candidate was or was not picked. No qualifying job: a non-zero exit (rerun with a new drawn seed).
-//      Since Step 17 (13c reviewer decision 6, D91) the pick must also show worker A's commit.intent and its Submit
-//      step (a kill can take the export batch holding them), so the picture shows A reach Submit and die; else a
-//      non-zero exit too, unless --accept-partial-trace.
+//      Since Step 17 (13c reviewer decision 6, D91) the pick PREFERS a trace showing worker A's commit.intent and its
+//      Submit step, and REQUIRES the commit.intent (written just before the Submit click), else a non-zero exit unless
+//      --accept-partial-trace. The Submit's own span is rarely there: it ends only when the confirmation page shows,
+//      then step-12 (median 139 ms) and the completion follow, so a kill late enough for the 500 ms batch to have
+//      exported the Submit is almost always after the job completed, and then the job is no candidate. Attempts 3-11
+//      (evidence/history/step-17/): 0 of 4 candidates showed the Submit; 2 showed the intent.
 //   4. The credential gate on everything written: each page's text before its screenshot, each PNG's text chunks,
 //      screenshots.json's alt text, then every file under --out.
 //   5. The whole stack is stopped (the 8 GB laptop).
@@ -266,7 +269,8 @@ async function main(): Promise<void> {
       JSON.stringify(
         {
           rules: "scripts/lib/proofPick.ts",
-          fullStoryRequired: !ACCEPT_PARTIAL_TRACE,
+          required: ACCEPT_PARTIAL_TRACE ? "nothing of worker A" : "worker A's commit.intent",
+          preferred: "worker A's commit.intent and its Submit step (capability.step, irreversible)",
           picked: picked
             ? { jobId: picked.jobId, traceId: picked.traceId, workerA: picked.workerA, workerB: picked.workerB, killedBy: picked.killedBy, fullStoryShown: fullStoryShown(picked.judgement), judgement: picked.judgement }
             : null,
@@ -282,8 +286,9 @@ async function main(): Promise<void> {
     if (!picked) throw new Error("no job qualifies for the trace screenshot: rerun with a new drawn seed (plan section 5)");
     const fullStory = fullStoryShown(picked.judgement);
     log(`picked ${picked.jobId}: killed ${picked.workerA} (${picked.killedBy.container} at ${picked.killedBy.tMs} ms), verified by ${picked.workerB}; A's commit.intent shown: ${picked.judgement.intentShown}, Submit shown: ${picked.judgement.submitShown}; ${picked.judgement.spans} spans, 0 orphans`);
-    if (!fullStory && !ACCEPT_PARTIAL_TRACE) {
-      throw new Error("no qualifying job's trace shows both worker A's commit.intent and its Submit (the kill took that export batch): rerun with a new drawn seed, or pass --accept-partial-trace");
+    const intentShown = picked.judgement.intentShown;
+    if (!intentShown && !ACCEPT_PARTIAL_TRACE) {
+      throw new Error("no qualifying job's trace shows worker A's commit.intent (the kill took that export batch): rerun with a new drawn seed, or pass --accept-partial-trace");
     }
     await writeFile(path.join(OUT, "trace-recovered-job.json"), JSON.stringify(picked.raw, null, 2));
     await writeFile(
@@ -324,7 +329,7 @@ async function main(): Promise<void> {
       }
     }
     if (bottom === 0) throw new Error("the trace page shows no span row");
-    for (const name of [...(fullStory ? ["commit.intent"] : []), "verify.lookup", "job.complete"]) {
+    for (const name of [...(intentShown ? ["commit.intent"] : []), "verify.lookup", "job.complete"]) {
       if ((await tracePage.getByText(name, { exact: true }).count()) === 0) throw new Error(`the trace page does not show ${name}`);
     }
     await tracePage.screenshot({ path: tracePng, clip: { x: 0, y: 0, width: TRACE_VIEWPORT.width, height: Math.min(TRACE_VIEWPORT.height, Math.ceil(bottom + 24)) } });
@@ -343,7 +348,9 @@ async function main(): Promise<void> {
         file: "trace-recovered-job.png",
         alt: fullStory
           ? `Jaeger trace of one job from chaos run seed ${seed}: worker A wrote its commit intent and clicked Submit, then was killed (its attempt recovered and synthesized); worker B's verify found the transfer already done in the bank's history, and the job completed without resubmitting.`
-          : `Jaeger trace of one job from chaos run seed ${seed}: worker A was killed after Submit (its attempt recovered and synthesized), worker B's T6.4 verify found the transfer already done, and the job completed without resubmitting.`,
+          : intentShown
+            ? `Jaeger trace of one job from chaos run seed ${seed}: worker A wrote its commit intent, clicked Submit and was killed before its Submit step's span left the process (its attempt recovered and synthesized); worker B's verify found the transfer already done in the bank's history, and the job completed without resubmitting.`
+            : `Jaeger trace of one job from chaos run seed ${seed}: worker A was killed after Submit (its attempt recovered and synthesized), worker B's T6.4 verify found the transfer already done, and the job completed without resubmitting.`,
         url: `${JAEGER}/trace/${picked.traceId}`,
         jobId: picked.jobId,
       },
