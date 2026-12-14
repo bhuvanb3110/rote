@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-14T02:49:20.600Z",
+  "command": "npm run load-test -- --out evidence/load-test",
+  "config": {
+    "workers": [
+      1,
+      2,
+      4,
+      6,
+      8
+    ],
+    "reps": 3,
+    "jobs": 200,
+    "cap": 8,
+    "drainTimeoutMs": 1800000,
+    "warmup": {
+      "workers": 4,
+      "jobs": 40
+    }
+  },
+  "runs": [
+    {
+      "id": "warmup-w4",
+      "index": 0,
+      "workers": 4,
+      "jobs": 40,
+      "warmup": true,
+      "rep": null
+    },
+    {
+      "id": "run-01-w1",
+      "index": 1,
+      "workers": 1,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 1
+    },
+    {
+      "id": "run-02-w2",
+      "index": 2,
+      "workers": 2,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 1
+    },
+    {
+      "id": "run-03-w4",
+      "index": 3,
+      "workers": 4,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 1
+    },
+    {
+      "id": "run-04-w6",
+      "index": 4,
+      "workers": 6,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 1
+    },
+    {
+      "id": "run-05-w8",
+      "index": 5,
+      "workers": 8,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 1
+    },
+    {
+      "id": "run-06-w1",
+      "index": 6,
+      "workers": 1,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 2
+    },
+    {
+      "id": "run-07-w2",
+      "index": 7,
+      "workers": 2,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 2
+    },
+    {
+      "id": "run-08-w4",
+      "index": 8,
+      "workers": 4,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 2
+    },
+    {
+      "id": "run-09-w6",
+      "index": 9,
+      "workers": 6,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 2
+    },
+    {
+      "id": "run-10-w8",
+      "index": 10,
+      "workers": 8,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 2
+    },
+    {
+      "id": "run-11-w1",
+      "index": 11,
+      "workers": 1,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 3
+    },
+    {
+      "id": "run-12-w2",
+      "index": 12,
+      "workers": 2,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 3
+    },
+    {
+      "id": "run-13-w4",
+      "index": 13,
+      "workers": 4,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 3
+    },
+    {
+      "id": "run-14-w6",
+      "index": 14,
+      "workers": 6,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 3
+    },
+    {
+      "id": "run-15-w8",
+      "index": 15,
+      "workers": 8,
+      "jobs": 200,
+      "warmup": false,
+      "rep": 3
+    }
+  ],
+  "vmCpus": 8
+}

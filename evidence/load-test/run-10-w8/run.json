@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "id": "run-10-w8",
+  "index": 10,
+  "workers": 8,
+  "jobs": 200,
+  "warmup": false,
+  "rep": 2,
+  "commit": "991981f",
+  "startedAt": "2026-12-14T03:28:33.309Z",
+  "wallMs": 194344,
+  "completed": true,
+  "error": null,
+  "cap": {
+    "set": 8,
+    "found": {
+      "tenant-a": 2,
+      "tenant-b": 2,
+      "tenant-c": 2
+    },
+    "restored": true
+  },
+  "drainTimedOut": false,
+  "oracle": {
+    "pass": true,
+    "duplicates": 0,
+    "lost": 0,
+    "counts": {
+      "ok": 200,
+      "DUPLICATE": 0,
+      "MISSING_COMMIT": 0,
+      "UNRECORDED_COMMIT": 0,
+      "MISMATCH": 0,
+      "LOST": 0,
+      "PENDING": 0,
+      "ORPHAN": 0
+    },
+    "ledgerRows": 200
+  },
+  "breakerOpens": 0,
+  "oom": [],
+  "workersNotRunning": [],
+  "metrics": {
+    "jobs": 200,
+    "terminal": 200,
+    "byState": {
+      "succeeded": 200
+    },
+    "firstStartAt": "2026-12-14T03:29:01.347Z",
+    "lastEndAt": "2026-12-14T03:31:38.818Z",
+    "windowMs": 157471,
+    "jobsPerMin": 76.20450749661842,
+    "durationMs": {
+      "p50": 5661,
+      "p95": 9415,
+      "min": 3205,
+      "max": 16396
+    },
+    "latencyMs": {
+      "p50": 83718,
+      "p95": 140920
+    },
+    "attempts": 200,
+    "maxAttemptsOnOneJob": 1,
+    "idleGapMs": {
+      "p50": 29,
+      "p95": 87,
+      "max": 252,
+      "count": 192
+    },
+    "attemptsPerWorker": {
+      "10ac70a33148-7-0892": 25,
+      "133af66c43f6-7-d036": 25,
+      "24038b1cafe2-7-c6b0": 25,
+      "39ada275218c-7-9483": 25,
+      "4d3649269db4-8-b11d": 25,
+      "cfa3be5aaab2-7-1f6a": 25,
+      "ed8db0305602-7-3b52": 25,
+      "f3f44a3e68c0-8-493b": 25
+    }
+  },
+  "resources": {
+    "samples": 47,
+    "bank": {
+      "meanCpuPct": 18.558510638297875,
+      "peakCpuPct": 69.65,
+      "meanMemMiB": 42.088085106382984,
+      "peakMemMiB": 61.42
+    },
+    "api": {
+      "meanCpuPct": 18.590212765957446,
+      "peakCpuPct": 81.98,
+      "meanMemMiB": 143.32978723404258,
+      "peakMemMiB": 185.5
+    },
+    "postgres": {
+      "meanCpuPct": 12.082127659574466,
+      "peakCpuPct": 42,
+      "meanMemMiB": 132.9893617021276,
+      "peakMemMiB": 141.7
+    },
+    "workers": {
+      "rote-worker-1": {
+        "meanCpuPct": 76.73446808510636,
+        "peakCpuPct": 119.82,
+        "meanMemMiB": 191.39148936170216,
+        "peakMemMiB": 216.1
+      },
+      "rote-worker-2": {
+        "meanCpuPct": 77.47617021276594,
+        "peakCpuPct": 94.81,
+        "meanMemMiB": 197.5744680851064,
+        "peakMemMiB": 223.4
+      },
+      "rote-worker-3": {
+        "meanCpuPct": 78.08680851063832,
+        "peakCpuPct": 94.45,
+        "meanMemMiB": 187.8765957446808,
+        "peakMemMiB": 214
+      },
+      "rote-worker-4": {
+        "meanCpuPct": 76.28085106382979,
+        "peakCpuPct": 96.74,
+        "meanMemMiB": 193.88936170212762,
+        "peakMemMiB": 220.8
+      },
+      "rote-worker-5": {
+        "meanCpuPct": 77.95914893617024,
+        "peakCpuPct": 94.33,
+        "meanMemMiB": 195.63829787234047,
+        "peakMemMiB": 219
+      },
+      "rote-worker-6": {
+        "meanCpuPct": 78.4614893617021,
+        "peakCpuPct": 126.19,
+        "meanMemMiB": 197.42553191489358,
+        "peakMemMiB": 224.1
+      },
+      "rote-worker-7": {
+        "meanCpuPct": 77.17468085106383,
+        "peakCpuPct": 103.84,
+        "meanMemMiB": 200.46808510638297,
+        "peakMemMiB": 229.6
+      },
+      "rote-worker-8": {
+        "meanCpuPct": 76.13723404255319,
+        "peakCpuPct": 99.74,
+        "meanMemMiB": 189.39787234042555,
+        "peakMemMiB": 212
+      }
+    },
+    "workerMeanCpuPct": 77.28885638297871,
+    "workerPeakMemMiB": 229.6,
+    "workerMedianPeakMemMiB": 219.9,
+    "stackPeakMiB": 2018.8900000000003,
+    "vm": {
+      "meanBusyPct": 86.3220487643346,
+      "peakBusyPct": 93.82504288164665,
+      "minAvailableMiB": 1060.43359375,
+      "totalMiB": 3920.07421875
+    },
+    "host": {
+      "minFreeMiB": 468.81640625,
+      "meanBusyPct": 93.28089491513326
+    }
+  },
+  "problems": []
+}

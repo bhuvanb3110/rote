@@ -1,0 +1,36 @@
+Load run run-03-w4, started 2026-12-14T03:03:58.111Z (code 991981f)
+workers: 4, jobs: 200, no chaos (no kills, no pauses, no bank faults); per-bank cap set to 8; drain timeout 1800000 ms
+database: postgres://rote:***@127.0.0.1:55432/rote
+per-bank cap: tenants.max_concurrent was tenant-a=2, tenant-b=2, tenant-c=2; set to 8 for this run
+reset: queue tables truncated; bank ledger rows: 0; bank knobs: errors: off, latency: 0ms, history lag: 0ms, ui-break: off
+4 worker(s) healthy; observability stack stopped
+enqueued: 200/200 x 201 in 3229 ms (statuses: {"201":200})
+drain: every job settled 131 s after the first enqueue
+
+final job states: succeeded x200
+throughput: 200 terminal jobs in 129.6 s (first attempt start 2026-12-14T03:04:18.976Z .. last end 2026-12-14T03:06:28.587Z) = 92.58 jobs/min
+job duration: p50 2490 ms, p95 3169 ms (min 1988, max 5377); enqueue-to-end latency p50 66486 ms, p95 121318 ms
+attempts: 200 (at most 1 on one job); per worker: 51, 50, 50, 49
+worker idle gap (attempt end -> same worker's next start): p50 13 ms, p95 25 ms, max 40 ms over 196 gaps
+circuit breaker opens: 0
+resources over the busy window (40 samples, ~3 s apart):
+  Docker VM: busy 62 % of all CPUs (peak 70 %); available memory min 1905 of 3920 MiB
+  bank: CPU mean 9 % (peak 34 %), memory peak 50 MiB
+  postgres: CPU mean 8 % (peak 15 %), memory peak 195 MiB
+  api: CPU mean 12 % (peak 84 %), memory peak 178 MiB
+  rote-worker-1: CPU mean 116 % (peak 126 %), memory mean 201 MiB, peak 219 MiB
+  rote-worker-2: CPU mean 115 % (peak 138 %), memory mean 196 MiB, peak 218 MiB
+  rote-worker-3: CPU mean 119 % (peak 137 %), memory mean 202 MiB, peak 227 MiB
+  rote-worker-4: CPU mean 112 % (peak 137 %), memory mean 196 MiB, peak 224 MiB
+  whole stack (sum over rote-* containers): peak 1216 MiB; host: free memory min 772 MiB, CPU busy mean 74 %
+
+Ledger oracle (docs/DECISIONS.md D32): every job judged by the bank's own ledger, matched by memo_key
+jobs: 200; ledger rows: 200; drain timed out: no
+job states: succeeded=200
+verdicts: ok=200, DUPLICATE=0, MISSING_COMMIT=0, UNRECORDED_COMMIT=0, MISMATCH=0, LOST=0, PENDING=0, ORPHAN=0
+duplicates: 0; lost: 0 (of which after commit: 0); orphan rows: 0
+RESULT: PASS
+OOMKilled on the 10 rote-* containers: none; workers not running: none
+per-bank cap restored: tenant-a=2, tenant-b=2, tenant-c=2
+
+RUN: ORACLE PASS

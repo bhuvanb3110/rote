@@ -74,4 +74,24 @@ As the step's request sets it: the harness is outside the fleet core.
 
 ## Built
 
-*(Filled in after the runs.)*
+As planned, with these differences and additions:
+- **The first matrix was discarded.** Two tracked docs were edited while it ran, so its 15 measured runs are stamped
+  `+dirty`. The runner now refuses a dirty tree, and stops if a run's stamp changes mid-matrix (D79). Its small files
+  and a README are in `evidence/load-test/discarded-first-matrix/`.
+- **The measured matrix** ran on clean `991981f`, 02:49–03:53 UTC on 2026-12-14: 16/16 runs, every oracle PASS, no
+  OOM, no breaker open. The finding is D80. In short, throughput is CPU-bound past 4 workers (33.4 → 74.7 → 79.2
+  jobs/min at 1 → 4 → 8).
+- **After the runs, the report gained** (re-rendered from the same run folders, no run repeated):
+  - a run-by-run table with each run's VM CPU-seconds per job. The first pass ran faster at 4–8 workers, and this
+    table shows it;
+  - median labels on the chart placed below each min–max whisker. The 4-worker label sat on its whisker.
+- **`cpu-topology.txt`** records the host's 4 cores and 8 logical processors (`Get-CimInstance Win32_Processor`),
+  which the analysis rests on.
+- **Docs:**
+  - the README row and the chart;
+  - FLEET_DESIGN "How fast it goes: the load test";
+  - OPERATING (the dirty-tree rule, the time);
+  - REPO_NOTES (Step 15, and limitation 7 measured);
+  - the evidence index;
+  - D80, and an amendment to D9 (8 workers ran too, without an OOM).
+- **Not built:** recording the processor clock, to prove the drift's cause (an open question for the reviewer).

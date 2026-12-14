@@ -180,12 +180,16 @@ npm run load-test -- --out <dir>                      # throughput at 1, 2, 4, 6
     - When every job is settled it runs the ledger oracle, and writes `run.json` last.
   - **Unattended and resumable,** like chaos-seeds:
     - `--out` is required, and runs of different commits never mix.
+    - It refuses a dirty tree, and stops if a run's commit stamp changes mid-matrix. Edit no tracked file while it
+      runs.
     - A finished run is skipped; an interrupted one is set aside, never deleted.
     - `--rerun <id>` runs one again.
   - **The report.** `summary.md`, `summary.json` and the chart `throughput.svg` are rewritten after every run.
-    `npm run load-report -- --out <dir>` re-renders them from the run folders alone.
-  - **Time:** about 1.5 hours on the laptop. It never runs the test suite, and it stops everything but Postgres at
-    the end.
+    `npm run load-report -- --out <dir>` re-renders them from the run folders alone. `summary.md` also lists every
+    run in the order it ran, so drift over the hour shows.
+  - **Time:** about 65 minutes on the laptop ([the measured matrix](../evidence/load-test/runner-log.jsonl)). It
+    never runs the test suite, and it stops everything but Postgres at the end.
+  - **The result and its analysis** are in [FLEET_DESIGN](FLEET_DESIGN.md#how-fast-it-goes-the-load-test).
 
 ## Operating jobs
 
