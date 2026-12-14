@@ -430,6 +430,8 @@ export interface WorkerCountSummary {
   workerPeakMemMiB: Spread;
   stackPeakMiB: Spread;
   hostMinFreeMiB: Spread;
+  /** cpuSecondsPerJob per run; empty without the VM's CPU count. */
+  cpuSecPerJob: Spread;
   oom: string[];
   /** The median jobs/min over the 1-worker median; null without a 1-worker median. */
   speedup: number | null;
@@ -448,12 +450,46 @@ export interface LoadSummary {
   finished: number;
   warmup: { id: string; finished: boolean; jobsPerMin: number | null } | null;
   byWorkers: WorkerCountSummary[];
+  /** Every finished run, the warm-up included, in the order the plan ran them: drift over the matrix shows here. */
+  runsInOrder: RunInOrder[];
   /** Every measured run's oracle passed and every planned run finished. */
   result: "PASS" | "INCOMPLETE" | "FAIL";
   problems: string[];
 }
 
-export function summarize(plan: readonly PlannedRun[], records: ReadonlyMap<string, RunRecord>, generatedAt: string): LoadSummary {
+export interface RunInOrder {
+  id: string;
+  workers: number;
+  warmup: boolean;
+  rep: number | null;
+  startedAt: string;
+  completed: boolean;
+  oraclePass: boolean;
+  jobsPerMin: number | null;
+  p50DurationMs: number | null;
+  vmBusyPct: number | null;
+  hostBusyPct: number | null;
+  workerCpuPct: number | null;
+  cpuSecPerJob: number | null;
+}
+
+/**
+ * The Docker VM's CPU time spent per job: its busy share × its CPUs × 60 s ÷ jobs per minute. An approximation (the
+ * busy share is a mean over the host clock's busy window, jobs/min is from the database's timestamps), but the same
+ * one for every run, so runs compare: at equal work per job, a rise means each CPU-second did less.
+ */
+export function cpuSecondsPerJob(vmBusyPct: number | null | undefined, vmCpus: number | null | undefined, jobsPerMin: number | null | undefined): number | null {
+  if (vmBusyPct == null || !vmCpus || !jobsPerMin) return null;
+  return ((vmBusyPct / 100) * vmCpus * 60) / jobsPerMin;
+}
+
+export function summarize(
+  plan: readonly PlannedRun[],
+  records: ReadonlyMap<string, RunRecord>,
+  generatedAt: string,
+  opts: { vmCpus?: number | null } = {},
+): LoadSummary {
+  const cpuSec = (r: RunRecord) => cpuSecondsPerJob(r.resources?.vm.meanBusyPct, opts.vmCpus, r.metrics?.jobsPerMin);
   const measured = plan.filter((p) => !p.warmup);
   const counts = [...new Set(measured.map((p) => p.workers))].sort((a, b) => a - b);
   const done = (p: PlannedRun) => records.get(p.id);
@@ -484,6 +520,7 @@ export function summarize(plan: readonly PlannedRun[], records: ReadonlyMap<stri
       workerPeakMemMiB: pick((r) => r.resources?.workerPeakMemMiB),
       stackPeakMiB: pick((r) => r.resources?.stackPeakMiB),
       hostMinFreeMiB: pick((r) => r.resources?.host.minFreeMiB),
+      cpuSecPerJob: pick(cpuSec),
       oom: recs.flatMap((r) => r.oom.map((c) => `${r.id}:${c}`)),
       speedup: null,
       idealSpeedup: workers,
@@ -522,6 +559,24 @@ export function summarize(plan: readonly PlannedRun[], records: ReadonlyMap<stri
     finished,
     warmup: warm ? { id: warm.id, finished: done(warm) !== undefined, jobsPerMin: done(warm)?.metrics?.jobsPerMin ?? null } : null,
     byWorkers,
+    runsInOrder: plan
+      .map((p) => done(p))
+      .filter((r): r is RunRecord => r !== undefined)
+      .map((r) => ({
+        id: r.id,
+        workers: r.workers,
+        warmup: r.warmup,
+        rep: r.rep,
+        startedAt: r.startedAt,
+        completed: r.completed,
+        oraclePass: r.completed && r.oracle.pass,
+        jobsPerMin: r.metrics?.jobsPerMin ?? null,
+        p50DurationMs: r.metrics?.durationMs.p50 ?? null,
+        vmBusyPct: r.resources?.vm.meanBusyPct ?? null,
+        hostBusyPct: r.resources?.host.meanBusyPct ?? null,
+        workerCpuPct: r.resources?.workerMeanCpuPct ?? null,
+        cpuSecPerJob: cpuSec(r),
+      })),
     result: anyOracleFail ? "FAIL" : allMeasuredDone ? "PASS" : "INCOMPLETE",
     problems,
   };
@@ -570,11 +625,11 @@ export function renderMarkdown(s: LoadSummary, opts: { runLink: (id: string) => 
       "kernel's `/proc/stat`. The bank is one Node process, so about 100 % is its ceiling.",
   );
   L.push("");
-  L.push("| Workers | VM busy (all CPUs) | Per worker CPU | Bank CPU (peak) | Postgres CPU | API CPU | Peak memory per worker (MiB) | Whole stack peak (MiB) | VM min available (MiB) | Host min free (MiB) | OOM |");
-  L.push("| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |");
+  L.push("| Workers | VM busy (all CPUs) | VM CPU-seconds per job | Per worker CPU | Bank CPU (peak) | Postgres CPU | API CPU | Peak memory per worker (MiB) | Whole stack peak (MiB) | VM min available (MiB) | Host min free (MiB) | OOM |");
+  L.push("| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |");
   for (const w of s.byWorkers) {
     L.push(
-      `| ${w.workers} | ${range(w.vmBusyPct, f0)} % | ${range(w.workerCpuPct, f0)} % | ${range(w.bankCpuPct, f0)} % (${f0(w.bankPeakCpuPct.max)} %) | ` +
+      `| ${w.workers} | ${range(w.vmBusyPct, f0)} % | ${range(w.cpuSecPerJob, f2)} | ${range(w.workerCpuPct, f0)} % | ${range(w.bankCpuPct, f0)} % (${f0(w.bankPeakCpuPct.max)} %) | ` +
         `${range(w.postgresCpuPct, f0)} % | ${range(w.apiCpuPct, f0)} % | ${range(w.workerPeakMemMiB, f0)} | ${range(w.stackPeakMiB, f0)} | ` +
         `${range(w.vmMinAvailableMiB, f0)} | ${range(w.hostMinFreeMiB, f0)} | ${w.oom.length ? w.oom.join(", ") : "none"} |`,
     );
@@ -586,11 +641,31 @@ export function renderMarkdown(s: LoadSummary, opts: { runLink: (id: string) => 
     );
     L.push("");
   }
+  if (s.runsInOrder.length) {
+    L.push("## Every run, in the order it ran");
+    L.push("");
+    L.push("Drift over the matrix shows here: compare a worker count's runs across the passes.");
+    L.push("");
+    L.push("| Run | Pass | Workers | Started (UTC) | Jobs/min | p50 job (s) | VM busy | Per worker CPU | Host CPU busy | VM CPU-seconds per job | Oracle |");
+    L.push("| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |");
+    for (const r of s.runsInOrder) {
+      L.push(
+        `| [${r.id}](${opts.runLink(r.id)}) | ${r.warmup ? "warm-up" : (r.rep ?? "–")} | ${r.workers} | ${r.startedAt.slice(11, 19)} | ${f1(r.jobsPerMin)} | ` +
+          `${sec(r.p50DurationMs)} | ${f0(r.vmBusyPct)} % | ${f0(r.workerCpuPct)} % | ${f0(r.hostBusyPct)} % | ${f2(r.cpuSecPerJob)} | ` +
+          `${!r.completed ? "did not complete" : r.oraclePass ? "PASS" : "FAIL"} |`,
+      );
+    }
+    L.push("");
+  }
   L.push("Definitions (scripts/lib/load.ts):");
   L.push("- Jobs/min: terminal jobs ÷ (the last job's end − the first attempt's start), from the database's timestamps.");
   L.push("- Job duration: a job's first attempt start to its last recorded end. p50 and p95 are nearest-rank.");
   L.push("- Worker idle gap: one attempt's end to the same worker's next attempt start (closing the context, the poll, the dequeue).");
   L.push("- The busy window for the resource figures: from the first enqueue to the moment every job was settled (host clock).");
+  L.push(
+    "- VM CPU-seconds per job: VM busy × the VM's CPUs × 60 ÷ jobs/min. Every job does the same work, so a rise means each CPU-second did less " +
+      "(CPUs shared by more processes, hyperthreads, or a slower clock).",
+  );
   return L.join("\n") + "\n";
 }
 
@@ -683,9 +758,11 @@ export function renderChartSvg(s: LoadSummary, opts: { title: string; subtitle: 
   for (const w of pts) {
     o.push(`<circle class="f1 ring" cx="${r1(x(w.workers))}" cy="${r1(y(w.jobsPerMin.median!))}" r="5" stroke-width="2"/>`);
   }
-  // Selective direct labels: each median's value, placed below its point (the ideal line runs above).
+  // Selective direct labels: each median's value, below the lowest of its point and its whisker
+  // (the ideal line runs above; a label on the whisker would be struck through).
   for (const w of pts) {
-    o.push(`<text class="ink" x="${r1(x(w.workers))}" y="${r1(y(w.jobsPerMin.median!) + 22)}" font-size="12" text-anchor="middle" style="font-variant-numeric:tabular-nums">${w.jobsPerMin.median!.toFixed(1)}</text>`);
+    const below = Math.max(y(w.jobsPerMin.median!) + 6, y(w.jobsPerMin.min!));
+    o.push(`<text class="ink" x="${r1(x(w.workers))}" y="${r1(below + 16)}" font-size="12" text-anchor="middle" style="font-variant-numeric:tabular-nums">${w.jobsPerMin.median!.toFixed(1)}</text>`);
   }
   o.push("</svg>");
   return o.join("\n") + "\n";

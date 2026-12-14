@@ -35,7 +35,7 @@ export async function readRecords(outDir: string, plan: MatrixPlan): Promise<Map
 export async function writeReport(outDir: string): Promise<LoadSummary> {
   const plan = await readJson<MatrixPlan>(path.join(outDir, "plan.json"));
   if (!plan) throw new Error(`${outDir}/plan.json not found: not a load-test folder`);
-  const summary = summarize(plan.runs, await readRecords(outDir, plan), new Date().toISOString());
+  const summary = summarize(plan.runs, await readRecords(outDir, plan), new Date().toISOString(), { vmCpus: plan.vmCpus });
   await writeFile(path.join(outDir, "summary.json"), JSON.stringify(summary, null, 2) + "\n");
   await writeFile(
     path.join(outDir, "summary.md"),

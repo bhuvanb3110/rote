@@ -4,6 +4,7 @@ import {
   buildRunPlan,
   commitConflict,
   cpuBusyPct,
+  cpuSecondsPerJob,
   median,
   niceAxis,
   parseCpuPerc,
@@ -297,6 +298,46 @@ describe("summarize, renderMarkdown, renderChartSvg", () => {
     expect(svg).toContain('stroke-dasharray="5 4"'); // ideal scaling
     expect(svg).toContain("prefers-color-scheme:dark");
     expect(svg).toContain("<desc");
+  });
+
+  it("CPU-seconds per job, and every run in the order it ran with its pass (the warm-up first and marked)", () => {
+    expect(cpuSecondsPerJob(50, 8, 60)).toBeCloseTo(4, 9); // half of 8 CPUs for a minute, 60 jobs: 4 CPU-s each
+    expect(cpuSecondsPerJob(50, null, 60)).toBeNull();
+    expect(cpuSecondsPerJob(null, 8, 60)).toBeNull();
+    expect(cpuSecondsPerJob(50, 8, 0)).toBeNull();
+
+    const role = { meanCpuPct: 5, peakCpuPct: 9, meanMemMiB: 50, peakMemMiB: 60 };
+    const busy = (pct: number) =>
+      ({ bank: role, api: role, postgres: role, workers: {}, vm: { meanBusyPct: pct }, host: { meanBusyPct: pct + 10 }, workerMeanCpuPct: 100 }) as unknown as RunRecord["resources"];
+    const withRes = new Map<string, RunRecord>();
+    for (const [id, r] of all) withRes.set(id, { ...r, startedAt: "2026-12-14T03:00:00.000Z", resources: busy(25) });
+    withRes.set("run-03-w4", { ...withRes.get("run-03-w4")!, rep: 1, resources: busy(75) });
+    const s = summarize(plan, withRes, "now", { vmCpus: 8 });
+    expect(s.runsInOrder.map((r) => r.id)).toEqual(plan.map((p) => p.id));
+    expect(s.runsInOrder[0]).toMatchObject({ id: "warmup-w4", warmup: true, jobsPerMin: 99, oraclePass: true });
+    const r3 = s.runsInOrder.find((r) => r.id === "run-03-w4")!;
+    expect(r3.cpuSecPerJob).toBeCloseTo((0.75 * 8 * 60) / 30, 9); // run-03-w4 is the first 4-worker run: 30 jobs/min
+    expect(s.byWorkers[2]!.cpuSecPerJob.values).toHaveLength(3);
+    // Without the VM's CPU count there is no figure, never a guessed one.
+    expect(summarize(plan, withRes, "now").runsInOrder[1]!.cpuSecPerJob).toBeNull();
+
+    const md = renderMarkdown(s, { runLink: (id) => `${id}/check.txt`, capSet: 8, vmCpus: 8 });
+    expect(md).toContain("## Every run, in the order it ran");
+    expect(md).toMatch(/\| \[warmup-w4\]\(warmup-w4\/check\.txt\) \| warm-up \| 4 \|/);
+    expect(md).toMatch(/\| \[run-03-w4\]\(run-03-w4\/check\.txt\) \| 1 \| 4 \| .* \| 75 % \| 100 % \| 85 % \| 12\.00 \| PASS \|/);
+  });
+
+  it("puts each median's label below the bottom of its whisker, never on it", () => {
+    const wide = new Map(all);
+    wide.set("run-03-w4", rec("run-03-w4", 4, 5)); // a low run: the 4-worker whisker reaches far below the median
+    const svg = renderChartSvg(summarize(plan, wide, "now"), { title: "t", subtitle: "s" });
+    const whisker = [...svg.matchAll(/<line class="s1" x1="([\d.]+)" x2="[\d.]+" y1="([\d.]+)" y2="([\d.]+)"/g)].map((m) => ({ x: m[1]!, yLow: Number(m[2]) }));
+    const labels = [...svg.matchAll(/<text class="ink" x="([\d.]+)" y="([\d.]+)"[^>]*tabular-nums">[\d.]+<\/text>/g)].map((m) => ({ x: m[1]!, y: Number(m[2]) }));
+    expect(labels).toHaveLength(3);
+    for (const l of labels) {
+      const w = whisker.find((w) => w.x === l.x)!;
+      expect(l.y).toBeGreaterThan(w.yLow + 12); // the text (12 px) sits wholly below the whisker's lower end
+    }
   });
 
   it("niceAxis picks a round maximum at or above the top", () => {
