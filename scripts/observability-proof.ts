@@ -1,6 +1,7 @@
 // The two proof screenshots of Step 13c (docs/plans/step-13c.md section 5, D72), made from a canonical chaos run:
 //
-//   npm run observability-proof -- [--seed <n>] [--out evidence/step-13c/<dir>]
+//   npm run observability-proof -- [--seed <n>] [--out <dir>]
+//   (default --out evidence/observability-proof-seed-<n>; the README's pictures: evidence/proof/observability/)
 //
 //   1. Jaeger, Prometheus and Grafana removed with their anonymous volumes and brought up empty (checked); the chaos run
 //      (`scripts/chaos.ts --observability --keep-up`) as a child.
@@ -38,7 +39,7 @@ const TRACE_VIEWPORT = { width: 1600, height: 2400 };
 
 const seed = argValue("seed") !== undefined ? Number(argValue("seed")) : drawSeed();
 if (!Number.isInteger(seed) || seed < 0) throw new Error("--seed must be a non-negative integer");
-const OUT = argValue("out") ?? path.join("evidence", "step-13c", `observability-proof-seed-${seed}`);
+const OUT = argValue("out") ?? path.join("evidence", `observability-proof-seed-${seed}`);
 const CHAOS_OUT = path.join(OUT, "chaos");
 
 const { docker } = createDocker(dockerEnv(WORKERS));

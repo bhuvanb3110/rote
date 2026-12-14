@@ -14,7 +14,7 @@
 // --expect-confident: also require every run's confidence >= DEFAULT_CONFIDENCE_THRESHOLD (the bar the breaker
 // shares with auto-promotion). Without it, confidence is reported, not judged (the "before" run records the finding).
 //
-// Writes evidence/step-14/tenant-confidence/<label>/: approval.txt, results.json, ledger.json, check.txt, output.txt
+// Writes evidence/tenant-confidence/<label>/ (Step 14's runs: evidence/history/step-14/tenant-confidence/): approval.txt, results.json, ledger.json, check.txt, output.txt
 // and runs/<n>-<capability>-<tenant>/ (each run's own log and screenshots). Needs port 4100 free. Exits 1 if any check
 // fails.
 import { createServer } from "node:http";
@@ -70,7 +70,7 @@ function log(line: string): void {
 
 async function main(): Promise<void> {
   if (!LABEL || !/^[a-z0-9-]+$/.test(LABEL)) throw new Error("--label <name> is required (lower-case letters, digits, dashes)");
-  const out = path.join("evidence", "step-14", "tenant-confidence", LABEL);
+  const out = path.join("evidence", "tenant-confidence", LABEL);
   const runsDir = path.join(out, "runs");
   const capabilities = await Promise.all(CAPABILITIES.map(async (id) => [id, await findCapability(id)] as const));
   for (const [id, cap] of capabilities) if (!cap) throw new Error(`capability ${id} not found`);

@@ -15,7 +15,7 @@
 //      Grafana dashboard is captured once the probe has failed (the breaker open again), Prometheus given a scrape.
 //   5. Drain until every job is settled, then the ledger oracle on the transfer jobs (member-lookup moves no money:
 //      any ledger row of its making is an ORPHAN), then the pure judge (src/chaos/breakerJudge.ts).
-//   6. Evidence in --out (default evidence/step-14/breaker-demo-<mode>[-no-breaker]); the credential gate; exit 1 on
+//   6. Evidence in --out (default evidence/breaker-demo-<mode>[-no-breaker]); the credential gate; exit 1 on
 //      FAIL. The stack is stopped at the end (8 GB laptop) unless --keep-up.
 import "dotenv/config";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -59,7 +59,7 @@ const BREAK_FOR_MS = parseDuration(argValue("break-for") ?? "90s");
 const PROBE_WAIT_MS = 6 * 60_000;
 const DRAIN_TIMEOUT_MS = parseDuration(argValue("drain-timeout") ?? "10m");
 const KEEP_UP = argFlag("keep-up");
-const OUT = argValue("out") ?? path.join("evidence", "step-14", `breaker-demo-${MODE}${NO_BREAKER ? "-no-breaker" : ""}`);
+const OUT = argValue("out") ?? path.join("evidence", `breaker-demo-${MODE}${NO_BREAKER ? "-no-breaker" : ""}`);
 const OBSERVABILITY = ["jaeger", "prometheus", "grafana"];
 const STOP_AT_END = ["worker", "api", "bank", ...(SCREENSHOT ? OBSERVABILITY : [])];
 
