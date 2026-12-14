@@ -111,3 +111,38 @@ All four items, in the planned order. Where the build left the plan:
 2. `verify-scenarios`, `mutation-check` and `evidence-day1-exit` still default `--out` to pre-tidy top-level folders
    (e.g. `evidence/settle-vs-history-lag`), so a rerun recreates them beside `proof/` and `history/`. Move those
    defaults (code outside the fleet core)?
+
+## Review round (2026-12-14): both questions answered yes, in this PR
+
+The reviewer approved PR #13 and answered both questions yes, in this PR. The reviewer specified the build; this
+section records it.
+
+**5. The seven pre-rule crash matrices pruned (D88 amendment).** `npm run crash-matrix:prune` on each:
+`evidence/history/crash-matrix/{before-day2,step-08,step-09,step-10a,step-10b-final-5-2}/`,
+`evidence/history/step-12/crash-matrix/` and `evidence/proof/crash-matrix-30s-10s/` (which keeps its canonical
+`after-submit` run's screenshots). No doc links a PNG in any of them (searched first). Counts in each
+`screenshots-pruned.txt`, the D88 amendment and the step's evidence README.
+
+**6. Every default output under a git-ignored `evidence/runs/` (D93).**
+- `src/evidence/runs.ts`: `defaultRunDir(script, ...parts)` = `evidence/runs/<script>/...`, the one place a default
+  is built. `.gitignore` gains `evidence/runs/`.
+- The defaults that move, each to `evidence/runs/<the script's file name>/`, keeping its old leaf name:
+  - `--out` defaults: `chaos`, `crash-matrix`, `breaker-demo`, `evidence-day1-exit`, `mutation-check`,
+    `observability-proof` and `verify-scenarios`;
+  - fixed outputs, which have no `--out`: `evidence-queue`, `evidence-tenant-confidence` and
+    `evidence-transfer-replay`;
+  - the CLI's evidence recorder (`discover`, `replay`, `catalog invoke`, `operator`): `evidence/<runId>/` becomes
+    `evidence/runs/cli/<runId>/`. It is the most routine run of all, and it wrote straight into the top of
+    `evidence/`.
+- The examples in the "`--out` is required" messages (`chaos-seeds`, `load-test`) and in the usage lines point
+  into `evidence/runs/` too, so following one never recreates an old folder.
+- `comment-paths`' `LIVE` list shrinks with it: the lines it kept now state the new defaults.
+- **Tests:** `defaultRunDir`; `git check-ignore` agrees that `evidence/runs/` is ignored; and a guard that no
+  non-test file under `scripts/` or `src/` builds a path under `evidence/` with `path.join` / `path.resolve`
+  except through `defaultRunDir`.
+- **Docs:** the README Quickstart's report path, `docs/OPERATING.md` (the chaos default, plus one paragraph on
+  `evidence/runs/`), `docs/CAPABILITIES.md` (where discovery's evidence goes), `evidence/README.md`, D93,
+  REPO_NOTES. Then `check:links`.
+
+**Proof:** `test:fast` before each code commit, the full `npm test` once, `check:links`; push, then the four
+required checks.
