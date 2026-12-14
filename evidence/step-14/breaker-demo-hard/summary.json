@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "mode": "hard",
+  "breaker": {
+    "failures": 5,
+    "cooldownSeconds": 60,
+    "window": 10,
+    "minSamples": 5,
+    "confidenceThreshold": 0.8
+  },
+  "commit": "667d497",
+  "startedAt": "2026-12-12T23:37:43.966Z",
+  "wallMs": 281701,
+  "workers": 4,
+  "jobs": {
+    "transfer": 200,
+    "memberLookup": 40
+  },
+  "target": {
+    "capability": "transfer",
+    "tenant": "tenant-b"
+  },
+  "breakOn": "2026-12-12T23:39:10.587Z",
+  "breakOff": "2026-12-12T23:40:24.554Z",
+  "breakSeconds": 74,
+  "drainTimedOut": false,
+  "oracle": {
+    "pass": true,
+    "counts": {
+      "ok": 200,
+      "DUPLICATE": 0,
+      "MISSING_COMMIT": 0,
+      "UNRECORDED_COMMIT": 0,
+      "MISMATCH": 0,
+      "LOST": 0,
+      "PENDING": 0,
+      "ORPHAN": 0
+    },
+    "ledgerRows": 200
+  },
+  "items": [
+    {
+      "item": 1,
+      "name": "opens within K + (max_concurrent - 1) failures",
+      "pass": true,
+      "detail": "first open (consecutive_failures) after 5 failed transfer/tenant-b attempt(s); bound 5 + 2 - 1 = 6",
+      "judged": true
+    },
+    {
+      "item": 2,
+      "name": "only probes start while open or half-open",
+      "pass": true,
+      "detail": "2 transfer/tenant-b attempt(s) started in 1 open window(s), 2 of them probes",
+      "judged": true
+    },
+    {
+      "item": 3,
+      "name": "the other tenants keep running",
+      "pass": true,
+      "detail": "completed during the open windows: transfer/tenant-a 59, transfer/tenant-c 58, member-lookup/tenant-b 11; other breakers opened: none",
+      "judged": true
+    },
+    {
+      "item": 4,
+      "name": "closes after the break is off; every job settles",
+      "pass": true,
+      "detail": "break off yes; last close: probe_succeeded 60.8 s after the break was off; final state closed; 0 job(s) not settled",
+      "judged": true
+    },
+    {
+      "item": 5,
+      "name": "the oracle passes",
+      "pass": true,
+      "detail": "0 duplicates, 0 lost, 0 mismatches",
+      "judged": true
+    },
+    {
+      "item": 6,
+      "name": "0 failed and 0 needs_human transfer jobs",
+      "pass": true,
+      "detail": "0 failed, 0 needs_human of 200",
+      "judged": true
+    },
+    {
+      "item": 7,
+      "name": "the per-tenant cap held",
+      "pass": true,
+      "detail": "max active over 212 samples: tenant-a 2/2, tenant-b 2/2, tenant-c 2/2",
+      "judged": true
+    }
+  ],
+  "numbers": {
+    "failedTargetAttemptsBeforeOpen": 5,
+    "failedTargetAttempts": 6,
+    "failedJobs": 0,
+    "needsHumanJobs": 0,
+    "opens": 2,
+    "openWindows": [
+      {
+        "from": 1797118761110,
+        "to": 1797118885316
+      }
+    ],
+    "controlCompletionsDuringOpen": {
+      "transfer/tenant-a": 59,
+      "transfer/tenant-c": 58,
+      "member-lookup/tenant-b": 11
+    },
+    "maxActive": {
+      "tenant-a": 2,
+      "tenant-b": 2,
+      "tenant-c": 2
+    }
+  },
+  "finalBreakerStates": {
+    "member-lookup/tenant-a": "closed",
+    "member-lookup/tenant-b": "closed",
+    "member-lookup/tenant-c": "closed",
+    "transfer/tenant-b": "closed",
+    "transfer/tenant-a": "closed",
+    "transfer/tenant-c": "closed"
+  },
+  "screenshot": {
+    "file": "dashboard-breaker-open.png",
+    "url": "http://127.0.0.1:3000/d/rote-fleet?from=1797118670569&to=now&kiosk",
+    "at": "2026-12-12T23:40:50.534Z",
+    "promBreakerState": 2,
+    "breakerRow": {
+      "state": "open",
+      "consecutive_failures": 6,
+      "opened_count": 2
+    },
+    "pageTextCredentialGate": "none"
+  },
+  "problems": [],
+  "pass": true
+}

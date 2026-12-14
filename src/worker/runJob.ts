@@ -36,7 +36,8 @@ export interface RunJobContext {
   fault?: FaultInjector;
   /**
    * Day 3 (Step 13a): a capability.step span per step and the run's screenshot retries, through replay's
-   * `observe`, passed ONLY when telemetry is on. Default: none, and replay runs exactly as before.
+   * `observe`, forwarded only when telemetry is on. Default: none. (Since Step 14 replay always gets an `observe`,
+   * which keeps the run's confidence for RunJobResult: reviewer decision 4, D65 amendment.)
    */
   telemetry?: Telemetry;
 }
@@ -92,6 +93,12 @@ export interface RunJobOptions {
 
 export interface RunJobResult {
   end: RunEnd;
+  /**
+   * The run's confidence (replay's run_end, the same computeRunConfidence its evidence log records), for the circuit
+   * breaker's window (Step 14, reviewer decision 4: always collected, telemetry or not; D65 amendment). Absent when
+   * the run threw or never ran.
+   */
+  confidence?: number;
   /**
    * The Submit may have been clicked: the commit intent was written, or its COMMIT failed with an
    * unknown result (no intent passed: onIrreversible.before ran). A FencingError (definitely not
@@ -160,7 +167,7 @@ export async function runJob(ctx: RunJobContext, job: JobRow, options: RunJobOpt
   const onStep = fault.point ? { after: async (step: Step) => fault.at(`after-${step.id}`) } : undefined;
   const telemetry = ctx.telemetry ?? NO_TELEMETRY;
   const trace = options.trace;
-  const observe =
+  const telemetryObserver =
     telemetry.enabled.traces || telemetry.enabled.metrics
       ? stepObserver(
           telemetry,
@@ -170,6 +177,15 @@ export async function runJob(ctx: RunJobContext, job: JobRow, options: RunJobOpt
           },
         )
       : undefined;
+  // Step 14 (reviewer decision 4, D65 amendment): ALWAYS observe, to keep run_end's confidence for the breaker. Still
+  // synchronous and never awaited (replay calls it in try/catch); the number is read only after the run returned.
+  // With telemetry on, every event is forwarded to the step observer as before (the capture runs first, so an
+  // observer that throws cannot lose it).
+  let runConfidence: number | undefined;
+  const observe: NonNullable<Parameters<typeof invokeCapability>[0]["observe"]> = (event) => {
+    if (event.kind === "run_end") runConfidence = event.confidence;
+    return telemetryObserver?.(event);
+  };
   telemetry.adjust("rote_browser_contexts_in_use", 1);
   try {
     const result = await invokeCapability({
@@ -188,7 +204,7 @@ export async function runJob(ctx: RunJobContext, job: JobRow, options: RunJobOpt
       observe,
       headless: true,
     });
-    return { end: { kind: "result", result }, irreversibleStarted };
+    return { end: { kind: "result", result }, irreversibleStarted, ...(runConfidence === undefined ? {} : { confidence: runConfidence }) };
   } catch (error) {
     return { end: { kind: "thrown", error, aborted: options.signal.aborted }, irreversibleStarted };
   } finally {

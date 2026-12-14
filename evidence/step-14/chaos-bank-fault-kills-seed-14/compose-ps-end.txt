@@ -1,0 +1,11 @@
+NAME                IMAGE                                                                                                 COMMAND                  SERVICE      CREATED          STATUS                        PORTS
+rote-api-1          sha256:3bc4b937d4144b8fcb21d4c9e1be9a06b3db4eb6c9614ab148ecd6805d413c7f                               "node dist/src/cli/i…"   api          25 hours ago     Up 4 minutes (healthy)        127.0.0.1:8080->8080/tcp
+rote-bank-1         sha256:3bc4b937d4144b8fcb21d4c9e1be9a06b3db4eb6c9614ab148ecd6805d413c7f                               "node dist/mock-app/…"   bank         25 hours ago     Up 4 minutes (healthy)        127.0.0.1:4100->4100/tcp
+rote-grafana-1      grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101        "/run.sh"                grafana      24 hours ago     Exited (0) 4 minutes ago      
+rote-jaeger-1       jaegertracing/jaeger:2.23.0@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e   "/cmd/jaeger/jaeger-…"   jaeger       24 hours ago     Exited (137) 4 minutes ago    
+rote-postgres-1     postgres:17                                                                                           "docker-entrypoint.s…"   postgres     29 hours ago     Up 22 minutes (healthy)       127.0.0.1:55432->5432/tcp
+rote-prometheus-1   prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06       "/bin/prometheus --c…"   prometheus   24 hours ago     Exited (0) 4 minutes ago      
+rote-worker-1       sha256:8f6374e8328c8350cc2c247c4fda60df05aeaae8b10d218a6735c5581e4a2c91                               "node dist/src/worke…"   worker       12 minutes ago   Up About a minute (healthy)   
+rote-worker-2       sha256:8f6374e8328c8350cc2c247c4fda60df05aeaae8b10d218a6735c5581e4a2c91                               "node dist/src/worke…"   worker       12 minutes ago   Up About a minute (healthy)   
+rote-worker-3       sha256:8f6374e8328c8350cc2c247c4fda60df05aeaae8b10d218a6735c5581e4a2c91                               "node dist/src/worke…"   worker       12 minutes ago   Up About a minute (healthy)   
+rote-worker-4       sha256:8f6374e8328c8350cc2c247c4fda60df05aeaae8b10d218a6735c5581e4a2c91                               "node dist/src/worke…"   worker       12 minutes ago   Up About a minute (healthy)   

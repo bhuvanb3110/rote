@@ -101,7 +101,9 @@ describe("approval gate + confidence scoring, wired into the real replay path", 
   it("a low-confidence (hostile-DOM) run computes confidence 0 and does not count toward promotion", async () => {
     statusDir = await mkdtemp(path.join(tmpdir(), "confidence-gate-test-"));
 
-    const override = deserializeTenantOverride(await loadJson("../../overrides/member-lookup.tenant-c.json"));
+    // The override as first written (fallback strategies last); the committed one has ranked the working strategy
+    // first since Step 14 (D77) and scores 1.
+    const override = deserializeTenantOverride(await loadJson("../tenant/fixtures/member-lookup.tenant-c.fallback-ranked.json"));
     const hostileCapability: Capability = {
       ...applyTenantOverride({ ...baseCapability, id: "member-lookup" }, override),
       id: FRESH_ID,

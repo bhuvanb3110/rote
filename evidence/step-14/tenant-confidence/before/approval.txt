@@ -1,0 +1,12 @@
+mode: the committed status/ files decide every run (no approveUnattended)
+
+checkApproval from the committed status/ files, before the run:
+  member-lookup 1.0.0 / tenant-a: allowed=true -- Capability "member-lookup" is approved for unattended replay at version 1.0.0 (content digest matches). Tenant "tenant-a" override digest matches.
+  member-lookup 1.0.0 / tenant-b: allowed=true -- Capability "member-lookup" is approved for unattended replay at version 1.0.0 (content digest matches). Tenant "tenant-b" override digest matches.
+  member-lookup 1.0.0 / tenant-c: allowed=true -- Capability "member-lookup" is approved for unattended replay at version 1.0.0 (content digest matches). Tenant "tenant-c" override digest matches.
+  transfer 1.1.0 / tenant-a: allowed=true -- Capability "transfer" is approved for unattended replay at version 1.1.0 (content digest matches). Tenant "tenant-a" override digest matches.
+  transfer 1.1.0 / tenant-b: allowed=true -- Capability "transfer" is approved for unattended replay at version 1.1.0 (content digest matches). Tenant "tenant-b" override digest matches.
+  transfer 1.1.0 / tenant-c: allowed=true -- Capability "transfer" is approved for unattended replay at version 1.1.0 (content digest matches). Tenant "tenant-c" override digest matches.
+  transfer-history-lookup 1.2.0 / tenant-a: allowed=true -- Capability "transfer-history-lookup" is approved for unattended replay at version 1.2.0 (content digest matches). Tenant "tenant-a" override digest matches.
+  transfer-history-lookup 1.2.0 / tenant-b: allowed=true -- Capability "transfer-history-lookup" is approved for unattended replay at version 1.2.0 (content digest matches). Tenant "tenant-b" override digest matches.
+  transfer-history-lookup 1.2.0 / tenant-c: allowed=true -- Capability "transfer-history-lookup" is approved for unattended replay at version 1.2.0 (content digest matches). Tenant "tenant-c" override digest matches.

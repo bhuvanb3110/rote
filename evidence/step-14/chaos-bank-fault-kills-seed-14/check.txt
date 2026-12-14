@@ -1,0 +1,46 @@
+Chaos run, started 2026-12-13T23:59:00.322Z (code 667d497)
+family: bank-fault-kills -- the standard kills and pause plus the bank down 30 s and slow 60 s; expected final states: succeeded/success, succeeded/already_done (src/chaos/families.ts)
+seed: 14  (reproduce: npm run chaos -- --seed 14 --bank-fault --jobs 100 --duration 150s)
+jobs: 100, workers: 4, schedule 150000 ms: 16 kills (gap 5000-15000 ms), pause replica 2 52556-97556 ms, bank down 32809-62809 ms, slow (2000 ms) 79762-139762 ms, restart after 2000 ms; drain (until settled) timeout 600000 ms
+database: postgres://rote:***@127.0.0.1:55432/rote
+database clock - host clock: 14.0 ms (+/- 0 ms)
+reset: queue tables truncated; bank ledger rows: 0; bank knobs: errors: off, latency: 0ms, history lag: 0ms, ui-break: off
+replicas: rote-worker-1=cfab60f8a8f5, rote-worker-2=8d42eb23da10, rote-worker-3=a4e92d3ab077, rote-worker-4=86ee82527b5c
+enqueued: 100/100 x 201
+orphan spans: NOT MEASURED (the run had no --observability)
+
+kills executed: 16; restarts: 16; errors: 0; kills/pauses whose post-call snapshot differed from the pre-call one: 1
+bank controls applied: 4 of 4 (errors/on at 32817 ms, errors/off at 62826 ms, latency/2000 at 79783 ms, latency/0 at 139778 ms)
+recovery kinds (decision 8): requeuedAfterCrash x7, requeuedAfterFailure x14, reclaimedVerify x2, resumedVerify x6, ownVerify x2, resubmitted x2, deferred x6, reconciled x2
+verify and reconcile phases (job_verifications: decision[lookups] (reason)): crashed (lease_expired_in_verifying) x1, crashed (resumed) x1, deferred[null] (commit_uncertain) x2, deferred[null] (resumed) x4, reconciled[1] (reconcile) x2, resubmitted[0,0] (lease_expired_in_verifying) x1, resubmitted[0,0] (resumed) x1
+needs_human jobs: 0 (the bank-fault-kills family allows none)
+failed jobs: 0
+crash budget (D57): 9 crash(es) on 6 job(s), at most 2 on one job; 2 job(s) leased past max_attempts (crashes used no attempt); 0 at the crash cap
+reconciler deaths (D59): 0 on 0 job(s); 0 reconcile(s) abandoned by the pass
+circuit breaker: 3 open(s); events: transfer/tenant-c closed->open:consecutive_failures, transfer/tenant-b closed->open:consecutive_failures, transfer/tenant-a closed->open:consecutive_failures, transfer/tenant-c open->half_open:cooldown_elapsed, transfer/tenant-b open->half_open:cooldown_elapsed, transfer/tenant-a open->half_open:cooldown_elapsed, transfer/tenant-b half_open->closed:probe_succeeded, transfer/tenant-a half_open->closed:probe_succeeded, transfer/tenant-c half_open->closed:probe_succeeded; final: transfer/tenant-a=closed, transfer/tenant-b=closed, transfer/tenant-c=closed
+attempt outcomes: crashed x7, failure x16, success x100
+final job states: succeeded/success x100
+settled: 100/100; drain 83 s
+worker containers at the end: rote-worker-1:running, rote-worker-2:running, rote-worker-3:running, rote-worker-4:running
+OOMKilled checked on all 10 rote-* containers: none
+worker protections fired (container logs): heartbeatLeaseLost x0, fencedCommitIntent x0, completionFencedOut x0, runAbortedOnLostLease x0, verifyPhaseAborted x0, verifyDecisionFencedOut x0, reconcileDecisionFencedOut x0, duplicatesDetected x0, unrecordedCommitsDetected x0, reconcileAbandoned x0
+credential values in jobs/attempts/API responses/container logs: none
+docker stats, peak memory per container:
+  rote-api-1: 139.1 MiB
+  rote-bank-1: 43.2 MiB
+  rote-postgres-1: 92.7 MiB
+  rote-worker-1: 205.9 MiB
+  rote-worker-2: 203.7 MiB
+  rote-worker-3: 216.8 MiB
+  rote-worker-4: 213.9 MiB
+docker stats, whole stack (sum over the rote-* containers per sample, D70): peak 1073.8 MiB at 2026-12-13T23:59:43.981Z over 32 samples; the Docker VM has 3920 MiB
+
+Ledger oracle (docs/DECISIONS.md D32): every job judged by the bank's own ledger, matched by memo_key
+jobs: 100; ledger rows: 100; drain timed out: no
+job states: succeeded=100
+verdicts: ok=100, DUPLICATE=0, MISSING_COMMIT=0, UNRECORDED_COMMIT=0, MISMATCH=0, LOST=0, PENDING=0, ORPHAN=0
+duplicates: 0; lost: 0 (of which after commit: 0); orphan rows: 0
+evidence credential gate (D67): 14 file(s) in evidence/step-14/chaos-bank-fault-kills-seed-14 scanned for the .env.example ROTE_CRED_* values: none found
+
+family judge (bank-fault-kills; src/chaos/families.ts): every expectation met
+RESULT: PASS

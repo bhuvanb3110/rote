@@ -151,6 +151,15 @@ export interface SeedSummary {
   /** Jobs whose reconcile the workers' pass abandoned (R3, D59); any fails the seed. Absent before D59. */
   reconcileAbandoned?: string[];
   /**
+   * Step 14 (D74): the circuit breaker. `opens`: breaker_events rows into `open`; `events`: every row, in order;
+   * `final`: each breaker's state at the end ("capability/tenant" -> state). Absent before Step 14.
+   */
+  breaker?: {
+    opens: number;
+    events: Array<{ at: string; capability: string; tenant: string; from: string; to: string; reason: string; jobId: string | null; workerId: string | null }>;
+    final: Record<string, string>;
+  };
+  /**
    * Step 13c (D70, D71): a run with --observability. The orphan measurement (null: not measured, with the reason),
    * the whole-stack memory, and the degraded warnings logged after --stop-telemetry-at. Absent without the flag;
    * the tally ignores it.

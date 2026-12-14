@@ -444,6 +444,12 @@ slot is momentarily free; the worker's next poll picks it up (REPO_NOTES "Known 
 
 **Date.** 2026-11-09
 
+**Note (Step 14, 2026-12-13): the cap confirmed at fleet level.** The breaker demo samples the active jobs per tenant
+every second, on the database clock, with 4 real worker containers: at most 2 per tenant over 212 samples
+(`evidence/step-14/breaker-demo-hard/check.txt`, judge item 7), and the same in the drift run and the counterfactual.
+D75 restates the guarantee for held jobs: dequeue returns null only when no unexcluded, unlocked tenant has a
+*dispatchable* due job within its cap.
+
 ## D19: Enqueue is one `INSERT … ON CONFLICT (tenant_id, idempotency_key) DO UPDATE` (no-op) `RETURNING`; keys are unique per tenant
 
 (Drafted as D18; adjusted for reviewer decision 3.)
@@ -2738,6 +2744,14 @@ gets a `kind` label.**
 - The worker puts it on `job.complete` (D69) instead of reading the evidence log back in the job path.
 - Test: `fleet.test.ts`'s full transfer asserts it equals the log's number.
 
+**Amendment (Step 14, 2026-12-12; reviewer decision 4): the worker always collects the run's confidence.**
+- `runJob` always passes a minimal observer that keeps `run_end.confidence`, and forwards to `stepObserver` when
+  telemetry is on. `RunJobResult` gains an optional `confidence`: part of the run's result, which the circuit breaker
+  reads (D74), not telemetry.
+- So "absent when telemetry is off" and "nothing reads anything back" no longer hold for `run_end`. The observer is
+  still synchronous and never awaited, and the worker reads the number after `invokeCapability` has returned.
+- The equivalence test (D66) still compares like with like: both halves have the observer, and it still passes.
+
 ## D66: The equivalence test, in two halves; the crash matrix's `--telemetry dead`; Compose turns telemetry on
 
 (Step 13a; step-13.md section 7 row 3; the reviewer's 13a instruction pulled the equivalence test and the matrix flag
@@ -3037,6 +3051,17 @@ decision recorded in one file, checked by a test that offers every span everythi
 
 **Date.** 2026-12-09
 
+**Amendment (Step 14, 2026-12-12): the breaker's marks are on `job.attempt` and `job.dequeue`.**
+- `job.dequeue` gets `breaker_probe` and the event `breaker.probe` when its lease claimed a breaker's probe (D75).
+- `job.attempt` gets `breaker_transition` (for example `closed-open:consecutive_failures`) and the event
+  `breaker.opened` or `breaker.closed` when its T4 or T5 moved the breaker (D76).
+- **Not on `job.complete`, as the plan said:** a requeue after a failure and T5 emit no `job.complete`, and those are
+  exactly the writes that open a breaker. `job.attempt` is emitted by every write that closed the attempt row.
+- The transition is written `from-to:reason`, not `from->to`, because span attribute strings allow only
+  `[A-Za-z0-9_.:-]`.
+- Test: `spans.db.test.ts` opens a breaker with one failure, then claims and closes its probe, and checks the three
+  marks against the allowlists.
+
 ## D70: Jaeger, Prometheus and Grafana in Compose: pinned by version and digest, provisioned from files, anonymous read-only Grafana, no profile
 
 (Step 13c; `docs/plans/step-13c.md` section 3; FLEET_BRIEF's observability stack; step-13.md section 6.)
@@ -3182,6 +3207,12 @@ only worth something if every run checks it, against the kills that actually hap
 
 **Date.** 2026-12-09
 
+**Amendment (Step 14, 2026-12-12; Step 13c reviewer decision 5): an orphan under a `lease_lost` attempt stays a
+failure, by design.** A worker whose lease was lost while it ran emits its `job.attempt` under a fresh id (D68), so
+the children it exported under the deterministic id have no parent. Nothing in the after-complete rule explains them,
+and the run fails. That is intended: a lost lease is the zombie path, and it must be loud. Documented in
+`FLEET_DESIGN.md`, "What is guaranteed, and what is not".
+
 ## D72: The two proof screenshots are made by a script, from the run's own data, and gated for credentials
 
 (Step 13c; `docs/plans/step-13c.md` section 5.)
@@ -3287,3 +3318,225 @@ reasons, and if a script, not someone's eye, says what the picture contains.
 its evidence, and say plainly what is not guaranteed. The depth stays one click away.
 
 **Date.** 2026-12-09
+
+## D74: A circuit breaker per (capability, tenant), its state in Postgres, decided by one pure machine
+
+(Step 14; docs/plans/step-14.md sections 3–4; reviewer decisions 2, 3 and 5.)
+
+**Decision.**
+- **One breaker per (capability, tenant)** (reviewer decision 2): a broken page on one bank stops that bank's jobs of
+  that capability, never another bank's. `breakers` is keyed `(capability_id, tenant_id)`; `breaker_events` logs every
+  state change with its reason, the job that caused it, the worker, the failure count and the rolling confidence
+  (migration `0010_breaker.sql`).
+- **States and reasons.** closed → open on K consecutive failures (`consecutive_failures`) or on a rolling confidence
+  below θ over at least `minSamples` runs (`low_confidence`); open → half_open when a dequeue claims a job after the
+  cooldown (`cooldown_elapsed`; D75); half_open → closed on the probe's success at θ or above (`probe_succeeded`, the
+  failure count and the window cleared); half_open → open on its failure (`probe_failed`), its success below θ
+  (`probe_low_confidence`) or its loss (`probe_lost`; D76); any → closed by an operator (`operator`, with a reason).
+  Stragglers (jobs leased before the trip) never move an open or half-open breaker.
+- **Signals** (`breakerSignalFor`, pure; reviewer decision 3): `succeeded` and `business_outcome` are a success, with
+  the run's confidence; a replay failure, a throw before anything irreversible, and an error after Submit (the run
+  goes to verify, recorded by T5) are a failure. `needs_human`, `invalid_job` and an aborted run are none. A crash,
+  `lease_lost` or `illegal_transition` records nothing.
+- **The confidence trigger reuses rote's own score**: each sample is the run's `computeRunConfidence`, the rolling
+  value is the same mean over the last W, and θ is `DEFAULT_CONFIDENCE_THRESHOLD`, imported. A capability is promoted
+  by three runs at 0.8 or above, and its breaker opens when its recent runs average below 0.8: one bar, both ways.
+  Only success and business-outcome runs add samples.
+- **Settings** (reviewer decision 5): K = 5, a 60 s cooldown, W = 10, `minSamples` 5, θ = 0.8, each from
+  `ROTE_BREAKER_*` with these defaults. A bad value stops a worker at start. `ROTE_BREAKER=off` (the demo's
+  counterfactual only) records no signals.
+- **The machine is pure** (`src/fleet/breaker.ts`, like D39): the SQL locks, reads and writes; every decision is
+  `onSignal`, `onProbeClaim`, `onProbeLost` or `onOperatorClose`. A property test (`breaker.property.test.ts`) checks
+  the invariants over random sequences, and a model-vs-real test (`breakerModelVsReal.db.test.ts`) runs the same
+  commands against Postgres and compares every row, every event and the dequeue predicate per job.
+- **The operator command:** `rote breaker status [--json]` (exit 1 when any breaker is not closed) and
+  `rote breaker close <capability> --tenant <id> --reason <text>`. The reason is stored in `breaker_events.note`,
+  required for `operator` and refused otherwise.
+
+**Also decided while building.**
+- **`0010_breaker.sql` was amended once before it was ever applied** (the `note` column and its CHECK, for the
+  operator's reason). It had reached no database but the test schemas and no pushed commit; once applied, migrations
+  stay forward-only.
+- **The API reads the `ROTE_BREAKER_*` settings for its gauges and only warns on a bad value**, falling back to the
+  defaults: telemetry never stops the API (D63). A worker refuses to start on the same value.
+- **The demo's `drift` mode changes only the transfer pages** (`/control/ui-break`), so the same tenant's
+  `member-lookup` keeps confidence 1 and stays a control in the demo's judge.
+- **The model-vs-real test resets with `DELETE`, not `TRUNCATE`,** between its 200 runs. With `TRUNCATE` its time swung
+  between 15 s and 145 s on the laptop; with `DELETE` it held at about 15 s. The cause (suspected: `TRUNCATE`'s file
+  operations on Docker's disk) is not proven.
+
+**Alternatives considered.**
+- **Computing the state from `job_attempts` on the fly:** every dequeue would aggregate history; no row to lock, so
+  two dequeuers could both claim the probe.
+- **An EWMA instead of a window:** one number, but not the score auto-promotion uses, so the two bars would drift.
+- **A per-worker, in-memory breaker:** each worker would learn the outage separately (K failures each), and a
+  restarted worker would forget it.
+- **One breaker per capability:** one bank's broken page would stop every bank's jobs of that capability.
+- **`business_outcome` as a failure:** "no such member" is the capability working; counting it would trip the breaker
+  on data, the distinction the project rests on.
+
+**Why.** The breaker exists to stop burning attempts against a page that is broken for everyone, while every other
+(capability, bank) keeps running. The decision must be shared by every worker, survive restarts and be checkable by a
+script afterwards, so it lives in the database with a log, and the logic stays in one pure function the tests can
+drive exhaustively.
+
+**Date.** 2026-12-12
+
+## D75: The dequeue predicate and the probe claim: held jobs stay queued, nothing else waits (amends D18)
+
+(Step 14; docs/plans/step-14.md section 5.)
+
+**Decision.**
+- **One predicate,** `DISPATCHABLE_SQL` (`src/queue/breaker.ts`): a job is held while its breaker is open and cooling
+  (`open_until > now()`), or half-open with another job as its probe. It is inserted where the `not_before` test
+  already is: the tenant claim's `EXISTS` and `ORDER BY`, and the pick. The pure `dispatchable` mirrors it, and the
+  model-vs-real test compares the two on every job.
+- **The probe claim.** When the job picked belongs to an open, cooled breaker, `CLAIM_PROBE_SQL` flips it to half-open
+  with that job as its probe, in the dequeue's transaction, before the lease. Two dequeuers cannot race for it: both
+  need the tenant's row lock first. 0 rows (an operator close landed between the pick and the claim) rolls the try
+  back and excludes the tenant, the existing retry.
+- **Lock order:** dequeue takes the tenant row, the job row, then the breaker row; T4 and T5 the job row, the attempt
+  row, then the breaker row; the sweep and the operator command the breaker row only. Every path takes the breaker
+  row last and at most one of them, so there is no cycle.
+- **All times are the database's** (D22): no statement takes a timestamp parameter, which a test checks.
+- **D18's guarantee becomes:** dequeue returns null only when no unexcluded, unlocked tenant has a *dispatchable* due
+  job within its cap.
+
+**Why nothing starves.** Held jobs stay `queued`, so they take no tenant slot. The pick skips them, so the same
+tenant's younger jobs of another capability are leased in order. The claim skips a tenant whose only due work is
+held, so no dequeue is spent on it. When the breaker closes, the backlog drains at the tenant cap's pace.
+
+**Mutant 17** (`scripts/mutations/17-half-open-admits-any-job.patch`): the half-open clause becomes `false`, so a
+half-open breaker admits every job. `dequeue.db.test.ts` and the model-vs-real test catch it.
+
+**Alternatives considered.**
+- **An advisory lock per breaker:** the tenant row lock already serializes the claim; a second lock adds an ordering
+  to get wrong.
+- **A timer that flips open to half-open:** a process to supervise, and a probe slot that could open with no job to
+  run.
+- **Failing the held jobs:** the point is that they wait; failing them is what the breaker prevents.
+
+**Why.** A held job must cost nothing: no slot, no attempt, no wasted dequeue. Putting the test exactly where
+`not_before` already sits reuses an argument that is already proven (D18, D49).
+
+**Date.** 2026-12-12
+
+## D76: T4 and T5 record the signal in their own transaction; a lost probe reopens the breaker
+
+(Step 14; docs/plans/step-14.md section 6; reviewer decisions 3 and 6.)
+
+**Decision.**
+- **T4** (`completeJob`) **and T5** (`completeIntoVerify`) take one optional, additive input, `breaker: { signal,
+  config }`. Without it nothing changes. With it, inside the existing transaction and only when the fenced `UPDATE
+  jobs` matched (a fenced-out completion never counts), they ensure, lock, decide and write the job's own breaker,
+  and log the transition. `completeJobWithRetry` retries the whole transaction, so a signal is recorded exactly once
+  per recorded completion.
+- **A lost probe** (reviewer decision 6): a half-open breaker whose probe job is no longer live (verified by recovery,
+  failed at the crash cap, escalated, or ended by a T4 with no signal) is reopened by the recovery sweep
+  (`sweepLostProbes`, one statement, `FOR UPDATE SKIP LOCKED`) with a fresh cooldown: an unproven probe proves
+  nothing. A probe that only crashed before its intent (T6.1) stays the probe, and its job is the only one let
+  through.
+- **A probe can never loop forever** (the reviewer's addition, 2026-12-13: D59's abandon rule applies to probes). Checked,
+  and already true, by three bounds:
+  - A probe job's own deaths count against its crash budget like any job's (D58). At the cap it ends `failed` (T6.2)
+    or `needs_human` (T6.6), is no longer live, and the sweep reopens the breaker (`probe_lost`). Test:
+    `breaker.db.test.ts`, "at the crash cap (T6.2 failed) it is lost".
+  - Reconcile claims only terminal jobs (`RECONCILABLE_STATES`: succeeded, failed, business_outcome), and the sweep
+    already treats those as not live. So a probe has let go of its breaker before any reconcile of it starts. Its
+    reconcilers' deaths are capped and abandoned by D59 exactly as for any job: the breaker never gates or reads
+    reconcile (nor verify).
+  - Each `probe_lost` needs its probe job to have ended, and each new probe is claimed only after a fresh cooldown.
+    So a breaker cannot cycle without consuming jobs, and it holds at most one probe at a time.
+- **Why the sweep never releases a live probe:** a job turns terminal only by a committed write, and when that write
+  is the probe's own T4 with a signal, the same transaction has already moved the breaker off half-open. A row T4 is
+  writing is skipped until the next sweep.
+- **Tested with real processes:** `breakerProbe.db.test.ts` (the `slow` project) kills the probe's worker right after
+  Submit; recovery verifies the job, the sweep records `probe_lost`, and the next probe closes the breaker; the oracle
+  finds exactly 1 ledger row.
+- **The worker always collects the run's confidence** (reviewer decision 4; amends D65): `RunJobResult.confidence`,
+  part of the run's result, telemetry or not.
+
+**Alternatives considered.**
+- **A separate transaction after T4:** a crash between the two would lose the signal, and a retried T4 could count
+  it twice.
+- **Treating a lost probe as a success, or leaving the breaker half-open:** the first closes it on no evidence; the
+  second holds the capability forever, since no other job may pass.
+
+**Why.** The signal and the outcome it describes must commit together, or the breaker's count and the jobs disagree
+after a crash. The lost-probe rule keeps the breaker live through every way a probe can end.
+
+**Date.** 2026-12-12
+
+## D77: Tenant-c's confidence fixed by ranking what resolves there first, re-approved; the breaker keyed per tenant
+
+(Step 14; docs/plans/step-14.md section 1 and reviewer decisions 1–2.)
+
+**Decision.**
+- **The finding:** tenant-c (the hostile-markup tenant) resolved every targeted step by its last strategy, so each
+  successful tenant-c run scored confidence 0 (`transfer` 0, `member-lookup` 0, `transfer-history-lookup` 0.1), and
+  tenant-b's `member-lookup` scored 0.667. With chaos enqueuing the three tenants in turn, `transfer`'s rolling mean
+  sat near 0.67, so "below 0.8 opens the breaker" would have opened it in every run with nothing broken.
+- **The fix** (reviewer decision 1, option A): each affected (capability, tenant) gets an override that moves the
+  strategy that actually resolves there to the front and keeps the others after it. The same element is acted on, so
+  the run's behaviour is unchanged and only its score moves. Each was re-approved through the normal path (D30's
+  override digest), with evidence before and after (`evidence/step-14/tenant-confidence/`): every run now scores 1.
+  It landed before any worker recorded a breaker signal.
+- **Keyed per (capability, tenant)** (reviewer decision 2; D74).
+
+**Alternatives considered.**
+- **Exempting tenant-c from the confidence trigger:** the bank whose markup is most fragile would be the one the
+  breaker never watches.
+- **A lower θ for the breaker:** two bars for one score, and a real drift on tenants a and b would go unnoticed
+  longer.
+- **Only the count trigger:** a page that still works by its last-resort strategy, the earliest warning, would never
+  open anything.
+
+**Why.** The score measured the override ranking, not the bank. Fixing the ranking makes 1 mean "the page is as
+approved" on every tenant, which is what the breaker needs to read.
+
+**Date.** 2026-12-12
+
+## D78: The test files that start the mock bank on :4100 run in their own vitest project, one at a time, last (amends D31, D48)
+
+(Step 14; the reviewer's decision on PR #9's red `test` check, 2026-12-13, option A.)
+
+**Context.** `listenBank()` (`src/testing/workerProcess.ts`) starts the mock bank on the fixed port 4100, because the
+committed transfer artifacts and tenant overrides point there. Its header already said "never run two of these at
+once". Step 14 added a second file that calls it, `breakerProbe.db.test.ts`, next to `crashSubmit.db.test.ts`, and
+both sat in the `slow` project, which shares a pool of 3 files with `browser`.
+- On the laptop the longest-first queue happened to keep the two apart in four full runs.
+- On CI they overlapped. `breakerProbe.db.test.ts` failed in setup with "port 4100 is in use" (PR #9's first run:
+  973 passed, the one file failed).
+
+It was a race the change introduced, not a flake.
+
+**Decision.**
+- **A fourth project, `bank-port`** (`BANK_PORT_TEST_FILES` in `vitest.browser-files.ts`): exactly the test files
+  that start the bank on :4100, today `crashSubmit.db.test.ts` and `breakerProbe.db.test.ts`.
+  - It has `maxWorkers: 1` and `sequence.groupOrder: 2`. vitest gives each group its own pool and runs the groups in
+    order, so these files run one at a time, after `unit-db` (group 0) and after `browser` and `slow` (group 1).
+  - `unit-db` excludes them, so `npm run test:fast` leaves them out, as it did when they were `slow`.
+- **The guard** (`src/testing/browserProject.test.ts`):
+  - It scans every test file, with comments stripped, for `listenBank(` or a `.listen(` on `BANK_PORT` or `4100`,
+    and requires the result to equal `BANK_PORT_TEST_FILES` exactly. It skips itself, because its detector fixtures
+    name `listenBank()` as strings.
+  - It checks that the real `vitest.config.ts` gives `bank-port` those files, `maxWorkers` 1, and a `groupOrder`
+    above every other project's.
+  - The three file lists must be disjoint. Every Chromium-launching file must be in one of them, as before.
+  - Checked by hand: with `crashSubmit.db.test.ts` moved back into `SLOW_TEST_FILES`, the guard fails.
+- No fleet code changed. `scripts/test-timeline.ts` knows the new project name.
+
+**Alternatives considered.**
+- **A Postgres advisory lock around `listenBank`:** no file moves, but the waiting file holds one of the 3 browser
+  slots idle for up to about 150 s (`crashSubmit` takes 144 s on CI), and the lock is invisible in the config.
+- **Folding the probe test into `crashSubmit.db.test.ts`:** fixes today's pair, but the next file that needs the
+  bank on :4100 brings the race back, with nothing to stop it.
+- **An ephemeral port for the bank:** the committed artifacts, overrides and approvals (D30's digest) name :4100.
+  Changing them is far beyond a test fix.
+
+**Why.** Only one process can hold the port, so the files that need it must never overlap. A project with one
+worker says so in the config, where the scheduler enforces it. The guard makes the next such file land there
+automatically, or fail. The cost is wall time: the two files no longer overlap the browser files (about 2–3 minutes
+on CI).
+
+**Date.** 2026-12-13

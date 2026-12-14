@@ -376,3 +376,26 @@ questions of the 13b handoff, plus one CI item.
 
 **Order for 13c:** branch `feat/day3-13c` from `main`, commit this section, write `docs/plans/step-13c.md`, then build
 13c as section 9 scopes it.
+
+## Reviewer decisions on 13c (2026-12-12)
+
+These came with the Day 4 planning instruction, after PR #8 (the README rewrite) merged into `main` (`862cb67`). They
+answer the open questions of the 13c handoff (`docs/plans/step-13c.md`, "Built"). Where each one is built is in
+`docs/plans/day4-roadmap.md`.
+
+1. **The three remaining `onStep` tests get 30 s,** like the two that 13c already changed. (Step 16.)
+2. **Pin `postgres:17` and the Playwright base image by digest too,** like the three observability images. Extend
+   `check:playwright-pin` so it also checks the digest. (Step 16.)
+3. **The `crash-matrix-telemetry-dead` workflow on Node 26: accepted.**
+4. **Grafana 13.3.2 (not 12.x): accepted.**
+5. **The second orphan case stays a loud failure. Document it.** An orphan under a `lease_lost` attempt is
+   unexplained by design and fails the chaos run (D71). Documented in Step 14's docs commit.
+6. **The trace picker prefers a job where the first worker's `commit.intent` and its Submit `capability.step` both
+   survived.** Redo the picker and the trace screenshot in the final docs step. (Step 17.)
+7. **A restarted process counts as a different worker: accepted.** Add the replica name (the container's hostname) as
+   a span attribute, so a reader can tell "another process on the same replica" from "another replica". (Step 16.)
+8. **The committed Grafana JSON is the source: accepted.** No generator is committed, and later steps edit
+   `observability/grafana/dashboards/fleet.json` directly.
+9. **The fix commits tested after committing (disclosed): accepted, this once.** From now on, follow "proof by risk"
+   in `CLAUDE.md`.
+10. **The `+dirty` stamp on the canonical run: accepted.** Re-run it in the final docs step. (Step 17.)

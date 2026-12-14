@@ -222,6 +222,33 @@ describe("one attempt's spans (Step 13b)", () => {
     for (const s of spans) expect(s.startMs, s.name).toBeGreaterThanOrEqual(attempt.startMs - 1);
   });
 
+  it("Step 14: the opening T4 marks job.attempt (breaker_transition, breaker.opened); the probe's dequeue and its closing T4 mark theirs", async () => {
+    const breaker = { failures: 1, cooldownSeconds: 0.05, window: 10, minSamples: 5, confidenceThreshold: 0.8 };
+    const FAILURE: ReplayResult = { status: "failure", atStepId: "step-06", expected: "x", observed: "y", category: "unexpected-state", evidenceRef: "e" };
+    const t = memory("w-breaker");
+    const first = await newJob(1);
+    const failing = worker("w-breaker", t, async () => ({ end: { kind: "result", result: FAILURE }, irreversibleStarted: false, confidence: 1 }), { breaker });
+    expect(await failing.tick()).toBe("ran");
+    expect(await row(first.id)).toMatchObject({ state: "failed" });
+    const opened = one((await spansOf(t)).filter((s) => s.traceId === first.trace_id), "job.attempt");
+    expect(opened.attributes).toMatchObject({ outcome: "failure", breaker_transition: "closed-open:consecutive_failures" });
+    expect(opened.events).toEqual(["breaker.opened"]);
+
+    const probe = await newJob();
+    await delay(200); // past the cooldown (the database clock)
+    const passing = worker("w-breaker", t, async () => ({ end: { kind: "result", result: SUCCESS }, irreversibleStarted: false, confidence: 1 }), { breaker });
+    expect(await passing.tick()).toBe("ran");
+    expect(await row(probe.id)).toMatchObject({ state: "succeeded" });
+    const spans = (await spansOf(t)).filter((s) => s.traceId === probe.trace_id);
+    expectRedacted(spans);
+    const dequeued = one(spans, "job.dequeue");
+    expect(dequeued.attributes).toMatchObject({ breaker_probe: "open-half_open:cooldown_elapsed" });
+    expect(dequeued.events).toEqual(["breaker.probe"]);
+    const closed = one(spans, "job.attempt");
+    expect(closed.attributes).toMatchObject({ outcome: "success", breaker_transition: "half_open-closed:probe_succeeded" });
+    expect(closed.events).toEqual(["breaker.closed"]);
+  });
+
   it("MUTANT 15's guard: the commit-intent hook returns at once and the job path never calls flush, even when a flush would never end", async () => {
     await newJob();
     const inner = memory("w-flush");

@@ -1,6 +1,6 @@
 // Every metric and span name the fleet emits, in one place (docs/plans/step-13a.md section 3; step-13.md
-// sections 4 and 5; reviewer decision 4: every metric is prefixed `rote_`). The README's metric table maps each
-// one to the brief's name, from `brief` below.
+// sections 4 and 5; reviewer decision 4: every metric is prefixed `rote_`). The metric table in docs/FLEET_DESIGN.md
+// ("Telemetry") maps each one to the brief's name, from `brief` below.
 //
 // Labels are small fixed sets (a decision, a kind, an outcome code, a tenant or capability id), never a job id
 // or anything a client chose. A label value that is not a plain identifier is replaced by "other" (labelValue).
@@ -40,11 +40,35 @@ export const UP_DOWN = {
 /** Gauges the API reads from Postgres on every scrape (apiGauges.ts, reviewer decision 2). */
 export const API_GAUGES = {
   rote_queue_depth: { labels: ["tenant"], brief: "queue_depth{tenant}", help: "Queued jobs per tenant." },
-  rote_breaker_state: { labels: ["capability"], brief: "breaker_state{capability}", help: "Circuit breaker state: 0 closed, 1 half-open, 2 open. Always 0 until Day 4 builds the breaker." },
+  rote_breaker_state: {
+    labels: ["capability", "tenant"],
+    brief: "breaker_state{capability} (+ tenant: one breaker per capability and bank)",
+    help: "Circuit breaker state per (capability, tenant): 0 closed, 1 half-open, 2 open.",
+  },
   rote_jobs_crashes_sum: { labels: [], brief: "(added) jobs_crashes_sum", help: "Sum of jobs.crashes over non-terminal jobs: the crash budget in use." },
+  rote_breaker_consecutive_failures: {
+    labels: ["capability", "tenant"],
+    brief: "(added) breaker_consecutive_failures{capability, tenant}",
+    help: "Consecutive failures a breaker has counted (it opens at ROTE_BREAKER_FAILURES, default 5).",
+  },
+  rote_breaker_rolling_confidence: {
+    labels: ["capability", "tenant"],
+    brief: "(added) breaker_rolling_confidence{capability, tenant}",
+    help: "Mean run confidence over a breaker's window; absent below ROTE_BREAKER_MIN_SAMPLES runs. Below the threshold (0.8) it opens.",
+  },
+  rote_breaker_opens_total: {
+    labels: ["capability", "tenant"],
+    brief: "(added) breaker_opens_total{capability, tenant}",
+    help: "Times a breaker has opened (breakers.opened_count; monotonic in the database, so use increase()).",
+  },
+  rote_breaker_held_jobs: {
+    labels: ["capability", "tenant"],
+    brief: "(added) breaker_held_jobs{capability, tenant}",
+    help: "Queued jobs an open or half-open breaker is holding back.",
+  },
 } as const;
 
-/** Not emitted by any process: a Prometheus recording rule over `up` (13c). Listed for the README's table. */
+/** Not emitted by any process: a Prometheus recording rule over `up` (13c). Listed for docs/FLEET_DESIGN.md's metric table. */
 export const RECORDING_RULES = {
   rote_workers_alive: { brief: "workers_alive", help: 'sum(up{job="worker"}), a recording rule: a dead worker cannot report itself.' },
 } as const;
@@ -93,9 +117,13 @@ export const SPAN_ATTRIBUTES = {
   /** API, POST ?mode=async: the trace's root (its id is jobs.root_span_id); a re-send is its child. */
   "job.enqueue": ["job_id", "tenant", "capability_id", "deduplicated"],
   /** Worker, the lease transaction; a child of job.attempt. queue_wait_ms = lease - ready (not_before, or the requeue). */
-  "job.dequeue": ["job_id", "tenant", "capability_id", "attempt", "queue_wait_ms"],
-  /** Worker, one attempt (a lease); its id is deterministic when this worker's T4/T5 closed the attempt row. */
-  "job.attempt": ["attempt", "worker_id", "fencing_token", "outcome"],
+  "job.dequeue": ["job_id", "tenant", "capability_id", "attempt", "queue_wait_ms", "breaker_probe"],
+  /**
+   * Worker, one attempt (a lease); its id is deterministic when this worker's T4/T5 closed the attempt row. Step 14:
+   * breaker_transition (e.g. `closed-open:consecutive_failures`) when that write moved its breaker. On job.attempt, not
+   * job.complete: a requeue and T5 record signals too, and neither emits job.complete.
+   */
+  "job.attempt": ["attempt", "worker_id", "fencing_token", "outcome", "breaker_transition"],
   /** Worker, getting its one browser (D13); a child of job.attempt. */
   "browser.acquire": ["pool_size", "wait_ms"],
   "capability.step": ["step_index", "step_id", "irreversible", "locator_strategy", "retries", "ended"],
@@ -120,7 +148,7 @@ export const SPAN_ATTRIBUTES = {
 export type SpanName = keyof typeof SPAN_ATTRIBUTES;
 
 /** Span events (step-13.md section 4): names only, never attributes. */
-export const SPAN_EVENTS = ["lease.lost", "illegal_transition", "screenshot.retry"] as const;
+export const SPAN_EVENTS = ["lease.lost", "illegal_transition", "screenshot.retry", "breaker.probe", "breaker.opened", "breaker.closed"] as const;
 
 /** Attribute values allowed through: numbers, booleans, and strings that are plain identifiers. */
 export const ATTRIBUTE_STRING_RE = /^[A-Za-z0-9_.:-]{1,64}$/;

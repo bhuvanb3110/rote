@@ -2,5 +2,73 @@
   "tenantId": "tenant-c",
   "capabilityId": "transfer-history-lookup",
   "entryUrl": "http://localhost:4100/tenant-c/",
-  "stepOverrides": {}
+  "stepOverrides": {
+    "step-01": {
+      "describedAs": "User ID textbox",
+      "strategies": [
+        { "kind": "textAnchor", "anchorText": "User ID", "confidence": 0.6 },
+        { "kind": "roleName", "role": "textbox", "name": "User ID", "confidence": 0.95 },
+        { "kind": "labelText", "labelText": "User ID", "confidence": 0.8 }
+      ]
+    },
+    "step-02": {
+      "describedAs": "Password textbox",
+      "strategies": [
+        { "kind": "textAnchor", "anchorText": "Password", "confidence": 0.6 },
+        { "kind": "roleName", "role": "textbox", "name": "Password", "confidence": 0.95 },
+        { "kind": "labelText", "labelText": "Password", "confidence": 0.8 }
+      ]
+    },
+    "step-03": {
+      "describedAs": "Log In button",
+      "strategies": [
+        { "kind": "textAnchor", "anchorText": "Log In", "confidence": 0.6 },
+        { "kind": "roleName", "role": "button", "name": "Log In", "confidence": 0.95 }
+      ]
+    },
+    "step-04": {
+      "describedAs": "Member ID textbox",
+      "strategies": [
+        { "kind": "textAnchor", "anchorText": "Member ID", "confidence": 0.6 },
+        { "kind": "roleName", "role": "textbox", "name": "Member ID", "confidence": 0.95 },
+        { "kind": "labelText", "labelText": "Member ID", "confidence": 0.8 }
+      ]
+    },
+    "step-05": {
+      "describedAs": "Search button",
+      "strategies": [
+        { "kind": "textAnchor", "anchorText": "Search", "confidence": 0.6 },
+        { "kind": "roleName", "role": "button", "name": "Search", "confidence": 0.95 }
+      ]
+    },
+    "step-06": {
+      "describedAs": "History button",
+      "strategies": [
+        { "kind": "textAnchor", "anchorText": "History", "confidence": 0.6 },
+        { "kind": "roleName", "role": "button", "name": "History", "confidence": 0.95 }
+      ]
+    },
+    "step-07": {
+      "describedAs": "Memo textbox",
+      "strategies": [
+        { "kind": "textAnchor", "anchorText": "Memo", "confidence": 0.6 },
+        { "kind": "roleName", "role": "textbox", "name": "Memo", "confidence": 0.95 },
+        { "kind": "labelText", "labelText": "Memo", "confidence": 0.8 }
+      ]
+    },
+    "step-08": {
+      "describedAs": "Filter button",
+      "strategies": [
+        { "kind": "textAnchor", "anchorText": "Filter", "confidence": 0.6 },
+        { "kind": "roleName", "role": "button", "name": "Filter", "confidence": 0.95 }
+      ]
+    },
+    "step-09": {
+      "describedAs": "Matching transfers count",
+      "strategies": [
+        { "kind": "css", "css": ".zk9bv", "confidence": 0.4 },
+        { "kind": "tableCell", "rowLabel": "Matching transfers", "confidence": 0.9 }
+      ]
+    }
+  }
 }

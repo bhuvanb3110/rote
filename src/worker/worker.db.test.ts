@@ -1,8 +1,9 @@
 // The worker end to end, in process: Postgres + the mock bank + one shared Chromium (step-06
 // section 8, "Integration"). Every row count reads the bank's /control/ledger.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { approveCapability, approvalKey } from "../confidence/index.js";
-import { enqueue } from "../queue/index.js";
+import { approveCapability, approvalKey, readRunConfidence } from "../confidence/index.js";
+import { dequeue, enqueue } from "../queue/index.js";
+import { runJob } from "./runJob.js";
 import type { JobDone } from "./loop.js";
 import { CREDENTIAL_VALUES, createWorkerTestEnv, dumpQueue, type WorkerTestEnv } from "./testEnv.js";
 import { mkdir } from "node:fs/promises";
@@ -109,6 +110,25 @@ describe("worker: runs jobs through invokeCapability and records them", () => {
     expect(row!.error).toContain("approved for 9.9.9, artifact is 1.1.0; re-approve");
     expect(await env.ledger()).toHaveLength(0);
   }, 60_000);
+
+  it("runJob returns the run's confidence with telemetry OFF (Step 14, reviewer decision 4): the evidence log's number, 1 on each tenant", async () => {
+    await env.enqueueTransfers(3);
+    for (let i = 0; i < 3; i += 1) {
+      const job = (await dequeue(env.pool, { workerId: "confidence-test", leaseSeconds: 300 }))!;
+      expect(env.ctx.telemetry).toBeUndefined();
+      const run = await runJob(env.ctx, job, { browser: env.browser, signal: new AbortController().signal });
+      expect(run.end.kind).toBe("result");
+      if (run.end.kind !== "result" || run.end.result.status !== "success") throw new Error(`expected a success on ${job.tenant_id}`);
+      expect(run.confidence, job.tenant_id).toBe(1);
+      expect(run.confidence).toBe(await readRunConfidence(run.end.result.evidenceRef));
+    }
+    // A run that never reaches replay (invalid) reports none.
+    await enqueue(env.pool, { capability: { id: "ghost", inputs: [], steps: [] }, tenantId: "tenant-a", idempotencyKey: "ghost-c", params: {} });
+    const ghost = (await dequeue(env.pool, { workerId: "confidence-test", leaseSeconds: 300 }))!;
+    const invalid = await runJob(env.ctx, ghost, { browser: env.browser, signal: new AbortController().signal });
+    expect(invalid.end.kind).toBe("invalid");
+    expect(invalid.confidence).toBeUndefined();
+  }, 120_000);
 
   it("unknown capability -> failed / invalid_job at once, without retries", async () => {
     await enqueue(env.pool, {

@@ -1,0 +1,33 @@
+[
+  {
+    "id": 1,
+    "job_id": "73af56d0-2174-4367-a3b7-29daf1e240f1",
+    "fencing_token": 2,
+    "worker_id": "clean-before-submit",
+    "reason": "lease_expired_in_committing",
+    "prior_status": null,
+    "started_at": "2026-12-14T00:20:36.147Z",
+    "ended_at": "2026-12-14T00:20:43.108Z",
+    "lookups": [
+      0,
+      0
+    ],
+    "decision": "resubmitted",
+    "error": "verified not committed (lookups [0,0]): resubmitting as attempt 2/3"
+  },
+  {
+    "id": 2,
+    "job_id": "73af56d0-2174-4367-a3b7-29daf1e240f1",
+    "fencing_token": 4,
+    "worker_id": "clean-before-submit",
+    "reason": "reconcile",
+    "prior_status": null,
+    "started_at": "2026-12-14T00:20:59.482Z",
+    "ended_at": "2026-12-14T00:21:00.426Z",
+    "lookups": [
+      1
+    ],
+    "decision": "reconciled",
+    "error": null
+  }
+]

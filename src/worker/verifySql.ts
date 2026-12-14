@@ -24,7 +24,7 @@
 // Every write is fenced on (id, fencing_token, lease_owner, state). 0 rows -> readFence (D41): the token
 // moved = lease_lost; unchanged = illegal_transition (a bug). Times are the database's (D22): backoffs
 // and leases are durations the SQL adds to now(); the cycle's "deferred for" is computed by the SQL.
-import { withTransaction, type Pool, type Queryable } from "../queue/index.js";
+import { recordBreakerSignal, withTransaction, type BreakerChange, type Pool, type Queryable } from "../queue/index.js";
 import {
   reconcileDueSeconds,
   REVERIFIABLE_OUTCOMES,
@@ -43,6 +43,7 @@ import {
   RECONCILE_TRIGGERS_SQL,
   describeFence,
   readFence,
+  type BreakerInput,
   type FencedOutReason,
 } from "./complete.js";
 
@@ -110,7 +111,7 @@ UPDATE jobs
 SET state = 'verifying', outcome = 'commit_uncertain', error = $5, result = $6::jsonb,
     fencing_token = fencing_token + 1, lease_expires_at = now() + make_interval(secs => $4), updated_at = now()
 WHERE id = $1 AND fencing_token = $2 AND lease_owner = $3 AND state IN ('running', 'committing')
-RETURNING fencing_token`;
+RETURNING fencing_token, capability_id, tenant_id`;
 
 export const INSERT_PHASE_SQL = `
 INSERT INTO job_verifications (job_id, fencing_token, worker_id, reason, prior_status)
@@ -118,15 +119,19 @@ VALUES ($1, $2, $3, $4, $5)`;
 
 export type FencedWrite<T> = ({ recorded: true } & T) | { recorded: false; reason: FencedOutReason; detail: string };
 
-/** T5. recorded: the job is now this worker's to verify, under `fencingToken`. */
+/**
+ * T5. recorded: the job is now this worker's to verify, under `fencingToken`. `breaker` (Step 14, reviewer decision
+ * 3): an error after Submit is a FAILURE for the breaker (the bank is unhealthy) even though the job itself goes to
+ * verify; recorded in this transaction, after the fenced UPDATE matched, the breaker row locked last.
+ */
 export async function completeIntoVerify(
   pool: Pool,
-  input: { jobId: string; fencingToken: number; workerId: string; leaseSeconds: number; outcome: JobOutcome },
-): Promise<FencedWrite<{ fencingToken: number }>> {
+  input: { jobId: string; fencingToken: number; workerId: string; leaseSeconds: number; outcome: JobOutcome; breaker?: BreakerInput },
+): Promise<FencedWrite<{ fencingToken: number; breaker?: BreakerChange | null }>> {
   const { outcome } = input;
   if (outcome.state !== "verifying") throw new Error(`T5 is only for a verifying outcome (got ${outcome.state})`);
   return withTransaction(pool, async (client) => {
-    const updated = await client.query<{ fencing_token: number }>(COMPLETE_INTO_VERIFY_SQL, [
+    const updated = await client.query<{ fencing_token: number; capability_id: string; tenant_id: string }>(COMPLETE_INTO_VERIFY_SQL, [
       input.jobId,
       input.fencingToken,
       input.workerId,
@@ -138,7 +143,13 @@ export async function completeIntoVerify(
       const token = updated.rows[0]!.fencing_token;
       await client.query(END_ATTEMPT_SQL, [input.jobId, input.fencingToken, outcome.attemptOutcome, true, outcome.error]);
       await client.query(INSERT_PHASE_SQL, [input.jobId, token, input.workerId, "commit_uncertain", outcome.priorStatus ?? null]);
-      return { recorded: true, fencingToken: token };
+      if (!input.breaker) return { recorded: true, fencingToken: token };
+      const row = updated.rows[0]!;
+      const breaker = await recordBreakerSignal(client, { capabilityId: row.capability_id, tenantId: row.tenant_id }, input.jobId, input.breaker.signal, {
+        workerId: input.workerId,
+        config: input.breaker.config,
+      });
+      return { recorded: true, fencingToken: token, breaker };
     }
     const fence = await readFence(client, input.jobId, input.fencingToken);
     if (fence.reason === "illegal_transition") {

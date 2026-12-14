@@ -179,6 +179,49 @@ verifiers in a row killed by the schedule. It went to `needs_human` / `crash_lim
 had not happened, but a person had to be asked. The fleet cannot tell that job from a real poison job.
 `npm run jobs -- reverify <jobId>` hands such a job back to verify.
 
+## The circuit breaker
+
+**Why.** When a bank changes a page, every transfer for that bank fails the same way. Without a breaker, each job
+burns its three attempts and fails, one after another, for as long as the page stays broken. The breaker stops that
+after a few failures, holds the rest, and tries one job at a time until the page works again. There is one breaker per
+(capability, bank), so a broken page at one bank never stops another bank's work, nor another capability at the same
+bank.
+
+| From | What happens | To |
+| --- | --- | --- |
+| closed | 5 failures in a row, or the rolling confidence of the last 10 successful runs below 0.8 (once there are 5) | open |
+| open | 60 s pass and a worker picks one of its jobs: that job is the probe | half-open |
+| half-open | the probe succeeds at confidence 0.8 or above | closed |
+| half-open | the probe fails, succeeds below 0.8, or ends some other way (recovered, crash cap) | open, another 60 s |
+| any | `npm run breaker -- close <capability> --tenant <bank> --reason <text>` | closed |
+
+- **What counts.** A success or a business outcome ("no such member" is the capability working) is a success, with
+  the run's confidence. A replay failure, and an error after Submit, are failures: the bank is unhealthy, so a bank
+  outage opens the breaker too, and its jobs wait instead of using their attempts. A worker's death, a lost lease or
+  a safety escalation is never a signal: they say nothing about the page.
+- **The same bar as promotion.** The confidence is rote's own score, the one auto-promotion uses, with the same
+  threshold: a capability is promoted by three runs at 0.8 or above, and its breaker opens when its recent runs
+  average below 0.8. A page that still works by its last-resort strategy is the earliest warning.
+- **Held jobs cost nothing.** They stay queued, take no slot of the bank's cap and use no attempt. The dequeue skips
+  them, so the same bank's other capabilities keep running in order, and a bank whose only due work is held is
+  never claimed in vain. When the breaker closes, the backlog drains at the cap's pace.
+- **In the database, decided by one pure function.** Every worker reads the same row, a restarted worker forgets
+  nothing, and every change is logged with its reason in `breaker_events`. The signal is recorded in the same
+  transaction as the job's completion, so the two never disagree after a crash. A property test and a model-vs-real
+  test check the machine against Postgres.
+- **Measured.** 4 workers, 200 transfers and 40 member lookups over the three banks, and bank b's Transfer button
+  renamed for 74 s ([demo](../evidence/step-14/breaker-demo-hard/check.txt)). The breaker opened after 5 failed
+  attempts and held the rest: 6 failed attempts in all, **0 failed jobs**, and banks a and c kept completing (59 and 58
+  transfers while it was open). The same break without the breaker
+  ([counterfactual](../evidence/step-14/breaker-demo-hard-no-breaker/check.txt)): **75 failed attempts and 16 failed
+  jobs**. A page that still works by its last-resort strategies
+  ([drift](../evidence/step-14/breaker-demo-drift/check.txt), confidence 0.5 a run) opened it on the rolling
+  confidence alone (0.783), with 0 failed attempts. In every run the ledger oracle found 0 duplicates and 0 lost jobs,
+  and the cap held at 2 per bank. In chaos, the standard family opened no breaker, and a 30 s bank outage opened all
+  three `transfer` breakers, which half-opened and closed when it ended
+  ([standard](../evidence/step-14/chaos-standard-seed-14/check.txt),
+  [bank fault](../evidence/step-14/chaos-bank-fault-kills-seed-14/check.txt)).
+
 ## The reconcile pass
 
 **The one window no client can close.** A worker frozen after its intent, past its lease plus the settle period, can
@@ -276,8 +319,13 @@ Not guaranteed:
   it; it does not prevent it.
 - **The verify lookup reads only the first match's reference.** A `duplicate_suspected` job carries the count and the
   first reference; the second is in the reconcile's screenshot and the ledger.
-- **Outages longer than the backoff schedule** (about 32 s across the attempts) can still fail jobs before an intent.
-  There is no circuit breaker yet.
+- **Outages longer than the backoff schedule** (about 32 s across the attempts) could fail jobs before an intent
+  without the [circuit breaker](#the-circuit-breaker). With it, an outage opens the breaker after 5 failures, and the
+  remaining jobs wait for a successful probe instead of using their attempts. Jobs already running when it opens can
+  still fail.
+- **A worker whose lease was lost while it ran leaves orphan spans**, and the chaos run fails on them. The worker
+  emits its attempt span under a fresh id, so the spans it already exported have no parent, and nothing explains
+  them. That is intended: a lost lease is the zombie path, and it must be loud, not explained away.
 
 ## Beyond one machine
 
@@ -286,7 +334,9 @@ A design only: nothing here is built or measured. Multiple machines, Kubernetes 
 **What already carries over.** Postgres is the only coordinator. Workers share nothing else, so any host that
 reaches Postgres and the bank can run one. `SKIP LOCKED` dequeue and recovery work the same from many hosts. Leases
 and fencing are judged on the database clock, so clock skew between machines changes nothing. The per-tenant cap is
-enforced inside the dequeue transaction, so it holds fleet-wide however many machines dequeue. The trace id lives on
+enforced inside the dequeue transaction, so it holds fleet-wide however many machines dequeue (measured on one
+machine with 4 workers: at most 2 active per bank over 212 one-second samples,
+[breaker demo](../evidence/step-14/breaker-demo-hard/check.txt), item 7). The trace id lives on
 the job row, so a trace already spans workers.
 
 **What would change.**
@@ -360,7 +410,11 @@ worker's exported spans still have their parent.
 | `rote_queue_depth{tenant}` | gauge | API, per scrape |
 | `rote_workers_alive` | recording rule | Prometheus: `sum(up{job="worker"})` |
 | `rote_browser_contexts_in_use` | gauge | worker |
-| `rote_breaker_state{capability}` | gauge | API; always closed until a circuit breaker exists |
+| `rote_breaker_state{capability, tenant}` | gauge | API: 0 closed, 1 half-open, 2 open |
+| `rote_breaker_consecutive_failures{capability, tenant}` | gauge | API |
+| `rote_breaker_rolling_confidence{capability, tenant}` | gauge | API; absent until the window holds 5 runs |
+| `rote_breaker_opens_total{capability, tenant}` | counter | API, from the database (it survives worker deaths) |
+| `rote_breaker_held_jobs{capability, tenant}` | gauge | API: queued jobs the breaker is holding |
 | `rote_worker_crashes_total{kind}` | counter | the worker that recovered the job: `before_intent`, `committing`, `verifier`, `reconciler` |
 | `rote_jobs_crashes_sum` | gauge | API: the crash budget in use |
 | `rote_screenshot_retries_total` | counter | worker |
@@ -386,7 +440,10 @@ depends on them.
 | Recoveries by result and kind | `sum by (result, kind) (increase(rote_recoveries_total[5m]))` |
 | Crash budget in use | `sum(rote_jobs_crashes_sum)`, and `sum by (kind) (increase(rote_worker_crashes_total[5m]))` |
 | Duplicates / illegal transitions / reconciles abandoned | `sum(increase(rote_<name>_total[$__range]))`; the first two must read 0 |
-| Breaker state | `rote_breaker_state` ("no breakers yet") |
+| Breaker opens (in range) | `sum(increase(rote_breaker_opens_total[$__range])) or vector(0)` |
+| Breaker state | `rote_breaker_state`, a state timeline per (capability, bank): closed, half-open, open |
+| Breaker: consecutive failures and rolling confidence | `rote_breaker_consecutive_failures` and `rote_breaker_rolling_confidence`, with 5 and 0.8 drawn as thresholds |
+| Jobs held by an open breaker | `rote_breaker_held_jobs` |
 | Telemetry drops and errors | `sum by (kind) (increase(rote_telemetry_errors_total[5m]))` |
 | Retries, browser contexts | `rote_job_retries_total`, `rote_screenshot_retries_total`, `rote_browser_contexts_in_use` |
 

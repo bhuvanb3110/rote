@@ -22,6 +22,14 @@
 //   ROTE_RECONCILE_MARGIN_SECONDS     [25]   a job that succeeded after a resubmit is re-read in the bank's
 //                                    history lease + settle + this after it succeeded (30 + 5 + 25 = 60 s;
 //                                    the reconcile pass, D50)
+//   ROTE_BREAKER             [on]     circuit breaker per (capability, tenant) (Step 14, D74-D76); "off" records
+//                                    no signals (the demo's counterfactual only)
+//   ROTE_BREAKER_FAILURES    [5]      consecutive failures that open it
+//   ROTE_BREAKER_COOLDOWN_SECONDS [60] open this long before one probe job is let through
+//   ROTE_BREAKER_WINDOW      [10]     the rolling confidence covers the last this-many successful runs
+//   ROTE_BREAKER_MIN_SAMPLES [5]      runs in the window before low confidence can open it
+//   ROTE_BREAKER_CONFIDENCE_THRESHOLD [0.8]  mean confidence below this opens it
+//                                    (a value that does not parse, or is out of range, refuses the start)
 //   ROTE_SHUTDOWN_GRACE_MS   [30000]
 //   ROTE_EVIDENCE_DIR        [<tmpdir>/rote-worker-evidence]  never the repo's evidence/
 //   ROTE_BANK_FORWARD        [unset]  e.g. bank:4100 -> forward 127.0.0.1:4100 there
@@ -58,6 +66,7 @@ import { createTelemetry, forwardingMetrics, startMetricsServer, telemetrySettin
 import { DEFAULT_VERIFY_SETTLE_MS, runVerifyPhase, type VerifyContext } from "./verify.js";
 import { runReconcilePhase } from "./reconcile.js";
 import { DEFAULT_DEFER_CONFIG, DEFAULT_RECONCILE_MARGIN_SECONDS, reconcileDueSeconds, type DeferConfig } from "../fleet/stateMachine.js";
+import { breakerConfigFromEnv } from "../fleet/breaker.js";
 
 const log = pino({ base: { service: "worker" } });
 
@@ -105,6 +114,8 @@ async function main(): Promise<void> {
   const reconcileDue = reconcileDueSeconds(leaseSeconds, settleMs, reconcileMarginSeconds);
   const evidenceBaseDir = process.env.ROTE_EVIDENCE_DIR || path.join(os.tmpdir(), "rote-worker-evidence");
   const healthFile = process.env.ROTE_HEALTH_FILE;
+  // Step 14: the circuit breaker's settings; a bad value refuses the start (throws), never a silent default.
+  const breaker = breakerConfigFromEnv(process.env);
   const dbUrl = databaseUrlFromEnv();
 
   // Telemetry (Day 3): built before anything else can fail, so even a startup failure is a normal exit. Nothing
@@ -184,7 +195,7 @@ async function main(): Promise<void> {
     );
   }
   log.info(
-    { workerId, playwrightVersion, leaseSeconds, heartbeatSeconds, shutdownGraceMs, settleMs, defer, reconcileDueSeconds: reconcileDue, evidenceBaseDir, db: redactDatabaseUrl(dbUrl), tenants },
+    { workerId, playwrightVersion, leaseSeconds, heartbeatSeconds, shutdownGraceMs, settleMs, defer, reconcileDueSeconds: reconcileDue, breaker: breaker ?? "off", evidenceBaseDir, db: redactDatabaseUrl(dbUrl), tenants },
     "worker: ready",
   );
 
@@ -221,6 +232,8 @@ async function main(): Promise<void> {
     metrics,
     telemetry,
     reconcileDueSeconds: reconcileDue,
+    // Step 14: every recorded completion also records the run's breaker signal (null: ROTE_BREAKER=off).
+    breaker,
     runJob: (job, options) => runJob({ credentials, evidenceBaseDir, fault, telemetry }, job, options),
     // Step 9: a job that may have committed is verified in the bank's history (T5/T6.4-T6.7 -> T7/T8).
     verify: (claim, controller, hardSignal) => runVerifyPhase(verifyCtx, claim, controller, hardSignal),
@@ -230,7 +243,8 @@ async function main(): Promise<void> {
     // Seam 4: every loop iteration recovers up to 10 expired leases before it dequeues (T6, D38); a
     // claim to verify (T6.4/T6.5/T6.7) is the iteration's work; otherwise at most one due reconcile is
     // (R1, D50). T6.2 marks a resubmitted job it fails for the reconcile pass (D55).
-    beforeDequeue: createRecoverySweep({ pool, workerId, leaseSeconds, log, fault, reconcile: true, reconcileDueSeconds: reconcileDue, metrics, telemetry }),
+    // Step 14: the same sweep reopens a breaker whose probe ended without its own completion (probe_lost).
+    beforeDequeue: createRecoverySweep({ pool, workerId, leaseSeconds, log, fault, reconcile: true, reconcileDueSeconds: reconcileDue, metrics, telemetry, breaker }),
     onTick: healthFile
       ? () => {
           writeFile(healthFile, new Date().toISOString()).catch(() => undefined);

@@ -58,7 +58,7 @@ async function main(): Promise<void> {
   const pool = createPool({ connectionString: dbUrl, max: 4 });
   log(`database: ${redactDatabaseUrl(dbUrl)}`);
   // The dev database's queue tables are emptied so this run's jobs are the only jobs (tenants kept).
-  await pool.query("TRUNCATE jobs, job_attempts, breakers RESTART IDENTITY CASCADE");
+  await pool.query("TRUNCATE jobs, job_attempts, breakers, breaker_events RESTART IDENTITY CASCADE");
   const reset = await fetch(`${BANK}/control/ledger/reset`);
   if (!reset.ok) throw new Error(`ledger reset -> HTTP ${reset.status}`);
   const ledgerBefore = await fetchLedger(BANK);

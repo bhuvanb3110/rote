@@ -80,9 +80,13 @@ describe("member-lookup replays against multiple tenants without being re-record
     }
   }, 30000);
 
+  // The two "with override" tests below show the FALLBACK path: an override whose top-ranked strategy does not resolve,
+  // so a later one does and replay logs drift. Step 14 (reviewer decision 1, D77) reranked the committed overrides so
+  // the strategy that resolves comes first (their runs now score confidence 1, tenantConfidence.test.ts); these tests
+  // keep the override as first written, as a fixture (src/tenant/fixtures/*.fallback-ranked.json).
   it("tenant B, with override: the SAME base capability succeeds against /tenant-b/, same balance, and logs drift for the overridden controls", async () => {
     const override = deserializeTenantOverride(
-      await loadJson("../../overrides/member-lookup.tenant-b.json"),
+      await loadJson("./fixtures/member-lookup.tenant-b.fallback-ranked.json"),
     );
     const effective = applyTenantOverride(capability, override);
 
@@ -134,7 +138,7 @@ describe("member-lookup replays against multiple tenants without being re-record
 
   it("tenant C (hostile DOM), with override: the SAME base capability still succeeds -- no ARIA roles, no <label for>, no table for the balance -- and every overridden control logs drift", async () => {
     const override = deserializeTenantOverride(
-      await loadJson("../../overrides/member-lookup.tenant-c.json"),
+      await loadJson("./fixtures/member-lookup.tenant-c.fallback-ranked.json"),
     );
     const effective = applyTenantOverride(capability, override);
 

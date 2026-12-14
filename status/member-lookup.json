@@ -2,13 +2,13 @@
   "capabilityId": "member-lookup",
   "approvalStatus": "approved",
   "history": [],
-  "approvedAt": "2026-09-03T20:53:01.785Z",
-  "approvedReason": "Grandfathered: pre-existing artifact committed before the confidence/approval gate, with verified evidence runs already committed under evidence/ (replay-success, replay-business-outcome, replay-tenant-b, replay-hostile-tenant).",
+  "approvedAt": "2026-12-12T18:52:26.696Z",
+  "approvedReason": "Re-approved for 1.0.0 (supersedes the grandfathered approval of 2026-09-03): tenant-b override reranked (step-05, step-06; confidence 0.667 -> 1) and tenant-c override reranked (6 steps; confidence 0 -> 1). Step 14 (reviewer decision 1, D77): the base artifact is unchanged (same version and digest); this re-approval covers its reranked tenant override(s), bound by digest (D30). Each reranked step moves the strategy that already resolved on that tenant to the front and keeps the others after it, so the same element is acted on and only the confidence changes. Basis for the overrides: evidence/step-14/tenant-confidence/after/ (pre-approval, unattended through invokeCapability on tenants a/b/c, ledger-checked by script, RESULT: PASS, every run confidence 1); before: evidence/step-14/tenant-confidence/before/check.txt.",
   "approvedVersion": "1.0.0",
   "approvedDigest": "a827770c59486fa19fe971a40b06850cd27e5d856ac242a8b069c370c22fb680",
   "approvedOverrideDigests": {
     "tenant-a": "92f37d17d878bce2504e5b89c507ed919b33580834e285c2546b2f6972bb8415",
-    "tenant-b": "bdd67b245e645509db743094ab59c987b1fe0ad9afd48625fe570529eb5e9086",
-    "tenant-c": "1307c4cb417dbc94c7052fc98dad867fa8d873d5a3ff4491955c00795864cc86"
+    "tenant-b": "864c4cc7bbc3a8c4feca9d103661d7635bdfc459454071a4a3f02e0ded7e0a08",
+    "tenant-c": "840e8c6796007086837409d1bd8a7facc94ffeeb63d02b0505d30c8595ce4841"
   }
 }

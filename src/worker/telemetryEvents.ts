@@ -14,12 +14,14 @@
 // Step 13b (docs/plans/step-13b.md, D68, D69): the job's spans, one trace per job across attempts and workers.
 //   AttemptSpans    job.dequeue, browser.acquire, commit.intent, job.complete (T4) under job.attempt, then job.attempt
 //                   itself: its deterministic id when THIS worker's T4 / T5 closed the attempt row, a fresh id otherwise
+//                   (Step 14: job.dequeue carries a probe claim, job.attempt the breaker transition its write caused)
 //   PhaseSpans      commit.verify / job.reconcile and their lookups, job.complete (T7): the same rule for the phase row
 //   recordRecoverySpans   job.recover, and for a death it closed: job.attempt.recovered or a synthesized commit.verify
 //   recordReconcileClaimSpans  a dead reconciler's job.reconcile, synthesized by the claim that closed it
 // Every span is emitted AFTER the write it describes committed, with explicit start / end times, by plain calls that
 // are never awaited; with traces off nothing here runs at all. Attributes pass names.ts's allowlist on top.
 import type { LookupReading, VerifyDecision } from "../fleet/stateMachine.js";
+import { describeTransition, type BreakerTransition } from "../fleet/breaker.js";
 import type { JobRow } from "../queue/index.js";
 import { attemptSpanId, idempotencyKeyDigest, jobTraceOf, phaseSpanId, recoveryKind, type JobTrace, type SpanAttributes, type SpanName, type Telemetry } from "../telemetry/index.js";
 import type { RecoveredJob } from "./recover.js";
@@ -132,22 +134,31 @@ export class AttemptSpans {
     this.trace = trace;
   }
 
-  private child(name: SpanName, start: number, attributes: SpanAttributes): void {
+  private child(name: SpanName, start: number, attributes: SpanAttributes, events?: string[]): void {
     const trace = this.trace;
     if (!trace) return;
-    safe(() => emit(this.telemetry, name, { trace, parentSpanId: trace.attemptSpanId, start, attributes }));
+    safe(() => emit(this.telemetry, name, { trace, parentSpanId: trace.attemptSpanId, start, attributes, events }));
   }
 
-  /** job.dequeue: from the dequeue call to now; queue_wait_ms from when the job was ready (not_before or its requeue). */
-  dequeued(readyAt: Date | undefined): void {
+  /**
+   * job.dequeue: from the dequeue call to now; queue_wait_ms from when the job was ready (not_before or its requeue).
+   * Step 14: `probe`, when this lease claimed the job as its breaker's probe (breaker_probe + a breaker.probe event).
+   */
+  dequeued(readyAt: Date | undefined, probe?: BreakerTransition | null): void {
     const ready = time(readyAt);
-    this.child("job.dequeue", this.startedAt, {
-      job_id: this.job.id,
-      tenant: this.job.tenant_id,
-      capability_id: this.job.capability_id,
-      attempt: this.job.attempt,
-      ...(ready === undefined ? {} : { queue_wait_ms: Math.max(0, Date.now() - ready) }),
-    });
+    this.child(
+      "job.dequeue",
+      this.startedAt,
+      {
+        job_id: this.job.id,
+        tenant: this.job.tenant_id,
+        capability_id: this.job.capability_id,
+        attempt: this.job.attempt,
+        ...(ready === undefined ? {} : { queue_wait_ms: Math.max(0, Date.now() - ready) }),
+        ...(probe ? { breaker_probe: describeTransition(probe) } : {}),
+      },
+      probe ? ["breaker.probe"] : undefined,
+    );
   }
 
   /** browser.acquire: the worker's one browser (D13), relaunched if it had died. */
@@ -171,16 +182,27 @@ export class AttemptSpans {
     this.child("job.complete", Date.now(), { outcome: outcome ?? state, state, ...(confidence === undefined ? {} : { confidence }) });
   }
 
-  /** job.attempt with its deterministic id: THIS worker's T4 / T5 closed the attempt row. */
-  closed(outcome: string): void {
+  /**
+   * job.attempt with its deterministic id: THIS worker's T4 / T5 closed the attempt row. Step 14: `breaker`, when that
+   * same transaction moved the job's breaker (breaker_transition + breaker.opened / breaker.closed).
+   */
+  closed(outcome: string, breaker?: BreakerTransition | null): void {
     const trace = this.trace;
     if (!trace) return;
+    const events = breaker?.to === "open" ? ["breaker.opened"] : breaker?.to === "closed" ? ["breaker.closed"] : undefined;
     safe(() =>
       emit(this.telemetry, "job.attempt", {
         trace,
         spanId: trace.attemptSpanId,
         start: this.startedAt,
-        attributes: { attempt: this.job.attempt, worker_id: this.workerId, fencing_token: this.job.fencing_token, outcome },
+        attributes: {
+          attempt: this.job.attempt,
+          worker_id: this.workerId,
+          fencing_token: this.job.fencing_token,
+          outcome,
+          ...(breaker ? { breaker_transition: describeTransition(breaker) } : {}),
+        },
+        events,
       }),
     );
   }

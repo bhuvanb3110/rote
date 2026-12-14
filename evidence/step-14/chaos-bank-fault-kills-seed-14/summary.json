@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "completed": true,
+  "seed": 14,
+  "family": "bank-fault-kills",
+  "jobs": 100,
+  "workers": 4,
+  "durationMs": 150000,
+  "pauseMs": 45000,
+  "drainTimeoutMs": 600000,
+  "commit": "667d497",
+  "startedAt": "2026-12-13T23:59:00.322Z",
+  "wallMs": 251736,
+  "workMs": 223813,
+  "drainMs": 84420,
+  "drainTimedOut": false,
+  "kills": 16,
+  "restarts": 16,
+  "actionErrors": 0,
+  "pause": {
+    "replica": 2,
+    "fromMs": 52556,
+    "toMs": 97556
+  },
+  "bank": {
+    "outage": {
+      "fromMs": 32809,
+      "toMs": 62809
+    },
+    "slow": {
+      "fromMs": 79762,
+      "toMs": 139762,
+      "latencyMs": 2000
+    }
+  },
+  "bankControlsApplied": 4,
+  "oracle": {
+    "pass": true,
+    "counts": {
+      "ok": 100,
+      "DUPLICATE": 0,
+      "MISSING_COMMIT": 0,
+      "UNRECORDED_COMMIT": 0,
+      "MISMATCH": 0,
+      "LOST": 0,
+      "PENDING": 0,
+      "ORPHAN": 0
+    },
+    "ledgerRows": 100
+  },
+  "finals": {
+    "succeeded/success": 100
+  },
+  "needsHuman": [],
+  "failed": [],
+  "notSettled": 0,
+  "recoveries": {
+    "requeuedAfterCrash": 7,
+    "requeuedAfterFailure": 14,
+    "failedByRecovery": 0,
+    "claimedToVerify": 0,
+    "reclaimedVerify": 2,
+    "resumedVerify": 6,
+    "escalatedByRecovery": 0,
+    "ownVerify": 2,
+    "already_done": 0,
+    "resubmitted": 2,
+    "exhausted": 0,
+    "not_committed_final": 0,
+    "deferred": 6,
+    "escalated": 0,
+    "reconciled": 2,
+    "duplicate_suspected": 0,
+    "unrecorded_commit_suspected": 0,
+    "reconcile_unreadable": 0,
+    "reconcile_deferred": 0
+  },
+  "crashBudget": {
+    "jobsWithCrashes": 6,
+    "totalCrashes": 9,
+    "maxCrashesOnOneJob": 2,
+    "jobsLeasedPastMaxAttempts": 2,
+    "crashLimit": 0
+  },
+  "escalatedByCrashCapAttributed": [],
+  "reconcileAbandoned": [],
+  "breaker": {
+    "opens": 3,
+    "events": [
+      {
+        "at": "2026-12-13T23:59:55.640Z",
+        "capability": "transfer",
+        "tenant": "tenant-c",
+        "from": "closed",
+        "to": "open",
+        "reason": "consecutive_failures",
+        "jobId": "54f638d6-4e3d-4818-9294-4b0b11ced594",
+        "workerId": "cfab60f8a8f5-7-b12b"
+      },
+      {
+        "at": "2026-12-13T23:59:57.310Z",
+        "capability": "transfer",
+        "tenant": "tenant-b",
+        "from": "closed",
+        "to": "open",
+        "reason": "consecutive_failures",
+        "jobId": "2621d939-f665-4676-8914-f236c56168a6",
+        "workerId": "86ee82527b5c-7-58b0"
+      },
+      {
+        "at": "2026-12-14T00:00:01.941Z",
+        "capability": "transfer",
+        "tenant": "tenant-a",
+        "from": "closed",
+        "to": "open",
+        "reason": "consecutive_failures",
+        "jobId": "16b4d960-e12b-4268-82c4-019dfeb0eb9f",
+        "workerId": "8d42eb23da10-7-bd4b"
+      },
+      {
+        "at": "2026-12-14T00:00:56.429Z",
+        "capability": "transfer",
+        "tenant": "tenant-c",
+        "from": "open",
+        "to": "half_open",
+        "reason": "cooldown_elapsed",
+        "jobId": "d779e9a4-32d4-4ad3-9ac3-12b62d305806",
+        "workerId": "86ee82527b5c-7-1601"
+      },
+      {
+        "at": "2026-12-14T00:00:57.776Z",
+        "capability": "transfer",
+        "tenant": "tenant-b",
+        "from": "open",
+        "to": "half_open",
+        "reason": "cooldown_elapsed",
+        "jobId": "718d815c-f6c6-4629-91b3-e9dc0c7cd56e",
+        "workerId": "8d42eb23da10-7-bd4b"
+      },
+      {
+        "at": "2026-12-14T00:01:05.375Z",
+        "capability": "transfer",
+        "tenant": "tenant-a",
+        "from": "open",
+        "to": "half_open",
+        "reason": "cooldown_elapsed",
+        "jobId": "19fbf600-0aea-410d-8bd3-3fe5a1dcef63",
+        "workerId": "86ee82527b5c-7-a3cd"
+      },
+      {
+        "at": "2026-12-14T00:01:13.327Z",
+        "capability": "transfer",
+        "tenant": "tenant-b",
+        "from": "half_open",
+        "to": "closed",
+        "reason": "probe_succeeded",
+        "jobId": "718d815c-f6c6-4629-91b3-e9dc0c7cd56e",
+        "workerId": "8d42eb23da10-7-bd4b"
+      },
+      {
+        "at": "2026-12-14T00:01:41.737Z",
+        "capability": "transfer",
+        "tenant": "tenant-a",
+        "from": "half_open",
+        "to": "closed",
+        "reason": "probe_succeeded",
+        "jobId": "19fbf600-0aea-410d-8bd3-3fe5a1dcef63",
+        "workerId": "86ee82527b5c-7-fcd9"
+      },
+      {
+        "at": "2026-12-14T00:01:59.439Z",
+        "capability": "transfer",
+        "tenant": "tenant-c",
+        "from": "half_open",
+        "to": "closed",
+        "reason": "probe_succeeded",
+        "jobId": "d779e9a4-32d4-4ad3-9ac3-12b62d305806",
+        "workerId": "a4e92d3ab077-7-2923"
+      }
+    ],
+    "final": {
+      "transfer/tenant-a": "closed",
+      "transfer/tenant-b": "closed",
+      "transfer/tenant-c": "closed"
+    }
+  },
+  "workerProtections": {
+    "heartbeatLeaseLost": 0,
+    "fencedCommitIntent": 0,
+    "completionFencedOut": 0,
+    "runAbortedOnLostLease": 0,
+    "verifyPhaseAborted": 0,
+    "verifyDecisionFencedOut": 0,
+    "reconcileDecisionFencedOut": 0,
+    "duplicatesDetected": 0,
+    "unrecordedCommitsDetected": 0,
+    "reconcileAbandoned": 0
+  },
+  "leaks": [],
+  "oom": [],
+  "problems": [],
+  "pass": true
+}

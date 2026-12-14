@@ -1,0 +1,180 @@
+[
+  {
+    "id": 1,
+    "job_id": "780bda7b-b7dd-4b5d-b262-2a2cca3a76da",
+    "fencing_token": 2,
+    "worker_id": "8d42eb23da10-7-bd4b",
+    "reason": "commit_uncertain",
+    "prior_status": "failure",
+    "started_at": "2026-12-13T23:59:53.459Z",
+    "ended_at": "2026-12-13T23:59:54.014Z",
+    "lookups": [
+      null
+    ],
+    "decision": "deferred",
+    "error": "verify deferred 5 s (deferral 1; the bank is unavailable): the bank is unavailable (BANK_UNAVAILABLE: The bank answered with its 503 \"System unavailable\" page: nothing could be read; try again later.)"
+  },
+  {
+    "id": 2,
+    "job_id": "780bda7b-b7dd-4b5d-b262-2a2cca3a76da",
+    "fencing_token": 4,
+    "worker_id": "8d42eb23da10-7-bd4b",
+    "reason": "resumed",
+    "prior_status": "failure",
+    "started_at": "2026-12-13T23:59:59.228Z",
+    "ended_at": "2026-12-13T23:59:59.619Z",
+    "lookups": [
+      null
+    ],
+    "decision": "deferred",
+    "error": "verify deferred 10 s (deferral 2; the bank is unavailable): the bank is unavailable (BANK_UNAVAILABLE: The bank answered with its 503 \"System unavailable\" page: nothing could be read; try again later.)"
+  },
+  {
+    "id": 3,
+    "job_id": "671a5986-1933-4b22-85f3-cc5d04c8178d",
+    "fencing_token": 2,
+    "worker_id": "a4e92d3ab077-7-9498",
+    "reason": "commit_uncertain",
+    "prior_status": "failure",
+    "started_at": "2026-12-14T00:00:03.455Z",
+    "ended_at": "2026-12-14T00:00:03.849Z",
+    "lookups": [
+      null
+    ],
+    "decision": "deferred",
+    "error": "verify deferred 5 s (deferral 1; the bank is unavailable): the bank is unavailable (BANK_UNAVAILABLE: The bank answered with its 503 \"System unavailable\" page: nothing could be read; try again later.)"
+  },
+  {
+    "id": 4,
+    "job_id": "671a5986-1933-4b22-85f3-cc5d04c8178d",
+    "fencing_token": 4,
+    "worker_id": "cfab60f8a8f5-7-b12b",
+    "reason": "resumed",
+    "prior_status": "failure",
+    "started_at": "2026-12-14T00:00:08.960Z",
+    "ended_at": "2026-12-14T00:00:09.359Z",
+    "lookups": [
+      null
+    ],
+    "decision": "deferred",
+    "error": "verify deferred 10 s (deferral 2; the bank is unavailable): the bank is unavailable (BANK_UNAVAILABLE: The bank answered with its 503 \"System unavailable\" page: nothing could be read; try again later.)"
+  },
+  {
+    "id": 5,
+    "job_id": "780bda7b-b7dd-4b5d-b262-2a2cca3a76da",
+    "fencing_token": 6,
+    "worker_id": "cfab60f8a8f5-7-b12b",
+    "reason": "resumed",
+    "prior_status": "failure",
+    "started_at": "2026-12-14T00:00:09.824Z",
+    "ended_at": "2026-12-14T00:00:10.257Z",
+    "lookups": [
+      null
+    ],
+    "decision": "deferred",
+    "error": "verify deferred 20 s (deferral 3; the bank is unavailable): the bank is unavailable (BANK_UNAVAILABLE: The bank answered with its 503 \"System unavailable\" page: nothing could be read; try again later.)"
+  },
+  {
+    "id": 6,
+    "job_id": "671a5986-1933-4b22-85f3-cc5d04c8178d",
+    "fencing_token": 6,
+    "worker_id": "cfab60f8a8f5-7-c961",
+    "reason": "resumed",
+    "prior_status": "failure",
+    "started_at": "2026-12-14T00:00:19.699Z",
+    "ended_at": "2026-12-14T00:00:20.159Z",
+    "lookups": [
+      null
+    ],
+    "decision": "deferred",
+    "error": "verify deferred 20 s (deferral 3; the bank is unavailable): the bank is unavailable (BANK_UNAVAILABLE: The bank answered with its 503 \"System unavailable\" page: nothing could be read; try again later.)"
+  },
+  {
+    "id": 7,
+    "job_id": "780bda7b-b7dd-4b5d-b262-2a2cca3a76da",
+    "fencing_token": 8,
+    "worker_id": "a4e92d3ab077-7-9498",
+    "reason": "resumed",
+    "prior_status": "failure",
+    "started_at": "2026-12-14T00:00:30.527Z",
+    "ended_at": "2026-12-14T00:01:00.697Z",
+    "lookups": null,
+    "decision": "crashed",
+    "error": "lease expired in verifying; recovered by a4e92d3ab077-7-3d88 (T6.5 verify)"
+  },
+  {
+    "id": 8,
+    "job_id": "671a5986-1933-4b22-85f3-cc5d04c8178d",
+    "fencing_token": 8,
+    "worker_id": "cfab60f8a8f5-7-81ef",
+    "reason": "resumed",
+    "prior_status": "failure",
+    "started_at": "2026-12-14T00:00:40.223Z",
+    "ended_at": "2026-12-14T00:01:07.993Z",
+    "lookups": [
+      0,
+      0
+    ],
+    "decision": "resubmitted",
+    "error": "verified not committed (lookups [0,0]): resubmitting as attempt 2/3"
+  },
+  {
+    "id": 9,
+    "job_id": "780bda7b-b7dd-4b5d-b262-2a2cca3a76da",
+    "fencing_token": 9,
+    "worker_id": "a4e92d3ab077-7-3d88",
+    "reason": "lease_expired_in_verifying",
+    "prior_status": "failure",
+    "started_at": "2026-12-14T00:01:00.697Z",
+    "ended_at": "2026-12-14T00:01:50.814Z",
+    "lookups": null,
+    "decision": "crashed",
+    "error": "lease expired in verifying; recovered by 8d42eb23da10-8-6cef (T6.5 verify)"
+  },
+  {
+    "id": 10,
+    "job_id": "780bda7b-b7dd-4b5d-b262-2a2cca3a76da",
+    "fencing_token": 10,
+    "worker_id": "8d42eb23da10-8-6cef",
+    "reason": "lease_expired_in_verifying",
+    "prior_status": "failure",
+    "started_at": "2026-12-14T00:01:50.814Z",
+    "ended_at": "2026-12-14T00:01:59.130Z",
+    "lookups": [
+      0,
+      0
+    ],
+    "decision": "resubmitted",
+    "error": "verified not committed (lookups [0,0]): resubmitting as attempt 2/3"
+  },
+  {
+    "id": 11,
+    "job_id": "671a5986-1933-4b22-85f3-cc5d04c8178d",
+    "fencing_token": 10,
+    "worker_id": "a4e92d3ab077-7-2923",
+    "reason": "reconcile",
+    "prior_status": null,
+    "started_at": "2026-12-14T00:02:29.161Z",
+    "ended_at": "2026-12-14T00:02:30.352Z",
+    "lookups": [
+      1
+    ],
+    "decision": "reconciled",
+    "error": null
+  },
+  {
+    "id": 12,
+    "job_id": "780bda7b-b7dd-4b5d-b262-2a2cca3a76da",
+    "fencing_token": 12,
+    "worker_id": "86ee82527b5c-7-fcd9",
+    "reason": "reconcile",
+    "prior_status": null,
+    "started_at": "2026-12-14T00:03:01.809Z",
+    "ended_at": "2026-12-14T00:03:03.117Z",
+    "lookups": [
+      1
+    ],
+    "decision": "reconciled",
+    "error": null
+  }
+]

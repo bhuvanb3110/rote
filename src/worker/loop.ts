@@ -23,7 +23,9 @@
 import type { Browser } from "playwright";
 import { dequeueWithInfo, type JobRow, type Pool } from "../queue/index.js";
 import { createBackoff, sleep } from "./backoff.js";
-import { completeJobWithRetry, markAttemptLeaseLost, retryTransient } from "./complete.js";
+import { completeJobWithRetry, markAttemptLeaseLost, retryTransient, type BreakerInput } from "./complete.js";
+import type { BreakerChange } from "../queue/index.js";
+import { breakerSignalFor, type BreakerConfig } from "../fleet/breaker.js";
 import { Heartbeat, validateLeaseTiming } from "./heartbeat.js";
 import { writeCommitIntent } from "./intent.js";
 import { FencingError, LeaseLostError } from "./leaseErrors.js";
@@ -127,6 +129,14 @@ export interface WorkerOptions {
    * Default: requeueBackoffSeconds(attempt, random): 10 s, 30 s, 90 s, capped at 120 s, jittered x [0.8, 1.2).
    */
   requeueBackoff?: (attempt: number) => number;
+  /**
+   * Step 14 (D76): the circuit-breaker settings (breakerConfigFromEnv). Set: every recorded T4 / T5 also records the
+   * run's breaker signal (breakerSignalFor) in the same transaction. Omitted or null (ROTE_BREAKER=off, and every
+   * existing caller): no signal is ever recorded; the dequeue still honours the table, which then stays empty.
+   */
+  breaker?: BreakerConfig | null;
+  /** Called with every breaker state change this worker caused (a probe claim, T4, T5): logs, telemetry, tests. */
+  onBreakerChange?: (change: BreakerChange) => void;
 }
 
 export type TickResult = "ran" | "idle" | "db-unavailable";
@@ -184,18 +194,39 @@ export class Worker {
       else await this.verifyPhase(claim);
       return "ran";
     }
-    let leased: { job: JobRow; readyAt: Date } | null;
+    let leased: { job: JobRow; readyAt: Date; probe: BreakerChange | null } | null;
     const dequeueStartedAt = Date.now();
     try {
-      leased = await dequeueWithInfo(this.options.pool, { workerId: this.options.workerId, leaseSeconds: this.options.leaseSeconds });
+      leased = await dequeueWithInfo(this.options.pool, {
+        workerId: this.options.workerId,
+        leaseSeconds: this.options.leaseSeconds,
+        ...(this.options.breaker ? { breakerConfig: this.options.breaker } : {}),
+      });
     } catch (err) {
       if (!isTransientDbError(err)) throw err;
       this.log.warn({ workerId: this.options.workerId, err: this.describe(err) }, "worker: Postgres unavailable during dequeue; backing off");
       return "db-unavailable";
     }
     if (!leased) return "idle";
-    await this.process(leased.job, { dequeueStartedAt, readyAt: leased.readyAt });
+    if (leased.probe) this.breakerChanged(leased.probe);
+    await this.process(leased.job, { dequeueStartedAt, readyAt: leased.readyAt, probe: leased.probe });
     return "ran";
+  }
+
+  private breakerChanged(change: BreakerChange | null | undefined): void {
+    if (!change) return;
+    const t = change.transition;
+    const fields = { workerId: this.options.workerId, capability: change.capabilityId, tenant: change.tenantId, jobId: change.jobId, from: t.from, to: t.to, reason: t.reason };
+    if (t.to === "open") this.log.warn(fields, `worker: breaker for ${change.capabilityId} at ${change.tenantId} OPEN (${t.reason}); its jobs are held`);
+    else this.log.info(fields, `worker: breaker for ${change.capabilityId} at ${change.tenantId} ${t.from} -> ${t.to} (${t.reason})`);
+    this.options.onBreakerChange?.(change);
+  }
+
+  /** The breaker input for T4 / T5: this run's signal, or undefined (breaker off, or the outcome is not a signal). */
+  private breakerInput(outcome: JobOutcome, confidence: number | undefined): BreakerInput | undefined {
+    if (!this.options.breaker) return undefined;
+    const signal = breakerSignalFor(outcome, confidence);
+    return signal ? { signal, config: this.options.breaker } : undefined;
   }
 
   /** Loops until stop(). Rejects only on a fatal (non-transient) error. */
@@ -221,7 +252,7 @@ export class Worker {
     return this.options.redact(err instanceof Error ? `${err.name}: ${err.message}` : String(err));
   }
 
-  private async process(job: JobRow, dequeued?: { dequeueStartedAt: number; readyAt: Date }): Promise<void> {
+  private async process(job: JobRow, dequeued?: { dequeueStartedAt: number; readyAt: Date; probe?: BreakerChange | null }): Promise<void> {
     const started = Date.now();
     const controller = new AbortController();
     this.current = { controller };
@@ -230,7 +261,7 @@ export class Worker {
     // Step 13b (D68): this attempt's spans, under its deterministic job.attempt id. Only ever called, never awaited.
     const telemetry = this.options.telemetry ?? NO_TELEMETRY;
     const spans = new AttemptSpans(telemetry, job, this.options.workerId, dequeued?.dequeueStartedAt ?? started);
-    if (dequeued) spans.dequeued(dequeued.readyAt);
+    if (dequeued) spans.dequeued(dequeued.readyAt, dequeued.probe?.transition);
     const fault = this.options.fault ?? NO_FAULT;
     fault.at("after-dequeue"); // lease taken, before any browser work
     const heartbeat =
@@ -331,9 +362,10 @@ export class Worker {
       // Replay already redacts its result; this is the belt to that braces (credential values only).
       const outcome: JobOutcome = { ...computed, result: computed.result && redactDeep(computed.result, this.options.redact) };
       fault.at("before-complete"); // outcome computed, completion transaction not started
+      const breaker = this.breakerInput(outcome, run.confidence);
       if (outcome.state === "verifying") {
         // The run may have committed: T5 moves the job into THIS worker's verify phase (never T4).
-        await this.completeIntoVerifyAndVerify(job, outcome, log, started, spans);
+        await this.completeIntoVerifyAndVerify(job, outcome, log, started, spans, breaker);
         return;
       }
       // A requeue backs off (D49): the next attempt waits on the database clock, so an outage does not
@@ -347,7 +379,15 @@ export class Worker {
           : null;
       const completion = await completeJobWithRetry(
         this.options.pool,
-        { jobId: job.id, fencingToken: job.fencing_token, workerId: this.options.workerId, outcome, requeueAfterSeconds, reconcileDueSeconds: this.options.reconcileDueSeconds },
+        {
+          jobId: job.id,
+          fencingToken: job.fencing_token,
+          workerId: this.options.workerId,
+          outcome,
+          requeueAfterSeconds,
+          reconcileDueSeconds: this.options.reconcileDueSeconds,
+          ...(breaker ? { breaker } : {}),
+        },
         {
           signal: this.hard.signal,
           random: this.options.random,
@@ -355,7 +395,10 @@ export class Worker {
             this.log.warn({ ...log, err: this.describe(err), retry: n }, "worker: Postgres unavailable while recording; outcome held in memory, retrying"),
         },
       );
-      if (completion?.recorded) fault.at("after-complete"); // the completion transaction committed
+      if (completion?.recorded) {
+        fault.at("after-complete"); // the completion transaction committed
+        this.breakerChanged(completion.breaker);
+      }
       const recorded = completion === null ? null : completion.recorded;
       const fencedOut = completion && !completion.recorded ? completion.reason : undefined;
       const fields = {
@@ -373,8 +416,8 @@ export class Worker {
           recordTerminal(telemetry, outcome.outcome, outcome.state, job.created_at);
           spans.completed(outcome.outcome, outcome.state);
         }
-        // T4 closed the attempt row: the attempt's span with its deterministic id (D68).
-        spans.closed(outcome.outcome ?? outcome.state);
+        // T4 closed the attempt row: the attempt's span with its deterministic id (D68), and the breaker move it made.
+        spans.closed(outcome.outcome ?? outcome.state, completion?.recorded ? completion.breaker?.transition : null);
       } else if (completion && !completion.recorded && completion.reason === "illegal_transition") spans.notClosed("illegal_transition");
       else spans.notClosed(recorded === false ? "lease_lost" : "not_recorded");
       if (recorded === true) this.log.info(fields, requeueAfterSeconds === null ? "worker: job recorded" : `worker: requeued; retry in ${requeueAfterSeconds} s (backoff)`);
@@ -400,6 +443,7 @@ export class Worker {
     log: Record<string, unknown>,
     started: number,
     spans: AttemptSpans,
+    breaker: BreakerInput | undefined,
   ): Promise<void> {
     const fault = this.options.fault ?? NO_FAULT;
     const moved = await retryTransient(
@@ -410,6 +454,7 @@ export class Worker {
           workerId: this.options.workerId,
           leaseSeconds: this.options.leaseSeconds,
           outcome,
+          ...(breaker ? { breaker } : {}),
         }),
       {
         signal: this.hard.signal,
@@ -418,7 +463,10 @@ export class Worker {
           this.log.warn({ ...log, err: this.describe(err), retry: n }, "worker: Postgres unavailable while moving the job into verify; retrying"),
       },
     );
-    if (moved?.recorded) fault.at("after-complete"); // T5 committed
+    if (moved?.recorded) {
+      fault.at("after-complete"); // T5 committed
+      this.breakerChanged(moved.breaker);
+    }
     const recorded = moved === null ? null : moved.recorded;
     const fencedOut = moved && !moved.recorded ? moved.reason : undefined;
     const fields = { ...log, state: outcome.state, outcome: outcome.outcome, error: outcome.error, recorded, ms: Date.now() - started };
@@ -429,7 +477,7 @@ export class Worker {
     } else if (recorded === false) this.log.warn(fields, "worker: lease lost; the job was not moved into verify (recovery verifies it)");
     else this.log.error(fields, "worker: stopped before T5 could be recorded; the job is recovered after its lease expires");
     // T5 closed the attempt row: the attempt's span with its deterministic id; otherwise recovery closes it (D68).
-    if (moved?.recorded) spans.closed(outcome.outcome ?? "commit_uncertain");
+    if (moved?.recorded) spans.closed(outcome.outcome ?? "commit_uncertain", moved.breaker?.transition);
     else spans.notClosed(moved && !moved.recorded && moved.reason === "illegal_transition" ? "illegal_transition" : recorded === false ? "lease_lost" : "not_recorded");
     this.options.onJobDone?.({ job, outcome, recorded, fencedOut, durationMs: Date.now() - started });
     if (!moved?.recorded) return;

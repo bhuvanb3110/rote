@@ -78,6 +78,8 @@ services:
       # Step 13b (D68): the API's job.enqueue span is each job's trace root. Jaeger is the `jaeger` service below (13c);
       # with it stopped or absent: one rate-limited "telemetry: degraded" warning, nothing else.
       OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      # Step 14: rote_breaker_rolling_confidence is absent below this many runs, as in the workers.
+      ROTE_BREAKER_MIN_SAMPLES: ${ROTE_BREAKER_MIN_SAMPLES:-5}
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -126,6 +128,14 @@ services:
       ROTE_METRICS_HOST: 0.0.0.0
       OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
       OTEL_SERVICE_NAME: rote-worker
+      # Step 14 (D74-D76): the circuit breaker, one per (capability, tenant); the defaults are the reviewer's.
+      # ROTE_BREAKER=off only for breaker-demo's counterfactual. A bad value refuses the worker's start.
+      ROTE_BREAKER: ${ROTE_BREAKER:-on}
+      ROTE_BREAKER_FAILURES: ${ROTE_BREAKER_FAILURES:-5}
+      ROTE_BREAKER_COOLDOWN_SECONDS: ${ROTE_BREAKER_COOLDOWN_SECONDS:-60}
+      ROTE_BREAKER_WINDOW: ${ROTE_BREAKER_WINDOW:-10}
+      ROTE_BREAKER_MIN_SAMPLES: ${ROTE_BREAKER_MIN_SAMPLES:-5}
+      ROTE_BREAKER_CONFIDENCE_THRESHOLD: ${ROTE_BREAKER_CONFIDENCE_THRESHOLD:-0.8}
     volumes:
       - worker-evidence:/evidence
     depends_on:

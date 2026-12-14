@@ -35,12 +35,14 @@ npm run db:migrate                # apply db/migrations to the dev database (ROT
 
 - **Isolation.** The tests use a separate `rote_test` database, created on demand, with one schema per test file.
   They never touch the dev `rote` database. `docker compose down -v` deletes the data volume.
-- **Three vitest projects.** `unit-db` holds every file that does not launch Chromium and runs fully parallel. Then
+- **Four vitest projects.** `unit-db` holds every file that does not launch Chromium and runs fully parallel. Then
   `browser` and `slow` (the integration files that mostly wait: leases, a slow bank, a 30 s outage, worker child
   processes) share one pool of at most 3 files, in one longest-first queue (`vitest.browser-files.ts`,
   `vitest.sequencer.ts`; a guard test keeps the file lists complete). More parallel Chromium instances on one
-  laptop caused resource errors.
-- **Never run the suite while the 4-worker fleet is up** on an 8 GB machine. `crashSubmit.db.test.ts` binds the mock
+  laptop caused resource errors. Last, `bank-port` runs the files that start the mock bank on the fixed :4100
+  (`crashSubmit.db.test.ts`, `breakerProbe.db.test.ts`) one at a time, because only one process can hold the port.
+  The guard test fails if a file that starts the bank on :4100 is anywhere else.
+- **Never run the suite while the 4-worker fleet is up** on an 8 GB machine. The `bank-port` files bind the mock
   bank's port :4100, so the Compose bank must be stopped too.
 - **A flaky test is rerun to confirm and reported, never hidden.**
 
@@ -102,6 +104,14 @@ an in-flight job gets 30 s, then is aborted and recorded. The async API is descr
 | `ROTE_VERIFY_DEFER_BUDGET_SECONDS` | 600 | How long a verify may defer before it escalates as `verify_unavailable` |
 | `ROTE_RECONCILE_MARGIN_SECONDS` | 25 | Added to lease + settle: the reconcile runs 60 s after the job ends |
 | `ROTE_SHUTDOWN_GRACE_MS` | 30000 | The in-flight job's grace on `docker compose stop` |
+| `ROTE_BREAKER_FAILURES` | 5 | Consecutive failures of one (capability, bank) that open its circuit breaker |
+| `ROTE_BREAKER_COOLDOWN_SECONDS` | 60 | How long an open breaker holds its jobs before one probe may run |
+| `ROTE_BREAKER_WINDOW`, `ROTE_BREAKER_MIN_SAMPLES` | 10, 5 | The rolling confidence: the last N successful runs, and how many it needs before it can open the breaker |
+| `ROTE_BREAKER_CONFIDENCE_THRESHOLD` | 0.8 | The rolling confidence below which the breaker opens; the same bar as auto-promotion |
+| `ROTE_BREAKER` | on | `off` records no breaker signals (the demo's counterfactual only) |
+
+A breaker setting that does not parse, or is out of range, stops the worker at start. The API reads
+`ROTE_BREAKER_MIN_SAMPLES` for its rolling-confidence gauge and only warns on a bad value.
 
 ## The judges
 
@@ -114,6 +124,7 @@ npm run chaos-seeds -- --seeds 20 --jobs 500 --out <dir>
 npm run crash-matrix -- --lease-seconds 30 --heartbeat-seconds 10 --expect step-10 --out <dir>
 npm run verify-scenarios -- --family lag|outage       # verify against a lagging history / a 30 s bank outage
 npm run mutation-check -- --out <dir>
+npm run breaker-demo -- --mode hard|drift [--no-breaker] [--screenshot] --out <dir>
 ```
 
 - **Chaos** ([`scripts/chaos.ts`](../scripts/chaos.ts)) builds and starts the stack, resets the queue and the bank's
@@ -142,6 +153,19 @@ npm run mutation-check -- --out <dir>
   `scripts/mutations/`, runs its tests, expects them red, reverts, and checks the tree is exactly as before. A patch
   that no longer applies fails the check, so the mutants cannot rot. Never run it with uncommitted changes in the
   mutated files.
+- **Chaos and the circuit breaker.** The standard family fails on any breaker open: kills and freezes are never a
+  signal about the capability. The bank-fault families require the outage to open a breaker, and every breaker that
+  opened to go open, half-open, closed and end closed. `summary.json` lists every breaker event.
+- **The breaker demo** ([`scripts/breaker-demo.ts`](../scripts/breaker-demo.ts)) runs 4 workers on 200 transfers and
+  40 member lookups across the three banks, and breaks one bank's transfer page 20 s in: `hard` renames the Transfer
+  button (replay fails before Submit), `drift` serves the hostile markup (transfers succeed at confidence 0.5). The
+  break stays on until one probe has failed, then goes off. A pure judge
+  ([`src/chaos/breakerJudge.ts`](../src/chaos/breakerJudge.ts)) checks that the breaker opened within K + (cap − 1)
+  failures, that only probes ran while it was open, that the other banks kept completing, that it closed after the
+  break, the oracle, 0 failed transfers, and the per-bank cap. `--no-breaker` is the counterfactual (`ROTE_BREAKER=off`,
+  the break held for `--break-for`, 90 s by default), judged only on the oracle and the cap. `--screenshot` brings up
+  the observability stack and captures the dashboard while the breaker is open. About 6 minutes; the stack is stopped
+  at the end.
 
 ## Operating jobs
 
@@ -153,6 +177,12 @@ npm run mutation-check -- --out <dir>
 - **`npm run reconcile -- --since 24h`** is the end-of-day batch: it re-reads every job in the window whose
   reconcile was due, whatever the automatic pass did, abandoned reconciles included.
 - **`npm run oracle`** judges any set of jobs against the ledger (`--job-ids <file>` for a subset).
+- **`npm run breaker -- status [--json]`** lists every circuit breaker: its state, consecutive failures, rolling
+  confidence, the jobs it holds and the cooldown left. It exits 1 when any breaker is not closed, so it can gate a
+  script.
+- **`npm run breaker -- close <capability> --tenant <id> --reason <text>`** closes one breaker by hand, after the page
+  is fixed and before its cooldown would let a probe through. The reason is required and stored with the event;
+  `--by` records who asked. If a probe is still running, its result later counts as an ordinary signal.
 
 ## Observability
 
@@ -160,7 +190,7 @@ npm run mutation-check -- --out <dir>
 
 | Tool | URL | What it shows |
 | --- | --- | --- |
-| Grafana | <http://127.0.0.1:3000> | The "rote fleet" dashboard is the home page, with no login: jobs per minute, latency, queue depth per bank, workers alive, recoveries, the crash budget, the must-be-zero counters, telemetry's own drops |
+| Grafana | <http://127.0.0.1:3000> | The "rote fleet" dashboard is the home page, with no login: jobs per minute, latency, queue depth per bank, workers alive, recoveries, the crash budget, the must-be-zero counters, telemetry's own drops, and each circuit breaker's state, failures, rolling confidence and held jobs |
 | Jaeger | <http://127.0.0.1:16686> | One trace per job: search service `rote-api`, or open `/trace/<jobs.trace_id>` |
 | Prometheus | <http://127.0.0.1:9090> | The raw series and the `rote_workers_alive` recording rule; every worker and the API scraped every 5 s |
 

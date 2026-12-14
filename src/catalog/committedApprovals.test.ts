@@ -66,6 +66,13 @@ describe("committed approvals (status/) match the committed artifacts (artifacts
     expect(status.approvedReason).toMatch(/evidence\/transfer-history-lookup-1\.2\.0\//);
   });
 
+  it("Step 14 (D77): the reranked tenant overrides were re-approved on the tenant-confidence evidence", async () => {
+    for (const id of ["transfer", "transfer-history-lookup", "member-lookup"]) {
+      const status = await readCapabilityStatus(id);
+      expect(status.approvedReason, id).toMatch(/evidence\/step-14\/tenant-confidence\/after\//);
+    }
+  });
+
   it("the committed overrides are the ones the fleet runs: transfer and the lookup on tenants a/b/c", async () => {
     for (const id of ["transfer", "transfer-history-lookup", "member-lookup"]) {
       expect(Object.keys(await tenantOverrideDigests(id, DEFAULT_OVERRIDES_DIR))).toEqual(["tenant-a", "tenant-b", "tenant-c"]);

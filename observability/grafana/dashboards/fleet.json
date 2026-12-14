@@ -1,7 +1,7 @@
 {
   "uid": "rote-fleet",
   "title": "rote fleet",
-  "description": "The fleet during a run (docs/plans/step-13c.md section 3). For watching, not for evidence: a killed worker's counters die with it, so the numbers that prove anything come from the ledger oracle and the database (README, Fleet Day 3). Local demo only: anonymous read-only access.",
+  "description": "The fleet during a run (docs/plans/step-13c.md section 3). For watching, not for evidence: a killed worker's counters die with it, so the numbers that prove anything come from the ledger oracle and the database (docs/FLEET_DESIGN.md, \"Observability\"). Local demo only: anonymous read-only access.",
   "tags": [
     "rote",
     "fleet"
@@ -657,8 +657,8 @@
     {
       "id": 10,
       "type": "stat",
-      "title": "Breaker state",
-      "description": "rote_breaker_state{capability}: 0 closed, 1 half-open, 2 open, read by the API from the breakers table. Always closed until Day 4 builds the circuit breaker.",
+      "title": "Breaker opens (in range)",
+      "description": "increase(rote_breaker_opens_total) over the dashboard's range, summed over every (capability, tenant): how many times a circuit breaker opened. rote_breaker_opens_total is breakers.opened_count, read by the API from Postgres. 0 in a healthy fleet.",
       "datasource": {
         "type": "prometheus",
         "uid": "rote-prometheus"
@@ -676,8 +676,8 @@
             "type": "prometheus",
             "uid": "rote-prometheus"
           },
-          "expr": "rote_breaker_state",
-          "legendFormat": "{{capability}}",
+          "expr": "sum(increase(rote_breaker_opens_total[$__range])) or vector(0)",
+          "legendFormat": "opens",
           "range": false,
           "instant": true,
           "editorMode": "code"
@@ -702,29 +702,7 @@
                 "value": 1
               }
             ]
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "closed",
-                  "index": 0
-                },
-                "1": {
-                  "text": "half-open",
-                  "index": 1,
-                  "color": "orange"
-                },
-                "2": {
-                  "text": "open",
-                  "index": 2,
-                  "color": "red"
-                }
-              }
-            }
-          ],
-          "noValue": "no breakers yet (Day 4)"
+          }
         },
         "overrides": []
       },
@@ -738,7 +716,7 @@
         },
         "colorMode": "background",
         "graphMode": "none",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "justifyMode": "center",
         "orientation": "auto",
         "wideLayout": true,
@@ -909,6 +887,314 @@
           },
           "expr": "sum(rote_browser_contexts_in_use)",
           "legendFormat": "contexts",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "state-timeline",
+      "title": "Breaker state",
+      "description": "rote_breaker_state{capability, tenant}: one row per circuit breaker, one breaker per (capability, bank). Green closed, orange half-open (one probe job let through), red open (that capability's jobs at that bank are held, queued). Read by the API from the breakers table. A breaker appears once its first run is recorded.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rote-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "rote-prometheus"
+          },
+          "expr": "rote_breaker_state",
+          "legendFormat": "{{capability}} @ {{tenant}}",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "closed",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "half-open",
+                  "color": "orange",
+                  "index": 1
+                },
+                "2": {
+                  "text": "open",
+                  "color": "red",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "left",
+        "rowHeight": 0.9,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Breaker: consecutive failures and rolling confidence",
+      "description": "Per (capability, tenant). Left axis: rote_breaker_consecutive_failures; the breaker opens at ROTE_BREAKER_FAILURES (default 5, the dashed red line). Right axis: rote_breaker_rolling_confidence, the mean replay confidence over the last ROTE_BREAKER_WINDOW (10) runs, absent below ROTE_BREAKER_MIN_SAMPLES (5); below 0.8 (the dashed line) it opens.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rote-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 27,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "rote-prometheus"
+          },
+          "expr": "rote_breaker_consecutive_failures",
+          "legendFormat": "failures {{capability}} @ {{tenant}}",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "rote-prometheus"
+          },
+          "expr": "rote_breaker_rolling_confidence",
+          "legendFormat": "confidence {{capability}} @ {{tenant}}",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.lineInterpolation",
+                "value": "linear"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "transparent",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.8
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.thresholdsStyle",
+                "value": {
+                  "mode": "dashed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Jobs held by an open breaker",
+      "description": "rote_breaker_held_jobs{capability, tenant}: queued jobs an open (cooling) or half-open breaker is holding back. They stay queued, take no tenant slot, and run once it closes; the same capability at other banks, and other capabilities at this bank, keep running.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rote-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "rote-prometheus"
+          },
+          "expr": "rote_breaker_held_jobs",
+          "legendFormat": "{{capability}} @ {{tenant}}",
           "range": true,
           "instant": false,
           "editorMode": "code"

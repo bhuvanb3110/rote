@@ -1,0 +1,58 @@
+# tenant confidence (after), 2026-12-12T18:50:21.279Z; bank http://localhost:4100, ledger reset
+# mode: PRE-APPROVAL: approveUnattended on every run, a throwaway statusDir (the committed status/ is neither read by the gate nor written)
+# threshold: DEFAULT_CONFIDENCE_THRESHOLD = 0.8 (judged)
+# gate  member-lookup 1.0.0 / tenant-a: allowed=true -- Capability "member-lookup" is approved for unattended replay at version 1.0.0 (content digest matches). Tenant "tenant-a" override digest matches.
+# gate  member-lookup 1.0.0 / tenant-b: allowed=false -- Capability "member-lookup" 1.0.0: tenant override for "tenant-b" changed since approval; re-approve (see "catalog approve") before unattended replay for this tenant. Approved override digest bdd67b245e645509db743094ab59c987b1fe0ad9afd48625fe570529eb5e9086, override digest 864c4cc7bbc3a8c4feca9d103661d7635bdfc459454071a4a3f02e0ded7e0a08.
+# gate  member-lookup 1.0.0 / tenant-c: allowed=false -- Capability "member-lookup" 1.0.0: tenant override for "tenant-c" changed since approval; re-approve (see "catalog approve") before unattended replay for this tenant. Approved override digest 1307c4cb417dbc94c7052fc98dad867fa8d873d5a3ff4491955c00795864cc86, override digest 840e8c6796007086837409d1bd8a7facc94ffeeb63d02b0505d30c8595ce4841.
+# gate  transfer 1.1.0 / tenant-a: allowed=true -- Capability "transfer" is approved for unattended replay at version 1.1.0 (content digest matches). Tenant "tenant-a" override digest matches.
+# gate  transfer 1.1.0 / tenant-b: allowed=true -- Capability "transfer" is approved for unattended replay at version 1.1.0 (content digest matches). Tenant "tenant-b" override digest matches.
+# gate  transfer 1.1.0 / tenant-c: allowed=false -- Capability "transfer" 1.1.0: tenant override for "tenant-c" changed since approval; re-approve (see "catalog approve") before unattended replay for this tenant. Approved override digest b43b59895db732ad6e183512e63e9fbad56346bcdd2981920db71e71541243fe, override digest 203872c6abf0d49955bdc7ea2addafa4a5857a6a5eeee25b9a0e50dc581adcf2.
+# gate  transfer-history-lookup 1.2.0 / tenant-a: allowed=true -- Capability "transfer-history-lookup" is approved for unattended replay at version 1.2.0 (content digest matches). Tenant "tenant-a" override digest matches.
+# gate  transfer-history-lookup 1.2.0 / tenant-b: allowed=true -- Capability "transfer-history-lookup" is approved for unattended replay at version 1.2.0 (content digest matches). Tenant "tenant-b" override digest matches.
+# gate  transfer-history-lookup 1.2.0 / tenant-c: allowed=false -- Capability "transfer-history-lookup" 1.2.0: tenant override for "tenant-c" changed since approval; re-approve (see "catalog approve") before unattended replay for this tenant. Approved override digest 21366a8d499843e51791b70c71e4aeeabe86b7890f3916834112db4c19b1df48, override digest 48d575a44204d36693a545bba7a9c0ab9e73d19c338738f9a881b110de63f02a.
+tenant-a member-lookup: success, confidence 1, 0 drift step(s)
+tenant-a transfer: success, confidence 1, 0 drift step(s)
+tenant-a transfer-history-lookup: success, confidence 1, 0 drift step(s)
+tenant-b member-lookup: success, confidence 1, 0 drift step(s)
+tenant-b transfer: success, confidence 1, 0 drift step(s)
+tenant-b transfer-history-lookup: success, confidence 1, 0 drift step(s)
+tenant-c member-lookup: success, confidence 1, 0 drift step(s)
+tenant-c transfer: success, confidence 1, 0 drift step(s)
+tenant-c transfer-history-lookup: success, confidence 1, 0 drift step(s)
+
+confidence by capability and tenant:
+  capability                tenant-a  tenant-b  tenant-c  
+  member-lookup             1         1         1         
+  transfer                  1         1         1         
+  transfer-history-lookup   1         1         1         
+
+PASS  ledger has exactly 3 rows, one transfer per tenant (got 3)
+PASS  tenant-a member-lookup: status success (got success)
+PASS  tenant-a member-lookup: a savingsBalance was read (got "$4532.10")
+PASS  tenant-a member-lookup: confidence 1 (threshold 0.8)
+PASS  tenant-a transfer: status success (got success)
+PASS  tenant-a transfer: exactly one ledger row for its memo, and confirmationRef TXN-000001 is its id
+PASS  tenant-a transfer: confidence 1 (threshold 0.8)
+PASS  tenant-a transfer-history-lookup: status success (got success)
+PASS  tenant-a transfer-history-lookup: matchingCount "1" (got 1)
+PASS  tenant-a transfer-history-lookup: confidence 1 (threshold 0.8)
+PASS  tenant-b member-lookup: status success (got success)
+PASS  tenant-b member-lookup: a savingsBalance was read (got "$4532.10")
+PASS  tenant-b member-lookup: confidence 1 (threshold 0.8)
+PASS  tenant-b transfer: status success (got success)
+PASS  tenant-b transfer: exactly one ledger row for its memo, and confirmationRef TXN-000002 is its id
+PASS  tenant-b transfer: confidence 1 (threshold 0.8)
+PASS  tenant-b transfer-history-lookup: status success (got success)
+PASS  tenant-b transfer-history-lookup: matchingCount "1" (got 1)
+PASS  tenant-b transfer-history-lookup: confidence 1 (threshold 0.8)
+PASS  tenant-c member-lookup: status success (got success)
+PASS  tenant-c member-lookup: a savingsBalance was read (got "$4532.10")
+PASS  tenant-c member-lookup: confidence 1 (threshold 0.8)
+PASS  tenant-c transfer: status success (got success)
+PASS  tenant-c transfer: exactly one ledger row for its memo, and confirmationRef TXN-000003 is its id
+PASS  tenant-c transfer: confidence 1 (threshold 0.8)
+PASS  tenant-c transfer-history-lookup: status success (got success)
+PASS  tenant-c transfer-history-lookup: matchingCount "1" (got 1)
+PASS  tenant-c transfer-history-lookup: confidence 1 (threshold 0.8)
+
+RESULT: PASS

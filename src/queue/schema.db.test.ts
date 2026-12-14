@@ -155,10 +155,101 @@ describe("job_attempts and breakers constraints", () => {
   });
 
   it("an open breaker needs opened_at", async () => {
-    expect(await rejection(pool.query("INSERT INTO breakers (capability_id, state) VALUES ('transfer', 'open')"))).toEqual({
+    expect(
+      await rejection(pool.query("INSERT INTO breakers (capability_id, tenant_id, state, open_until) VALUES ('transfer', 'tenant-a', 'open', now())")),
+    ).toEqual({ code: "23514", constraint: "breakers_open_has_opened_at" });
+  });
+});
+
+describe("0010_breaker (Step 14, D74): one breaker per (capability, tenant), its constraints and breaker_events", () => {
+  const breaker = (cols: Record<string, unknown>) => {
+    const row = { capability_id: "transfer", tenant_id: "tenant-a", ...cols };
+    const names = Object.keys(row);
+    return pool.query(
+      `INSERT INTO breakers (${names.join(", ")}) VALUES (${names.map((_, i) => `$${i + 1}`).join(", ")}) RETURNING *`,
+      names.map((n) => (row as Record<string, unknown>)[n]),
+    );
+  };
+
+  it("keyed by (capability, tenant): the same capability on two tenants is two rows; the same pair twice is refused; the tenant must exist", async () => {
+    await breaker({});
+    await breaker({ tenant_id: "tenant-b" });
+    await breaker({ capability_id: "member-lookup" });
+    expect(await rejection(breaker({}))).toEqual({ code: "23505", constraint: "breakers_pkey" });
+    expect((await rejection(breaker({ tenant_id: "tenant-z" }))).code).toBe("23503");
+    expect((await rejection(pool.query("INSERT INTO breakers (capability_id) VALUES ('transfer')"))).code).toBe("23502");
+  });
+
+  it("a new row is closed, with an empty window, no probe and 0 opens", async () => {
+    const { rows } = await breaker({});
+    expect(rows[0]).toMatchObject({ state: "closed", consecutive_failures: 0, recent_confidence: [], probe_job_id: null, probe_started_at: null, opened_count: 0, open_until: null, last_reason: null });
+  });
+
+  it("an open breaker needs open_until; half_open exactly when there is a probe; a probe has its start time", async () => {
+    const job = await insertJob();
+    expect(await rejection(breaker({ state: "open", opened_at: new Date() }))).toEqual({ code: "23514", constraint: "breakers_open_has_until" });
+    expect(await rejection(breaker({ state: "half_open", opened_at: new Date() }))).toEqual({ code: "23514", constraint: "breakers_probe_iff_half_open" });
+    expect(await rejection(breaker({ state: "closed", probe_job_id: job.id, probe_started_at: new Date() }))).toEqual({
       code: "23514",
-      constraint: "breakers_open_has_opened_at",
+      constraint: "breakers_probe_iff_half_open",
     });
+    expect(await rejection(breaker({ state: "half_open", opened_at: new Date(), probe_job_id: job.id }))).toEqual({ code: "23514", constraint: "breakers_probe_has_start" });
+    const ok = await breaker({ state: "half_open", opened_at: new Date(), probe_job_id: job.id, probe_started_at: new Date() });
+    expect(ok.rows[0].state).toBe("half_open");
+    // The probe is a real job.
+    expect((await rejection(breaker({ tenant_id: "tenant-b", state: "half_open", opened_at: new Date(), probe_job_id: randomUUID(), probe_started_at: new Date() }))).code).toBe("23503");
+  });
+
+  it("the confidence window holds at most 100 values, each in [0, 1], as double precision; opened_count >= 0; last_reason is a known reason", async () => {
+    const { rows } = await breaker({ recent_confidence: [0, 0.1, 1 / 3, 1] });
+    expect(rows[0].recent_confidence).toEqual([0, 0.1, 1 / 3, 1]);
+    expect(await rejection(breaker({ tenant_id: "tenant-b", recent_confidence: [1.5] }))).toEqual({ code: "23514", constraint: "breakers_window_in_range" });
+    expect(await rejection(breaker({ tenant_id: "tenant-b", recent_confidence: [-0.1] }))).toEqual({ code: "23514", constraint: "breakers_window_in_range" });
+    expect(await rejection(breaker({ tenant_id: "tenant-b", recent_confidence: Array(101).fill(1) }))).toEqual({ code: "23514", constraint: "breakers_window_bounded" });
+    expect((await rejection(breaker({ tenant_id: "tenant-b", opened_count: -1 }))).code).toBe("23514");
+    expect(await rejection(breaker({ tenant_id: "tenant-b", last_reason: "because" }))).toEqual({ code: "23514", constraint: "breakers_reason_known" });
+    for (const reason of ["consecutive_failures", "low_confidence", "cooldown_elapsed", "probe_succeeded", "probe_failed", "probe_low_confidence", "probe_lost", "operator"]) {
+      await pool.query("UPDATE breakers SET last_reason = $1", [reason]);
+    }
+  });
+
+  const event = (cols: Record<string, unknown>) => {
+    const row = { capability_id: "transfer", tenant_id: "tenant-a", from_state: "closed", to_state: "open", reason: "consecutive_failures", consecutive_failures: 5, ...cols };
+    const names = Object.keys(row);
+    return pool.query(
+      `INSERT INTO breaker_events (${names.join(", ")}) VALUES (${names.map((_, i) => `$${i + 1}`).join(", ")}) RETURNING *`,
+      names.map((n) => (row as Record<string, unknown>)[n]),
+    );
+  };
+
+  it("breaker_events: every row is a change, with a known reason and state; ids increase; at is the database clock", async () => {
+    const job = await insertJob();
+    const first = (await event({ job_id: job.id, worker_id: "w1" })).rows[0];
+    const second = (await event({ from_state: "open", to_state: "half_open", reason: "cooldown_elapsed", rolling_confidence: 0.5 })).rows[0];
+    expect(Number(second.id)).toBeGreaterThan(Number(first.id));
+    expect(first.at).toBeInstanceOf(Date);
+    expect(await rejection(event({ to_state: "closed" }))).toEqual({ code: "23514", constraint: "breaker_events_is_a_change" });
+    expect((await rejection(event({ reason: "because" }))).code).toBe("23514");
+    expect((await rejection(event({ to_state: "ajar" }))).code).toBe("23514");
+    expect((await rejection(event({ rolling_confidence: 2 }))).code).toBe("23514");
+    expect((await rejection(event({ job_id: randomUUID() }))).code).toBe("23503");
+    expect((await rejection(event({ tenant_id: "tenant-z" }))).code).toBe("23503");
+  });
+
+  it("breaker_events.note: required on an operator close (its --reason), refused on every automatic transition, at most 500 characters", async () => {
+    const close = { from_state: "open", to_state: "closed", reason: "operator", worker_id: "operator:alice" };
+    expect((await event({ ...close, note: "bank confirmed the fix" })).rows[0].note).toBe("bank confirmed the fix");
+    expect(await rejection(event(close))).toEqual({ code: "23514", constraint: "breaker_events_operator_note" });
+    expect(await rejection(event({ note: "why" }))).toEqual({ code: "23514", constraint: "breaker_events_operator_note" });
+    expect((await rejection(event({ ...close, note: "" }))).code).toBe("23514");
+    expect((await rejection(event({ ...close, note: "x".repeat(501) }))).code).toBe("23514");
+  });
+
+  it("resetQueueTables empties breakers and breaker_events", async () => {
+    await breaker({});
+    await event({});
+    await resetQueueTables(pool);
+    expect((await pool.query("SELECT (SELECT count(*) FROM breakers)::int + (SELECT count(*) FROM breaker_events)::int AS n")).rows[0].n).toBe(0);
   });
 });
 

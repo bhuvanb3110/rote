@@ -1,0 +1,44 @@
+﻿Breaker demo, mode hard, started 2026-12-12T23:37:43.966Z (code 667d497)
+breaker: K=5 consecutive failures, cooldown 60 s, window 10, minSamples 5, threshold 0.8
+plan: 4 workers; 200 transfer + 40 member-lookup jobs over tenant-a, tenant-b, tenant-c; ui-break hard on tenant-b at t0 + 20 s, off once one probe has failed
+observability: Jaeger, Prometheus and Grafana up, emptied first
+database: postgres://rote:***@127.0.0.1:55432/rote
+reset: queue tables and breakers truncated; bank ledger rows: 0; bank knobs: errors: off, latency: 0ms, history lag: 0ms, ui-break: off
+tenants' max_concurrent: {"tenant-a":2,"tenant-b":2,"tenant-c":2}
+  event {"tMs":1,"at":"2026-12-12T23:38:50.570Z","kind":"clock-start"}
+  event {"tMs":9523,"at":"2026-12-12T23:39:00.092Z","kind":"enqueue-done","created":240,"of":240}
+enqueued: 240/240 x 201
+  event {"tMs":20019,"at":"2026-12-12T23:39:10.588Z","kind":"break-on","answer":"ui-break: tenant-b=hard"}
+  event {"tMs":93986,"at":"2026-12-12T23:40:24.555Z","kind":"break-off","answer":"ui-break: off","afterFailedProbe":{"at":"2026-12-12T23:40:23.566Z","reason":"probe_failed"}}
+break: on at 2026-12-12T23:39:10.587Z, off at 2026-12-12T23:40:24.554Z (74.0 s), after a probe probe_failed
+dashboard screenshot: rote_breaker_state{transfer, tenant-b} = 2 (2 = open); the row: {"state":"open","consecutive_failures":6,"opened_count":2}; page text credential gate: none
+  event {"tMs":214626,"at":"2026-12-12T23:42:25.195Z","kind":"drain-done","timedOut":false,"ms":94520}
+
+breaker events (5):
+  +  10.5 s after the break  transfer/tenant-b closed -> open (consecutive_failures) failures=5 rolling=- job f47a8900-d861-467a-bf3e-a987069a39a5
+  +  71.0 s after the break  transfer/tenant-b open -> half_open (cooldown_elapsed) failures=5 rolling=- job fe5aff90-d5f9-4f9f-9036-af6aa251d14b
+  +  73.0 s after the break  transfer/tenant-b half_open -> open (probe_failed) failures=6 rolling=- job fe5aff90-d5f9-4f9f-9036-af6aa251d14b
+  + 133.3 s after the break  transfer/tenant-b open -> half_open (cooldown_elapsed) failures=6 rolling=- job fe5aff90-d5f9-4f9f-9036-af6aa251d14b
+  + 134.7 s after the break  transfer/tenant-b half_open -> closed (probe_succeeded) failures=0 rolling=- job fe5aff90-d5f9-4f9f-9036-af6aa251d14b
+final breaker states: member-lookup/tenant-a=closed, member-lookup/tenant-b=closed, member-lookup/tenant-c=closed, transfer/tenant-a=closed, transfer/tenant-b=closed, transfer/tenant-c=closed
+final job states: member-lookup tenant-a succeeded/success x14, member-lookup tenant-b succeeded/success x13, member-lookup tenant-c succeeded/success x13, transfer tenant-a succeeded/success x67, transfer tenant-b succeeded/success x67, transfer tenant-c succeeded/success x66
+attempt outcomes: member-lookup tenant-a success x14, member-lookup tenant-b success x13, member-lookup tenant-c success x13, transfer tenant-a success x67, transfer tenant-b failure x6, transfer tenant-b success x67, transfer tenant-c success x66
+samples: 212 (1 s, database clock); drain 95 s
+
+Ledger oracle (docs/DECISIONS.md D32): every job judged by the bank's own ledger, matched by memo_key
+jobs: 200; ledger rows: 200; drain timed out: no
+job states: succeeded=200
+verdicts: ok=200, DUPLICATE=0, MISSING_COMMIT=0, UNRECORDED_COMMIT=0, MISMATCH=0, LOST=0, PENDING=0, ORPHAN=0
+duplicates: 0; lost: 0 (of which after commit: 0); orphan rows: 0
+
+judge (src/chaos/breakerJudge.ts):
+  1. PASS  opens within K + (max_concurrent - 1) failures: first open (consecutive_failures) after 5 failed transfer/tenant-b attempt(s); bound 5 + 2 - 1 = 6
+  2. PASS  only probes start while open or half-open: 2 transfer/tenant-b attempt(s) started in 1 open window(s), 2 of them probes
+  3. PASS  the other tenants keep running: completed during the open windows: transfer/tenant-a 59, transfer/tenant-c 58, member-lookup/tenant-b 11; other breakers opened: none
+  4. PASS  closes after the break is off; every job settles: break off yes; last close: probe_succeeded 60.8 s after the break was off; final state closed; 0 job(s) not settled
+  5. PASS  the oracle passes: 0 duplicates, 0 lost, 0 mismatches
+  6. PASS  0 failed and 0 needs_human transfer jobs: 0 failed, 0 needs_human of 200
+  7. PASS  the per-tenant cap held: max active over 212 samples: tenant-a 2/2, tenant-b 2/2, tenant-c 2/2
+numbers: 5 failed transfer/tenant-b attempt(s) before the first open; 6 in all; 0 failed and 0 needs_human transfer job(s); 2 open(s)
+evidence credential gate (D67): 10 file(s) in evidence/step-14/breaker-demo-hard scanned: none found
+RESULT: PASS

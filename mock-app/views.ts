@@ -137,7 +137,11 @@ export function renderHome(tenant: TenantConfig, username: string): string {
   );
 }
 
-export function renderMemberDetail(tenant: TenantConfig, member: Member): string {
+/**
+ * `transferLabel`: the label of the button that opens the transfer form. Default "Transfer"; /control/ui-break/hard
+ * renames it (a vendor redesign) so the transfer capability's step-06 cannot find it, before anything irreversible.
+ */
+export function renderMemberDetail(tenant: TenantConfig, member: Member, transferLabel = "Transfer"): string {
   return layout(
     tenant,
     `Member ${member.id}`,
@@ -160,7 +164,7 @@ export function renderMemberDetail(tenant: TenantConfig, member: Member): string
   <p>${actionControl(tenant, "Open Sub-Account")}</p>
 </form>
 <form method="get" action="${tenantUrl(tenant, `/member/${encodeURIComponent(member.id)}/transfer`)}">
-  <p>${actionControl(tenant, "Transfer")}</p>
+  <p>${actionControl(tenant, transferLabel)}</p>
 </form>
 <form method="get" action="${tenantUrl(tenant, `/member/${encodeURIComponent(member.id)}/history`)}">
   <p>${actionControl(tenant, "History")}</p>
