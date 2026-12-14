@@ -180,7 +180,7 @@ results rows and this section.
 
 **Proof:** `npm test` ×3 on `aa9233b`, 93 files, 1026/1026 each; typecheck clean; `check:links` OK; `npm audit` 0
 vulnerabilities; crash matrix 5/2 23/23; mutation check 18/18; chaos seed 16 PASS (100/100, 0 duplicates, 0 lost);
-the evidence credential gate PASS over 894 files.
+the evidence credential gate PASS over all 915 evidence files the branch adds.
 
 **Open questions for the reviewer:**
 1. "The credential gate covers screenshots": the byte-level gate (`check:evidence-creds`) cannot read pixels, so the

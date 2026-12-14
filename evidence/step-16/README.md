@@ -31,8 +31,8 @@ The one failure (run 08) is named, explained and fixed in `flakes.md` (D86). No 
 | `typecheck.txt` | `npm run typecheck` | clean |
 | `npm-audit.txt` | `npm audit` (reported, never `audit fix`) | 0 vulnerabilities |
 
-The evidence credential gate (`npm run check:evidence-creds`) passed over the 894 evidence files this branch adds,
-after they were committed.
+The evidence credential gate (`npm run check:evidence-creds`) passed over the 915 evidence files this branch adds,
+after they were committed (894 before the chaos run's folder; both runs PASS).
 
 ## The items
 
