@@ -1,0 +1,64 @@
+Chaos run, started 2026-12-14T10:09:44.198Z (code 47f70d5)
+family: standard -- kills every 5-15 s and one 45 s pause; no bank faults; expected final states: succeeded/success, succeeded/already_done, failed/crash_limit, failed/not_committed_attempts_exhausted (src/chaos/families.ts)
+seed: 1931537268  (reproduce: npm run chaos -- --seed 1931537268 --jobs 100 --duration 150s --observability)
+jobs: 100, workers: 4, schedule 150000 ms: 13 kills (gap 5000-15000 ms), pause replica 1 53709-98709 ms, bank no faults, restart after 2000 ms; drain (until settled) timeout 600000 ms
+observability: jaeger, prometheus, grafana up (Jaeger UI http://127.0.0.1:16686, Prometheus http://127.0.0.1:9090, Grafana http://127.0.0.1:3000)
+database: postgres://rote:***@127.0.0.1:55432/rote
+database clock - host clock: 0.0 ms (+/- 0 ms)
+reset: queue tables truncated; bank ledger rows: 0; bank knobs: errors: off, latency: 0ms, history lag: 0ms, ui-break: off
+replicas: rote-worker-1=dbbaacc5f2de, rote-worker-2=f244cda4c167, rote-worker-3=87579f582980, rote-worker-4=ae9d44c56c0d
+enqueued: 100/100 x 201
+credential values in the 100 Jaeger traces read back: none
+trace read-back (Jaeger): 100/100 job traces, 1863 spans; 1 trace(s) read a second time after 5000 ms (first read: 0 missing, 13 orphan(s))
+orphan spans (D68's after-complete window, D71): 13 on 1 job(s) (6a75b165-6836-4799-b014-14c8d4b00b94); explained 13, UNEXPLAINED 0; traces missing 0; roots missing 0
+  explained 6a75b165-6836-4799-b014-14c8d4b00b94 job.dequeue (4d4e4ee7d6096004, parent e3a7f3b18d58db8a, from ae9d44c56c0d-7-c9cf): after-complete window: attempt token 1 of ae9d44c56c0d-7-c9cf, closed success at 2026-12-14T10:12:56.893Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:12:56.914Z, returned 2026-12-14T10:12:57.385Z
+  explained 6a75b165-6836-4799-b014-14c8d4b00b94 browser.acquire (f8899a7cfeb5bab3, parent e3a7f3b18d58db8a, from ae9d44c56c0d-7-c9cf): after-complete window: attempt token 1 of ae9d44c56c0d-7-c9cf, closed success at 2026-12-14T10:12:56.893Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:12:56.914Z, returned 2026-12-14T10:12:57.385Z
+  explained 6a75b165-6836-4799-b014-14c8d4b00b94 capability.step (be88cff0b6305103, parent e3a7f3b18d58db8a, from ae9d44c56c0d-7-c9cf): after-complete window: attempt token 1 of ae9d44c56c0d-7-c9cf, closed success at 2026-12-14T10:12:56.893Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:12:56.914Z, returned 2026-12-14T10:12:57.385Z
+  explained 6a75b165-6836-4799-b014-14c8d4b00b94 capability.step (1f8f84ef6e866a37, parent e3a7f3b18d58db8a, from ae9d44c56c0d-7-c9cf): after-complete window: attempt token 1 of ae9d44c56c0d-7-c9cf, closed success at 2026-12-14T10:12:56.893Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:12:56.914Z, returned 2026-12-14T10:12:57.385Z
+  explained 6a75b165-6836-4799-b014-14c8d4b00b94 capability.step (1d37a149b1225fa7, parent e3a7f3b18d58db8a, from ae9d44c56c0d-7-c9cf): after-complete window: attempt token 1 of ae9d44c56c0d-7-c9cf, closed success at 2026-12-14T10:12:56.893Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:12:56.914Z, returned 2026-12-14T10:12:57.385Z
+  explained 6a75b165-6836-4799-b014-14c8d4b00b94 capability.step (c9ad1b4e174e648d, parent e3a7f3b18d58db8a, from ae9d44c56c0d-7-c9cf): after-complete window: attempt token 1 of ae9d44c56c0d-7-c9cf, closed success at 2026-12-14T10:12:56.893Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:12:56.914Z, returned 2026-12-14T10:12:57.385Z
+  explained 6a75b165-6836-4799-b014-14c8d4b00b94 capability.step (0c881790e8e01201, parent e3a7f3b18d58db8a, from ae9d44c56c0d-7-c9cf): after-complete window: attempt token 1 of ae9d44c56c0d-7-c9cf, closed success at 2026-12-14T10:12:56.893Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:12:56.914Z, returned 2026-12-14T10:12:57.385Z
+  explained 6a75b165-6836-4799-b014-14c8d4b00b94 capability.step (dfca5f19c97d229f, parent e3a7f3b18d58db8a, from ae9d44c56c0d-7-c9cf): after-complete window: attempt token 1 of ae9d44c56c0d-7-c9cf, closed success at 2026-12-14T10:12:56.893Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:12:56.914Z, returned 2026-12-14T10:12:57.385Z
+  explained 6a75b165-6836-4799-b014-14c8d4b00b94 capability.step (d6713d702e194450, parent e3a7f3b18d58db8a, from ae9d44c56c0d-7-c9cf): after-complete window: attempt token 1 of ae9d44c56c0d-7-c9cf, closed success at 2026-12-14T10:12:56.893Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:12:56.914Z, returned 2026-12-14T10:12:57.385Z
+  explained 6a75b165-6836-4799-b014-14c8d4b00b94 capability.step (1f35f89bc023a6fb, parent e3a7f3b18d58db8a, from ae9d44c56c0d-7-c9cf): after-complete window: attempt token 1 of ae9d44c56c0d-7-c9cf, closed success at 2026-12-14T10:12:56.893Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:12:56.914Z, returned 2026-12-14T10:12:57.385Z
+  explained 6a75b165-6836-4799-b014-14c8d4b00b94 capability.step (7defe1c182e48ad1, parent e3a7f3b18d58db8a, from ae9d44c56c0d-7-c9cf): after-complete window: attempt token 1 of ae9d44c56c0d-7-c9cf, closed success at 2026-12-14T10:12:56.893Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:12:56.914Z, returned 2026-12-14T10:12:57.385Z
+  explained 6a75b165-6836-4799-b014-14c8d4b00b94 capability.step (ae42341a14a314e6, parent e3a7f3b18d58db8a, from ae9d44c56c0d-7-c9cf): after-complete window: attempt token 1 of ae9d44c56c0d-7-c9cf, closed success at 2026-12-14T10:12:56.893Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:12:56.914Z, returned 2026-12-14T10:12:57.385Z
+  explained 6a75b165-6836-4799-b014-14c8d4b00b94 commit.intent (941af40aababab25, parent e3a7f3b18d58db8a, from ae9d44c56c0d-7-c9cf): after-complete window: attempt token 1 of ae9d44c56c0d-7-c9cf, closed success at 2026-12-14T10:12:56.893Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:12:56.914Z, returned 2026-12-14T10:12:57.385Z
+
+kills executed: 13; restarts: 13; errors: 0; kills/pauses whose post-call snapshot differed from the pre-call one: 1
+recovery kinds (decision 8): requeuedAfterCrash x10, claimedToVerify x2, already_done x2
+verify and reconcile phases (job_verifications: decision[lookups] (reason)): already_done[1] (lease_expired_in_committing) x2
+needs_human jobs: 0 (the standard family allows none)
+failed jobs: 0
+crash budget (D57): 12 crash(es) on 12 job(s), at most 1 on one job; 0 job(s) leased past max_attempts (crashes used no attempt); 0 at the crash cap
+reconciler deaths (D59): 0 on 0 job(s); 0 reconcile(s) abandoned by the pass
+circuit breaker: 0 open(s); events: none; final: transfer/tenant-a=closed, transfer/tenant-b=closed, transfer/tenant-c=closed
+attempt outcomes: crashed x11, lease_lost x1, success x98
+final job states: succeeded/already_done x2, succeeded/success x98
+settled: 100/100; drain 23 s
+worker containers at the end: rote-worker-1:running, rote-worker-2:running, rote-worker-3:running, rote-worker-4:running
+OOMKilled checked on all 10 rote-* containers: none
+worker protections fired (container logs): heartbeatLeaseLost x1, fencedCommitIntent x0, completionFencedOut x0, runAbortedOnLostLease x1, verifyPhaseAborted x0, verifyDecisionFencedOut x0, reconcileDecisionFencedOut x0, duplicatesDetected x0, unrecordedCommitsDetected x0, reconcileAbandoned x0
+credential values in jobs/attempts/API responses/container logs: none
+docker stats, peak memory per container:
+  rote-api-1: 144.6 MiB
+  rote-bank-1: 91.6 MiB
+  rote-grafana-1: 399.0 MiB
+  rote-jaeger-1: 39.4 MiB
+  rote-postgres-1: 161.5 MiB
+  rote-prometheus-1: 67.0 MiB
+  rote-worker-1: 309.2 MiB
+  rote-worker-2: 276.3 MiB
+  rote-worker-3: 210.0 MiB
+  rote-worker-4: 212.4 MiB
+docker stats, whole stack (sum over the rote-* containers per sample, D70): peak 1744.1 MiB at 2026-12-14T10:11:26.510Z over 21 samples; the Docker VM has 3920 MiB
+
+Ledger oracle (docs/DECISIONS.md D32): every job judged by the bank's own ledger, matched by memo_key
+jobs: 100; ledger rows: 100; drain timed out: no
+job states: succeeded=100
+verdicts: ok=100, DUPLICATE=0, MISSING_COMMIT=0, UNRECORDED_COMMIT=0, MISMATCH=0, LOST=0, PENDING=0, ORPHAN=0
+duplicates: 0; lost: 0 (of which after commit: 0); orphan rows: 0
+evidence credential gate (D67): 17 file(s) in evidence\proof\observability\chaos scanned for the .env.example ROTE_CRED_* values: none found
+
+family judge (standard; src/chaos/families.ts): every expectation met
+RESULT: PASS
