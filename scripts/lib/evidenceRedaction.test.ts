@@ -17,6 +17,7 @@ import {
   redactContainerInspect,
   redactEnvEntry,
   scanFilesForCredentials,
+  writtenEvidenceFromNameStatus,
 } from "./evidenceRedaction.js";
 
 /** Every Env line of a worker container in evidence/step-13a/chaos-seed-412432443/worker-inspect.json (fake values). */
@@ -138,5 +139,16 @@ describe("the evidence credential gate", () => {
     const file = path.join(dir, "worker-inspect.json");
     await writeFile(file, JSON.stringify(redacted, null, 2));
     expect(await scanFilesForCredentials([file], creds)).toEqual([]);
+  });
+});
+
+describe("the gate's git mode: the evidence a branch wrote", () => {
+  it("keeps added, modified and copied files and renames with a change; skips a pure move (R100)", () => {
+    const z = ["A", "evidence/new.txt", "M", "evidence/changed.md", "R100", "evidence/old/x.json", "evidence/proof/x.json", "R094", "evidence/a.md", "evidence/b.md", "C075", "evidence/c.md", "evidence/d.md", ""].join("\0");
+    expect(writtenEvidenceFromNameStatus(z)).toEqual(["evidence/new.txt", "evidence/changed.md", "evidence/b.md", "evidence/d.md"]);
+  });
+
+  it("an empty diff writes nothing", () => {
+    expect(writtenEvidenceFromNameStatus("")).toEqual([]);
   });
 });

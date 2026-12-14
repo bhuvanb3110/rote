@@ -114,6 +114,30 @@ async function textOf(file: string): Promise<string> {
   return (file.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString("latin1");
 }
 
+/**
+ * The evidence files a branch WROTE, from `git diff --name-status -z -M --diff-filter=ACMR <base> HEAD -- evidence`:
+ * added, copied and modified files, and renamed ones only when their content changed (a score below 100). A pure move
+ * (R100) writes nothing: the repo tidy (D90) moved 11,190 evidence files unchanged, 37 of them the worker-inspect.json
+ * files committed before D67 with the public fakes, which past evidence keeps as recorded.
+ */
+export function writtenEvidenceFromNameStatus(nameStatusZ: string): string[] {
+  const parts = nameStatusZ.split("\0");
+  const out: string[] = [];
+  for (let i = 0; i < parts.length; ) {
+    const status = parts[i++]!;
+    if (status === "") continue;
+    if (status.startsWith("R") || status.startsWith("C")) {
+      const to = parts[i + 1];
+      i += 2;
+      if (to && !(status[0] === "R" && status.slice(1) === "100")) out.push(to);
+      continue;
+    }
+    const file = parts[i++];
+    if (file) out.push(file);
+  }
+  return out;
+}
+
 export interface CredentialHit {
   file: string;
   keys: string[];

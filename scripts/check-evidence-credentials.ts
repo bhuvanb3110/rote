@@ -6,11 +6,12 @@
 //   npm run check:evidence-creds -- --dir <folder>     every file under <folder> (a report CI just wrote)
 //
 // Evidence committed before the fix is not rewritten (36 worker-inspect.json files with the public fakes: past
-// evidence stays as recorded), so the git mode reads only what a branch adds or changes.
+// evidence stays as recorded), so the git mode reads only what a branch adds or changes; a file moved unchanged
+// (a pure rename, as in the repo tidy, D90) is not newly written.
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { promisify } from "node:util";
-import { describeHits, envExampleCredentials, filesUnder, scanFilesForCredentials } from "./lib/evidenceRedaction.js";
+import { describeHits, envExampleCredentials, filesUnder, scanFilesForCredentials, writtenEvidenceFromNameStatus } from "./lib/evidenceRedaction.js";
 
 const run = promisify(execFile);
 
@@ -26,11 +27,11 @@ async function git(args: string[]): Promise<string> {
   return (await run("git", args, { maxBuffer: 64 * 1024 * 1024 })).stdout;
 }
 
-/** Files under evidence/ added, copied, modified or renamed between merge-base(base, HEAD) and HEAD. */
+/** Files under evidence/ added, copied, modified, or renamed with a change, between merge-base(base, HEAD) and HEAD. */
 async function changedEvidence(base: string): Promise<string[]> {
   const mergeBase = (await git(["merge-base", base, "HEAD"])).trim();
-  const out = await git(["diff", "--name-only", "--diff-filter=ACMR", "-z", `${mergeBase}`, "HEAD", "--", "evidence"]);
-  return out.split("\0").filter((f) => f !== "" && existsSync(f));
+  const out = await git(["diff", "--name-status", "-M", "--diff-filter=ACMR", "-z", `${mergeBase}`, "HEAD", "--", "evidence"]);
+  return writtenEvidenceFromNameStatus(out).filter((f) => existsSync(f));
 }
 
 async function main(): Promise<void> {
@@ -47,7 +48,7 @@ async function main(): Promise<void> {
     // A push that creates a branch has an all-zero "before"; fall back to main.
     const base = !raw || /^0+$/.test(raw) ? "origin/main" : raw;
     files = await changedEvidence(base);
-    scope = `evidence/ files added or modified since merge-base(${base}, HEAD)`;
+    scope = `evidence/ files added or modified since merge-base(${base}, HEAD), pure renames excluded`;
   }
   const hits = await scanFilesForCredentials(files, credentials);
   console.log(`evidence credential gate: ${files.length} file(s) scanned (${scope}); ${Object.keys(credentials).length} ROTE_CRED_* values from .env.example`);
