@@ -150,3 +150,45 @@ handoff, for the reviewer's separate approval.
 
 Then open the PR into `main` ("docs: final polish: tidy evidence, final proof, README"), report its four required
 checks and the handoff. Not merged.
+
+## Built (2026-12-14)
+
+All eight items, in the planned order; nothing deleted; the `fleet/day-1` branch kept. Where the build left the plan:
+
+- **Section 5, the dashboard trigger.** "4 worker crashes and 4 recoveries" did not survive contact. Prometheus
+  `increase()` cannot see a counter series that first appears at 1 (attempt 1); `rote_recoveries_total` counts verify
+  decisions only, a few per run (attempt 2). Built: 4 kills counted from the chaos run's own event lines, 3 recovered
+  crashes (`rote_worker_crashes_total`) and 1 verify decision, each counter read as the larger of two lower bounds.
+- **Section 5, the trace.** The full story (A's intent and Submit) was made a requirement; it is close to impossible,
+  because the Submit's span ends only when the confirmation page shows and the job completes inside the 500 ms export
+  delay. 0 of the first 4 qualifying traces had it. Built as asked: the pick *prefers* it and *requires* the intent.
+  `--jobs` and `--duration` are passed to the chaos run; the proof ran 300 transfers over 450 s, after attempts 5–9 at
+  100 jobs had no qualifying job. Attempt 12 passed, and its pick shows both the intent and the Submit.
+- **A finding, not fixed (attempt 10).** The chaos run failed on 13 unexplained orphan spans while the ledger read
+  300/300 ok: the worker that recovered a job was killed 751 ms after its recovery write, inside its own export window,
+  so the holder span it synthesized was lost. D71's rule never explains a `crashed` row. Open question 1.
+- **Not planned, fixed at the cause.**
+  - `gitCommitStamp` read the tidy's 11,230 staged renames as "unknown" (a 1 MiB `execFile` buffer); now 256 MiB.
+  - The evidence credential gate read every rename as new evidence and flagged the 37 pre-D67 `worker-inspect.json`
+    files the tidy moved; pure renames are now skipped (D90 amendment).
+  - `check:links` fails a public doc that links a step or day path (D90).
+- **The clean-clone check** passed. `cp` under `cmd.exe` fails (no `cp` there); it ran in PowerShell, as before.
+  The first Jaeger probe used a search URL without a time range, which Jaeger 2.23 refuses (and the probe printed PASS
+  anyway); a second probe takes the README's path (choose the service, Find Traces) and lists 20 traces.
+
+**Proof.** `test:fast` before every code commit (logs 01–15; run 06 failed on the stamp bug, rerun 07 passed); the full
+`npm test` once before pushing: 96 files, 1052 passed (log 16); typecheck clean; `npm audit` 0 vulnerabilities;
+`check:links` OK; the mutation check 19/19 on `849acd4` (no product code changed after it); 12 observability-proof
+attempts, the last one PASS; the clean-clone check PASS. Evidence: `evidence/history/step-17/README.md`,
+`evidence/proof/{observability,mutation-check,clean-clone-check}/`. The numbers file: `docs/history/final-numbers.md`.
+
+**Open questions for the reviewer.**
+1. Should D71's orphan rule explain an orphan under a `crashed` row when the worker that recovered it was killed
+   within the export window after its recovery write? Today such a run fails (attempt 10).
+2. `evidence/history/step-14/crash-matrix/` and `evidence/proof/telemetry-failure/crash-matrix-telemetry-dead/` still
+   hold 594 screenshots each, from before the rule: prune them too (`npm run crash-matrix:prune`)?
+3. About 135 code comments still cite pre-tidy paths (`docs/plans/…`, `docs/REPO_NOTES.md`, `evidence/step-NN/…`),
+   many in fleet-core files; `docs/history/MOVES.md` maps them. Rewrite them in a fleet-core step, or leave them?
+4. The `fleet/day-1` branch: fully merged (0 commits ahead of `main`), unprotected, no link or CI trigger names it;
+   27 plain-text mentions in 16 dated files (plans 03–11 and 17, the roadmap, DECISIONS, REPO_NOTES, three evidence
+   READMEs). Approve its deletion?
