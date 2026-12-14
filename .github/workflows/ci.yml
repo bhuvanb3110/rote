@@ -166,7 +166,8 @@ jobs:
           if-no-files-found: warn
 
   # Every planted bug (scripts/mutations/*.patch) must turn the tests that guard it red, and the tree must be
-  # exactly as before afterwards (D54). Model vs real needs Postgres; no browser is needed.
+  # exactly as before afterwards (D54). Model vs real needs Postgres. Mutant 18 (D81, the screenshot mask) is guarded
+  # by tests that read real screenshots, so the job installs Chromium too.
   mutation-check:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -192,6 +193,7 @@ jobs:
           cache: npm
       - run: node --version
       - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - name: mutation check
         shell: bash
         run: |
