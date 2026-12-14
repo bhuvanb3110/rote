@@ -65,7 +65,8 @@ jobs:
       # It also checks the digest pins offline (D82): both FROMs carry PLAYWRIGHT_DIGEST, and every postgres image is
       # the same postgres:<major>@sha256 (this file's service containers included).
       - run: npm run check:playwright-pin
-      # Every relative link in README.md and docs/*.md (not docs/plans/) points at a file that exists (scripts/check-links.ts).
+      # Every relative link in README.md, REPORT.md, docs/ (docs/history/ too) and the evidence indexes points at a file
+      # that exists (scripts/check-links.ts).
       - run: npm run check:links
       # No ROTE_CRED_* value from .env.example in evidence this branch adds or changes (D67, step-13.md reviewer
       # decision 11). Evidence committed before the fix stays as recorded, so only the diff is read.
