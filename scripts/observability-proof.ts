@@ -1,18 +1,22 @@
 // The two proof screenshots of Step 13c (docs/plans/step-13c.md section 5, D72), made from a canonical chaos run:
 //
 //   npm run observability-proof -- [--seed <n>] [--out <dir>] [--dashboard-min-kills 4] [--dashboard-min-recoveries 3]
-//                                     [--accept-partial-trace]
+//                                     [--dashboard-min-verify 1] [--accept-partial-trace]
 //   (default --out evidence/observability-proof-seed-<n>; the README's pictures: evidence/proof/observability/)
 //
 //   1. Jaeger, Prometheus and Grafana removed with their anonymous volumes and brought up empty (checked); the chaos run
 //      (`scripts/chaos.ts --observability --keep-up`) as a child.
 //   2. DURING the run: Prometheus is polled until the fleet has been at 4 workers and then dipped below (a kill showed)
-//      AND, since Step 17 (D91), at least --dashboard-min-kills kills and --dashboard-min-recoveries recoveries happened
-//      (4 and 3 by default: several kills on the picture, not the first one). Kills are counted from the chaos child's
-//      own `kill` event lines as it prints them (exact). Recoveries come from Prometheus as the larger of two lower
+//      AND, since Step 17 (D91), at least --dashboard-min-kills kills, --dashboard-min-recoveries recovered crashes and
+//      --dashboard-min-verify verify decisions happened (4, 3 and 1 by default: several kills on the picture, not the
+//      first one). Kills are counted from the chaos child's own `kill` event lines as it prints them (exact). Recovered
+//      crashes are rote_worker_crashes_total (counted by the worker that recovered a dead worker's job: the "Crash
+//      budget in use" panel); verify decisions are rote_recoveries_total (already_done / resubmitted / escalated only:
+//      the "Recoveries by result and kind" panel, a few per run). Both come from Prometheus as the larger of two lower
 //      bounds: a restarted worker's counter series first appears already at 1, which `increase()` cannot see, and a
-//      container's series resets when its process is killed, which `max_over_time` cannot see (the first attempt
-//      used `increase()` alone, saw fewer than 4 of 12, and never took the picture). Then the Grafana
+//      container's series resets when its process is killed, which `max_over_time` cannot see. (Attempt 1 used
+//      `increase()` alone; attempt 2 asked rote_recoveries_total for 3, which one run barely supplies: neither took
+//      the picture, evidence/history/step-17/.) Then the Grafana
 //      dashboard is screenshotted (dashboard-during-chaos.png), and the query answers acted on are saved beside it
 //      (dashboard-queries.json): the dip and the counts are numbers, not a reading of the picture. If the conditions
 //      never hold before the run ends, the script fails.
@@ -52,7 +56,10 @@ if (!Number.isInteger(seed) || seed < 0) throw new Error("--seed must be a non-n
 const OUT = argValue("out") ?? path.join("evidence", `observability-proof-seed-${seed}`);
 const MIN_KILLS = Number(argValue("dashboard-min-kills") ?? 4);
 const MIN_RECOVERIES = Number(argValue("dashboard-min-recoveries") ?? 3);
-if (!(MIN_KILLS >= 1) || !(MIN_RECOVERIES >= 1)) throw new Error("--dashboard-min-kills and --dashboard-min-recoveries must be at least 1");
+const MIN_VERIFY = Number(argValue("dashboard-min-verify") ?? 1);
+if (!(MIN_KILLS >= 1) || !(MIN_RECOVERIES >= 1) || !(MIN_VERIFY >= 1)) {
+  throw new Error("--dashboard-min-kills, --dashboard-min-recoveries and --dashboard-min-verify must be at least 1");
+}
 const ACCEPT_PARTIAL_TRACE = process.argv.includes("--accept-partial-trace");
 const CHAOS_OUT = path.join(OUT, "chaos");
 
@@ -160,7 +167,7 @@ async function main(): Promise<void> {
   try {
     let fourAt: number | null = null;
     let answers: Record<string, unknown> | null = null;
-    let dashCounts = { kills: 0, recoveries: 0 };
+    let dashCounts = { kills: 0, recoveries: 0, verify: 0 };
     let lastSeen = "";
     while (childExit === null) {
       await sleep(5000);
@@ -174,30 +181,39 @@ async function main(): Promise<void> {
         const since = `${Math.max(10, Math.ceil((Date.now() - fourAt) / 1000))}s`;
         const sinceStart = `${Math.ceil((Date.now() - startedAt) / 1000)}s`;
         const minAlive = await promValue(`min_over_time(rote_workers_alive[${since}])`);
-        const qIncrease = `sum(increase(rote_recoveries_total[${sinceStart}]))`;
-        const qMax = `sum(max_over_time(rote_recoveries_total[${sinceStart}]))`;
-        const byIncrease = (await promValue(qIncrease)) ?? 0;
-        const byMax = (await promValue(qMax)) ?? 0;
-        const recoveries = Math.max(byIncrease, byMax);
-        const seen = `kills ${kills}, recoveries >= ${recoveries.toFixed(1)} (increase ${byIncrease.toFixed(1)}, max_over_time ${byMax.toFixed(1)}), min alive ${minAlive ?? "-"}`;
+        const queried: Record<string, number | null> = { [`min_over_time(rote_workers_alive[${since}])`]: minAlive };
+        const atLeast = async (metric: string): Promise<number> => {
+          const qIncrease = `sum(increase(${metric}[${sinceStart}]))`;
+          const qMax = `sum(max_over_time(${metric}[${sinceStart}]))`;
+          queried[qIncrease] = (await promValue(qIncrease)) ?? 0;
+          queried[qMax] = (await promValue(qMax)) ?? 0;
+          return Math.max(queried[qIncrease]!, queried[qMax]!);
+        };
+        const recoveries = await atLeast("rote_worker_crashes_total");
+        const verify = await atLeast("rote_recoveries_total");
+        const seen = `kills ${kills}, recovered crashes >= ${recoveries.toFixed(1)}, verify decisions >= ${verify.toFixed(1)}, min alive ${minAlive ?? "-"}`;
         if (seen !== lastSeen) log(`dashboard watch: ${seen}`);
         lastSeen = seen;
-        if (minAlive !== null && minAlive < WORKERS && recoveries >= MIN_RECOVERIES && kills >= MIN_KILLS) {
+        if (minAlive !== null && minAlive < WORKERS && kills >= MIN_KILLS && recoveries >= MIN_RECOVERIES && verify >= MIN_VERIFY) {
           answers = {
             at: new Date().toISOString(),
             fourWorkersAt: new Date(fourAt).toISOString(),
-            thresholds: { minKills: MIN_KILLS, minRecoveries: MIN_RECOVERIES },
+            thresholds: { minKills: MIN_KILLS, minRecoveredCrashes: MIN_RECOVERIES, minVerifyDecisions: MIN_VERIFY },
             killsSoFar: kills,
-            queries: { [`min_over_time(rote_workers_alive[${since}])`]: minAlive, [qIncrease]: byIncrease, [qMax]: byMax },
+            queries: queried,
           };
-          dashCounts = { kills, recoveries };
+          dashCounts = { kills, recoveries, verify };
           break;
         }
       } catch (err) {
         log(`dashboard watch: ${(err as Error).message}`);
       }
     }
-    if (!answers) throw new Error(`the run ended before the dashboard showed a kill (workers alive < 4), ${MIN_KILLS} kills and ${MIN_RECOVERIES} recoveries: no dashboard screenshot`);
+    if (!answers) {
+      throw new Error(
+        `the run ended before the dashboard showed a kill (workers alive < 4), ${MIN_KILLS} kills, ${MIN_RECOVERIES} recovered crashes and ${MIN_VERIFY} verify decision(s): no dashboard screenshot`,
+      );
+    }
     const page = await browser.newPage({ viewport: VIEWPORT });
     const from = startedAt - 60_000;
     const url = `${GRAFANA}/d/rote-fleet?from=${from}&to=now&kiosk`;
@@ -315,7 +331,7 @@ async function main(): Promise<void> {
     const shots = [
       {
         file: "dashboard-during-chaos.png",
-        alt: `Grafana "rote fleet" dashboard during chaos run seed ${seed}, taken after ${dashCounts.kills} kills and at least ${Math.floor(dashCounts.recoveries)} recoveries: workers alive dips below 4 at each kill and restart, and recoveries by result and kind rise.`,
+        alt: `Grafana "rote fleet" dashboard during chaos run seed ${seed}, taken after ${dashCounts.kills} kills, at least ${Math.floor(dashCounts.recoveries)} recovered crashes and ${Math.floor(dashCounts.verify)} verify decision(s): workers alive dips below 4 at each kill and restart, and the crash budget and recoveries panels rise.`,
         url,
         takenAt: shotAt,
       },
