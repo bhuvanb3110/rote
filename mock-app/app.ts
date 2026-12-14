@@ -71,7 +71,7 @@ let historyLagMs = 0;
 //   "drift" -- the transfer pages (form, confirm, submitted) render with tenant-c's hostile markup. Transfers still
 //              succeed, by their last strategies, at a low confidence; member-lookup is unaffected.
 const uiBreak = new Map<string, "hard" | "drift">();
-export const UI_BREAK_TRANSFER_LABEL = "Move Funds";
+const UI_BREAK_TRANSFER_LABEL = "Move Funds";
 
 function uiBreakFor(tenant: TenantConfig): "hard" | "drift" | undefined {
   return uiBreak.get(tenant.id) ?? uiBreak.get("*");

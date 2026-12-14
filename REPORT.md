@@ -307,7 +307,10 @@ Redaction ([src/safety/redact.ts](src/safety/redact.ts)) is selective by design:
 against a small pattern set (SSN-like, card-like, long opaque tokens) as a defensive fallback,
 not the primary mechanism. Business data — a member id, an account type — passes through
 untouched in both evidence and the compiled artifact; only fields actually marked sensitive (or
-pattern-matched as secret-shaped) are ever masked.
+pattern-matched as secret-shaped) are ever masked. Replay's screenshots follow the same marks: every
+value of a `redact: true` input is masked out of the image wherever the page shows it, failing
+closed to a solid image when the mask cannot be shown to cover it
+([src/surface/screenshotMask.ts](src/surface/screenshotMask.ts)).
 
 **Honest limits**, stated directly in `policy.ts`'s own header comment rather than glossed over:
 this gate does not sandbox the browser process or the target page — a compromised or adversarial

@@ -15,6 +15,8 @@ import { OtelTelemetry, type TraceSinkConfig } from "./otel.js";
 export interface TelemetrySettings {
   serviceName: string;
   instanceId?: string;
+  /** The `replica` span attribute (D83): the worker passes its container's hostname. */
+  replica?: string;
   traces: TraceSinkConfig | null;
   /** Record metrics (a worker with a port, or the API with --metrics). */
   metrics: boolean;
@@ -22,12 +24,12 @@ export interface TelemetrySettings {
   listen: { port: number; host: string } | null;
 }
 
-export const DEFAULT_METRICS_HOST = "127.0.0.1";
+const DEFAULT_METRICS_HOST = "127.0.0.1";
 
 /** Settings from the environment, plus a warning for each setting that was ignored. Never throws. */
 export function telemetrySettingsFromEnv(
   env: NodeJS.ProcessEnv,
-  defaults: { serviceName: string; instanceId?: string; metrics?: "port" | "on" | "off" },
+  defaults: { serviceName: string; instanceId?: string; replica?: string; metrics?: "port" | "on" | "off" },
 ): { settings: TelemetrySettings; warnings: string[] } {
   const warnings: string[] = [];
   let traces: TraceSinkConfig | null = null;
@@ -50,7 +52,7 @@ export function telemetrySettingsFromEnv(
   }
   const metrics = defaults.metrics === "on" ? true : defaults.metrics === "off" ? false : listen !== null;
   const serviceName = env.OTEL_SERVICE_NAME?.trim() || defaults.serviceName;
-  return { settings: { serviceName, instanceId: defaults.instanceId, traces, metrics, listen }, warnings };
+  return { settings: { serviceName, instanceId: defaults.instanceId, replica: defaults.replica, traces, metrics, listen }, warnings };
 }
 
 /** Rule 6: the one flush at exit is capped at 2 s. */
@@ -71,6 +73,7 @@ export function createTelemetry(settings: TelemetrySettings, options: { log?: Te
   return new OtelTelemetry({
     serviceName: settings.serviceName,
     instanceId: settings.instanceId,
+    replica: settings.replica,
     traces: settings.traces,
     metrics: settings.metrics,
     log: options.log,

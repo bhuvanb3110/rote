@@ -27,7 +27,7 @@ export function inputsToZodSchema(inputs: TypedParam[]): z.ZodObject<Record<stri
   return z.object(shape);
 }
 
-export function outputsToZodSchema(outputs: TypedOutput[]): z.ZodObject<Record<string, z.ZodTypeAny>> {
+function outputsToZodSchema(outputs: TypedOutput[]): z.ZodObject<Record<string, z.ZodTypeAny>> {
   const shape: Record<string, z.ZodTypeAny> = {};
   for (const output of outputs) {
     shape[output.name] = zodForType(output.type).describe(output.shape);

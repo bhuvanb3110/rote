@@ -300,6 +300,33 @@ describe("spans", () => {
     await t.shutdown(100);
   });
 
+  it("the replica (D83): on every span, with the attributes the caller set; absent when not configured or not an identifier", async () => {
+    const t = new OtelTelemetry({ serviceName: "rote-worker", instanceId: "w-1", replica: "a1b2c3d4e5f6", traces: { kind: "memory" }, metrics: false });
+    t.startSpan("job.attempt", { traceId: TRACE, rootSpanId: ROOT, attributes: { attempt: 1 } }).end();
+    const step = t.startSpan("capability.step", { traceId: TRACE, rootSpanId: ROOT });
+    step.setAttributes({ step_index: 0, replica: "spoofed" }); // a caller cannot overwrite it
+    step.end();
+    await t.flush(1000);
+    expect(t.finishedSpans().map((s) => s.attributes)).toEqual([
+      { attempt: 1, replica: "a1b2c3d4e5f6" },
+      { step_index: 0, replica: "a1b2c3d4e5f6" },
+    ]);
+    await t.shutdown(100);
+
+    for (const replica of [undefined, "has spaces", ""]) {
+      const u = new OtelTelemetry({ serviceName: "rote-worker", replica, traces: { kind: "memory" }, metrics: false });
+      u.startSpan("job.attempt", { traceId: TRACE, rootSpanId: ROOT, attributes: { attempt: 1 } }).end();
+      await u.flush(1000);
+      expect(u.finishedSpans()[0]!.attributes, String(replica)).toEqual({ attempt: 1 });
+      await u.shutdown(100);
+    }
+  });
+
+  it("the worker's settings carry the replica to the telemetry it creates", () => {
+    const { settings } = telemetrySettingsFromEnv({ OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4318" }, { serviceName: "rote-worker", instanceId: "w-1", replica: "a1b2c3d4e5f6" });
+    expect(settings.replica).toBe("a1b2c3d4e5f6");
+  });
+
   it("a holder span gets its deterministic id; the next span is random again; an invalid forced id is ignored", async () => {
     const t = new OtelTelemetry({ serviceName: "rote-worker", traces: { kind: "memory" }, metrics: false });
     t.startSpan("job.attempt", { traceId: TRACE, rootSpanId: ROOT, spanId: HOLDER, startTime: Date.now() - 50 }).end();

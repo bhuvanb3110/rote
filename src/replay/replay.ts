@@ -9,7 +9,7 @@
 import { randomUUID } from "node:crypto";
 import { WebSurface } from "../surface/index.js";
 import type { ExecutableAction, Observation } from "../surface/index.js";
-import { buildPolicyForOrigin, policyGate, redact } from "../safety/index.js";
+import { buildPolicyForOrigin, policyGate, redact, sensitiveKeysFromInputs } from "../safety/index.js";
 import { EvidenceRecorder, defaultEvidenceBaseDir } from "../evidence/index.js";
 import { ReplayResultSchema, type Capability, type ReplayResult, type Step } from "../artifact/index.js";
 import { approvalKey, checkApproval, computeRunConfidence, recordConfidenceRun, stepConfidence } from "../confidence/index.js";
@@ -21,6 +21,19 @@ import type { ObservedStepEnd, ReplayObservation, ReplayOptions } from "./types.
 
 /** Upper bound on waiting for the bank's answer to the irreversible click (IrreversibleHooks.after). */
 const IRREVERSIBLE_SETTLE_TIMEOUT_MS = 10_000;
+
+/**
+ * The values no screenshot may show (D81, REPO_NOTES known limitation 1): those of the capability's `redact: true`
+ * inputs, as given in `params` (a number or boolean as its text). Driven by the artifact, never by selectors.
+ */
+export function screenshotMaskValues(capability: Capability, params: Record<string, unknown>): string[] {
+  const values: string[] = [];
+  for (const name of sensitiveKeysFromInputs(capability.inputs)) {
+    const value = params[name];
+    if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") values.push(String(value));
+  }
+  return values;
+}
 
 function buildExecutableAction(step: Step, params: Record<string, unknown>): ExecutableAction {
   switch (step.action.kind) {
@@ -137,7 +150,12 @@ export async function runReplay(options: ReplayOptions): Promise<ReplayResult> {
   }
 
   const policy = buildPolicyForOrigin(options.entryUrl);
-  const surface = await WebSurface.launch({ headless: options.headless ?? true, browser: options.browser });
+  // Every screenshot of this run masks the redacted inputs' values (D81). Not an option: it changes only pixels.
+  const surface = await WebSurface.launch({
+    headless: options.headless ?? true,
+    browser: options.browser,
+    maskValues: screenshotMaskValues(capability, params),
+  });
   controller?.bind(surface, evidence);
   const outputsByStepId = new Map<string, string>();
   const stepConfidenceScores: number[] = [];
@@ -306,7 +324,9 @@ export async function runReplay(options: ReplayOptions): Promise<ReplayResult> {
     const validated = ReplayResultSchema.parse(marked);
     const confidence = computeRunConfidence(stepConfidenceScores);
     const commitUncertain = validated.status === "success" ? undefined : validated.commitUncertain;
-    await evidence.append({ turn: -1, kind: "result", detail: { status: validated.status, confidence, commitUncertain } });
+    // screenshotFullMasks: screenshots replaced by a solid image (D81's fail-closed gate); only when there were any.
+    const screenshotFullMasks = surface.screenshotFullMasks > 0 ? surface.screenshotFullMasks : undefined;
+    await evidence.append({ turn: -1, kind: "result", detail: { status: validated.status, confidence, commitUncertain, screenshotFullMasks } });
     if (validated.status === "success") {
       await recordConfidenceRun(capability.id, confidence, runId, {
         ...approvalKey(approvalArtifact),

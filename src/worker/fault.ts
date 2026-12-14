@@ -30,12 +30,12 @@
 import { writeSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 
-export const FAULT_POINT_RE =
+const FAULT_POINT_RE =
   /^(after-dequeue|after-step-\d{2}|before-submit|after-submit|before-complete|after-complete|verify-after-login|verify-after-count|verify-before-result|verify-before-requeue|verify-after-requeue|recover-in-transaction|stall-after-intent)$/;
 
 /** Points that stall instead of killing (they need ROTE_FAULT_STALL_MS). */
 export const STALL_FAULT_POINTS = ["stall-after-intent"] as const;
-export const MAX_STALL_MS = 600_000;
+const MAX_STALL_MS = 600_000;
 
 /** The recovery-internal points (fired by the worker that recovers or verifies the job). */
 export const RECOVERY_FAULT_POINTS = [

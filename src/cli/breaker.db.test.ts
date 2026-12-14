@@ -42,10 +42,19 @@ async function openBreaker(tenant: string): Promise<void> {
 describe("rote breaker", () => {
   it("status: exit 0 with no breakers; exit 1 and a row per breaker when one is not closed; --json", async () => {
     expect(await cli("status")).toMatchObject({ code: 0, out: expect.stringContaining("no breakers yet") });
+    const insertedAt = Date.now();
     await openBreaker("tenant-b");
     const table = await cli("status");
+    const elapsedSeconds = (Date.now() - insertedAt) / 1000;
     expect(table.code).toBe(1);
-    expect(table.out).toMatch(/transfer\s+tenant-b\s+open\s+5\s+0\.50\s+4\d s\s+0\s+1\s+consecutive_failures/);
+    // The cooldown left counts down in wall time while the CLI process starts (several seconds on a loaded
+    // machine), so it is bounded by the time this test measured, not pinned to "4x s" (D86: that pin failed once
+    // with "39 s"). One second of slack: Postgres's clock (in Docker's VM) and this process's clock can differ.
+    const row = table.out.match(/transfer\s+tenant-b\s+open\s+5\s+0\.50\s+(\d+) s\s+0\s+1\s+consecutive_failures/);
+    expect(row, table.out).not.toBeNull();
+    const cooldownLeft = Number(row?.[1]);
+    expect(cooldownLeft).toBeLessThanOrEqual(45);
+    expect(cooldownLeft).toBeGreaterThanOrEqual(Math.floor(45 - elapsedSeconds) - 1);
     const json = await cli("status", "--json");
     expect(JSON.parse(json.out)).toEqual([
       expect.objectContaining({ capability: "transfer", tenant: "tenant-b", state: "open", consecutiveFailures: 5, rollingConfidence: 0.5, heldJobs: 0, openedCount: 1 }),

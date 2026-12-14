@@ -591,8 +591,9 @@ describe("signal: abort always rejects, closes the context at once, records noth
 });
 
 describe("onStep hook (D34): additive, once per passed step, a throw rejects", () => {
-  // Both run one full transfer: 30 s, like every other full transfer in this file (step-13.md reviewer decision 3 on
-  // 13b; at vitest's default 5 s both timed out under load, evidence/step-13b/flakes.md).
+  // Each runs a transfer: 30 s, like every other full transfer in this file (step-13.md reviewer decision 3 on 13b; at
+  // vitest's default 5 s two of them timed out under load, evidence/step-13b/flakes.md; the other three got 30 s with
+  // reviewer decision 1 on 13c).
   it("absent: nothing changes (every other test in this file runs without it)", async () => {
     const result = await transfer({ memo: "onstep-absent" });
     expect(result.status).toBe("success");
@@ -631,7 +632,7 @@ describe("onStep hook (D34): additive, once per passed step, a throw rejects", (
     expect(seen).toEqual(["step-01", "step-02", "step-03"]);
     expect(await ledger()).toHaveLength(0);
     expect(browser.contexts()).toHaveLength(0);
-  });
+  }, 30_000);
 
   it("a throw AFTER the irreversible step still rejects with that error (a hook error, not a result): exactly 1 row", async () => {
     const boom = new Error("fault at after-step-12");
@@ -640,7 +641,7 @@ describe("onStep hook (D34): additive, once per passed step, a throw rejects", (
     ).rejects.toBe(boom);
     expect(await ledger()).toHaveLength(1);
     expect(browser.contexts()).toHaveLength(0);
-  });
+  }, 30_000);
 
   it("not called for a step that failed its checkpoint", async () => {
     const seen: string[] = [];
@@ -652,7 +653,7 @@ describe("onStep hook (D34): additive, once per passed step, a throw rejects", (
     const failedAt = result.status === "failure" ? result.atStepId : undefined;
     if (failedAt) expect(seen).not.toContain(failedAt);
     expect(seen.length).toBeLessThan(transferBase.steps.length);
-  });
+  }, 30_000);
 });
 
 // Step 13a (docs/plans/step-13a.md section 3): telemetry's view of a run. Synchronous, never awaited, and an

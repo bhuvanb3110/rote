@@ -3672,3 +3672,229 @@ limits, and that a laptop with 4 cores runs out of CPU for browsers at 4 workers
 which here means more machines (FLEET_DESIGN, "Beyond one machine").
 
 **Date.** 2026-12-14
+
+**Amendment (Step 16, 2026-12-13, the reviewer's answers on Step 15).**
+- **No clock recording.** The drift's cause is stated as "likely thermal throttling, not measured", in FLEET_DESIGN
+  too. The alternative above stays unbuilt.
+- **The README's load-test row** says it: "4 workers is the operating point on this laptop; beyond that, add CPU or
+  machines."
+
+## D81: Credential values are masked out of every replay screenshot, from the capability's redacted inputs, fail closed
+
+(Step 16; docs/plans/step-16.md section 1; REPO_NOTES known limitation 1.)
+
+**Decision.**
+- **What is masked comes from the artifact.** `runReplay` reads the capability's inputs marked `redact: true`
+  (`sensitiveKeysFromInputs`, the same helper that redacts evidence) and passes their values from `params` to
+  `WebSurface.launch({ maskValues })` (`screenshotMaskValues`). No selector is written down anywhere. It is not a
+  `runReplay` option: every caller gets it, and it changes only screenshot pixels. With no redacted input, screenshots
+  are taken exactly as before.
+- **What counts as showing a value.** Before each screenshot, one read-only `evaluateAll` per frame over
+  `body, body *` (`planFrameMasks`, `src/surface/screenshotMask.ts`) flags:
+  - every `input` or `textarea` whose current value contains a mask value, and a `select` whose text does. A
+    password field is masked too: its dots show the length;
+  - the smallest elements whose text contains one: the element's `textContent` does and no child element's does. A
+    value split across tags (`Signed in as <b>al</b>ice`) masks the whole line.
+
+  Matching ignores case, so CSS `text-transform` cannot hide a match. Over-masking is the safe direction. Each flagged
+  element is passed to `page.screenshot({ mask, maskColor: "#FF00FF" })` as `nth(i)` of that same locator. The bank's
+  DOM is never changed.
+- **The gate, fail closed.** A masked screenshot is kept only if:
+  - no flagged element's rendered text (a `Range` over its contents) lies outside its own box, unless the element
+    clips that axis (an overflow Playwright's box would not cover); and
+  - the plan made again right after the screenshot is identical (the URL and every frame's indices), so each `nth(i)`
+    covered the element it was planned for.
+  
+  Otherwise it is retried, 3 times in all, and then replaced by a solid mask-colour PNG of the viewport
+  (`solidPng`). `screenshotFullMasks` counts these, and the run's `result` evidence entry records the count when it is
+  not 0. A planning error never yields an unmasked screenshot. A screenshot error still throws as before (D8's retry
+  applies to masked screenshots too).
+- **Tests.**
+  - `src/surface/mask.test.ts` (Chromium): the PNG is decoded in the browser, and the pixels inside each element's
+    measured box are counted.
+  - `src/surface/webSurface.test.ts`: the gate on a fake page.
+  - `src/replay/replay.test.ts`: a member-lookup replay against the mock bank. Screenshots 1–4 (the typed User ID,
+    then "Signed in as operator") carry the mask colour; the member page carries none.
+  - **Mutant 18** drops the mask list. It is caught by 8 tests in all three files. CI's mutation-check job now
+    installs Chromium for it.
+
+**Not covered** (REPO_NOTES): text drawn into a `<canvas>`, CSS-generated content (`::before`), closed shadow roots,
+and an ancestor that clips an element's overflow (it is counted as escaping, so it gives a solid image: safe, not
+precise). Discovery's screenshots are not masked: discovery starts with no capability, so it has no redacted inputs
+yet (an open question for the reviewer).
+
+**Alternatives considered.**
+- **Hard-coded selectors** (`text=Signed in as`): the instruction rules it out. Every bank shows the operator
+  differently, and the artifact already knows which inputs are secret.
+- **`getByText(value)` locators:** simpler, but they match the text of one element only, so a value split across
+  tags would be missed, and there is no handle for input values.
+- **Tagging elements with a data attribute, then masking by it:** writes into the bank's page. The `nth(i)` of one
+  read-only locator needs no write.
+- **Masking the whole page when anything is uncertain, by CSS (`style: html { opacity: 0 }`):** the page can override
+  CSS; a PNG built in Node cannot be overridden.
+- **An OCR check of each screenshot:** a new heavy dependency, and its own error rate. The geometric gate checks the
+  thing that can go wrong (a box that does not cover its text, or a page that moved).
+
+**Why.** CLAUDE.md: credentials never land in screenshots. The mock's credentials are fake, so committed evidence was
+safe, but against a real bank every screenshot after login printed the operator's username. Driving the mask from the
+artifact keeps the rule in one place: an input marked `redact` is hidden from evidence, logs and screenshots alike.
+
+**Date.** 2026-12-14
+
+## D82: postgres:17 and the Playwright base image are pinned by digest; the pin check checks the digests
+
+(Step 16; docs/plans/step-16.md section 2; 13c reviewer decision 2.)
+
+**Decision.**
+- **The Dockerfile:** `ARG PLAYWRIGHT_DIGEST=sha256:1507cbfc…f525579`, the multi-arch index of
+  `mcr.microsoft.com/playwright:v1.65.1-noble` (its amd64 image created 2026-11-13). Both stages are
+  `FROM mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble@${PLAYWRIGHT_DIGEST}`. The version stays in the
+  tag, so the image still reads as what it is.
+- **Postgres:** `postgres:17@sha256:ff871389…cdd3b4f` in `docker-compose.yml` and in every CI service container
+  (`ci.yml` ×3, `crash-matrix-telemetry-dead.yml`). It is the index every run so far used locally (`PG_VERSION`
+  17.11, created 2026-11-05). The tag has since moved to `97fb5337…`. Pinning what was tested is not an upgrade, and
+  adopting the newer image is a later, reviewed step (D61).
+- **`check:playwright-pin` checks, offline** (`scripts/lib/playwrightPin.ts`):
+  - `PLAYWRIGHT_DIGEST` is `sha256:` and 64 lower-case hex;
+  - every `FROM` is exactly the Playwright image by version and digest;
+  - every `image: postgres…` in Compose and the workflows is `postgres:<major>@sha256:<64 hex>`, all the same.
+- **`--online`** also asks the registry (`docker buildx imagetools inspect`) that each pinned digest resolves, and
+  whether its tag still points at it. A moved tag is reported, not failed. CI runs the offline check; the `docker`
+  job's build proves the digest exists. Evidence: `evidence/step-16/image-pins/`.
+
+**Alternatives considered.**
+- **Pin to the tag's current digest** (postgres `97fb5337…`): that is an upgrade nobody tested, and D61 keeps
+  upgrades in their own step.
+- **`--online` in CI:** a tag moving upstream would turn a required check red with no change in the repo.
+- **A table of known digests per Playwright version in the check:** a second copy of the pin, which would need its
+  own check.
+
+**Why.** A tag can be re-pushed, a digest cannot: the image a run used is then exactly the image the next run uses,
+locally and in CI, like the observability images (13c).
+
+**Date.** 2026-12-14
+
+## D83: The replica (the container's hostname) is an attribute on every worker span
+
+(Step 16; docs/plans/step-16.md section 3; 13c reviewer decision 7.)
+
+**Decision.** `OtelTelemetry` takes `replica` in its configuration and adds `replica: <value>` to every span it
+starts. The worker passes `os.hostname()`, which is the container's id in Compose. It is the emitting process's
+replica, like `service.instance.id`: a recovering worker's `job.attempt.recovered` span carries the recoverer's
+replica, and the dead worker's replica is still the prefix of its `worker_id`. `names.ts` lists it as
+`PROCESS_SPAN_ATTRIBUTES`: no caller can set or overwrite it (it is on no span's allowlist), and the redaction test
+allows it on every span. A value that is not a plain identifier is dropped, like any attribute. The API sets none.
+
+**Alternatives considered.**
+- **A resource attribute (`host.name`):** semantically the usual home, and Jaeger shows resource attributes too. The
+  reviewer asked for a span attribute, which every trace view and search shows on the span itself.
+- **Per-name allowlist entries:** twelve edits for one per-process value, and a caller could then set it.
+
+**Why.** 13c's decision 7 accepted that a restarted process counts as a different worker, and asked for a way to tell
+"another process on the same replica" from "another replica". The worker id changes on restart; the hostname does
+not.
+
+**Date.** 2026-12-14
+
+## D84: Dead code by knip: exports used only in their own file are unexported; schemas and signature types stay
+
+(Step 16; docs/plans/step-16.md section 5.)
+
+**Decision.**
+- **The tool, under D61.** `knip` 6.52.0, the newest published before 2026-12-06 (today − 7), run as
+  `npm exec --before=2026-12-06 --package=knip@6.52.0 -- knip`, so its own dependencies resolve under the cooling-off
+  too. It is not added to `package.json`: an audit, not a build tool. `knip.json` (committed) names the entry points
+  its plugins do not infer: `scripts/*.ts` and `examples/*.ts`. Package scripts, Compose's commands, the worker and
+  the vitest projects (every test file an entry) are inferred.
+- **What it found** (`evidence/step-16/knip/before.txt`): **0 unused files, 0 unused dependencies**, 108 unused
+  exports and 33 unused exported types. Every finding was checked: `before-classified.tsv` counts each name in its own
+  file and in every other tracked file, docs and mutation patches included.
+- **Unused exports, 93 removed** (one commit):
+  - 89 `export` keywords dropped where the value is used only inside its own file (SQL constants, defaults, test-env
+    constants, helpers). `tsc --noUnusedLocals` then reports nothing, so none of them was dead outright: each is still
+    used where it is declared. The list is `evidence/step-16/knip/unexport.log`.
+  - 4 value re-exports dropped from `src/telemetry/index.ts` (`DEFAULT_METRICS_HOST`, `DEFAULT_BATCH`,
+    `closedByHolder`, `holderIdOf`); the last two are still exported from `orphans.ts`, whose test imports them.
+  - Mutation patches 08 and 17 quoted `export const …` as context. Their context lines were updated; all 18 apply.
+- **Unused exported types, 1 removed** (one commit): `SpanAttributeValue`, declared and used nowhere.
+- **Kept, with the reason** (`evidence/step-16/knip/after.txt` lists exactly these 47):
+  - **15 Zod schemas:** the artifact's parts (`LocatorStrategySchema`, `ActionSchema`, `ValueRefSchema`, `StepSchema`,
+    `TypedValueTypeSchema`, `TypedParamSchema`, `TypedOutputSchema`, `BusinessOutcomeSchema`,
+    `RecoverableRuleSchema`), the `ReplayResult` union's (`FailureCategorySchema`, `CommitUncertainSchema`), the
+    `status/` files' (`ConfidenceRunRecordSchema`, `ApprovalStatusSchema`, `CapabilityStatusSchema`) and the jobs
+    table's state (`JobStateSchema`). CLAUDE.md is schema-first: one definition is the type, the JSON and the runtime
+    validator. Each part of a persisted shape stays importable on its own, for a future surface or tool that builds or
+    checks one part.
+  - **4 inferred types beside those schemas** (`FailureCategory`, `CommitUncertain`, `ApprovalStatus`, `AttemptRow`):
+    the same convention, a schema and its `z.infer` type side by side.
+  - **28 types that name a parameter, an option, a field or a return value of an exported function, class or type**
+    (checked line by line: `evidence/step-16/knip/kept-types.txt`; `IrreversibleHooks`
+    and `StepHooks` in `ReplayOptions`, `PolicyRule`, `CatalogQueueOptions`, the telemetry seam's `TelemetrySettings`,
+    `TraceSinkConfig`, `OtelTelemetryConfig`, `SpanParent` and the orphan types, `BatchConfig`, `LedgerRow`, and the
+    rest). Unexporting them is legal TypeScript, but a caller could no longer name the type of what it passes or
+    gets back. They cost nothing at run time.
+- **Proof:** `npm test` before the unexport commit (it touches the worker, the queue and replay's neighbours;
+  `test-logs/07`), `test:fast` before the type deletion (`test-logs/09`), the full mutation check at the end of the
+  step (every patch applies and is caught), and knip again after (`after.txt`).
+
+**Alternatives considered.**
+- **Remove every knip finding:** it would unexport the schema parts and the signature types above, which the code
+  uses through the exported shapes.
+- **Add knip to devDependencies and CI:** a new required gate is its own decision, and a dependency addition goes
+  through D61's own step. The committed `knip.json` makes the audit repeatable meanwhile.
+- **Leave exports alone:** an export no file imports reads as API. Unexported, the file says what is internal.
+
+**Why.** The roadmap asked for dead code removed with knip. It found no dead files or dependencies; what it found was
+visibility, and narrowing it costs nothing at run time and makes each module's real surface visible.
+
+**Date.** 2026-12-14
+
+## D85: Scope changes on Day 4: the evidence diet dropped, lookup 1.3.0 deferred, a repo tidy added to Step 17
+
+(Step 16; docs/plans/day4-roadmap.md "Scope changes"; the reviewer's instruction for Step 16.)
+
+**Decision.**
+- **The evidence diet is dropped.** A full clone's `.git` is **23.2 MiB**, against **153.6 MiB** checked out
+  (150.3 MiB of it `evidence/`), measured by `scripts/clone-size.ts` on `main` at `dea79b0`
+  (`evidence/step-16/clone-size/summary.md`). Git stores each distinct content once, compressed: the 10,855 evidence
+  files hold 5,419 distinct contents. Moving files to Release assets would save a reader little and cost every link.
+  The reviewer's figures were ~24 MB and ~185 MB; the clone matches, and the checkout is smaller because the script
+  counts tracked files only.
+- **`transfer-history-lookup` 1.3.0** (reading every duplicate's reference) is deferred: a documented follow-up in
+  FLEET_DESIGN's "What is guaranteed, and what is not". It changes what a job records, not what is detected.
+- **Step 17 gains a repo tidy, moves only:** `evidence/proof/` (only what the README and FLEET_DESIGN cite, renamed
+  without "step"/"day"), `evidence/history/` (the rest), `docs/history/` (the plans and REPO_NOTES; DECISIONS.md
+  stays), every link rewritten by a script and checked by `check:links`, and no step/day name in a path the README or
+  docs link.
+
+**Alternatives considered.** Building the diet as planned: the measurement removed its reason.
+
+**Why.** The reviewer's call, recorded with the measurement behind it.
+
+**Date.** 2026-12-14
+
+## D86: The one failure in Step 16's logged runs: the breaker status test pinned a wall-clock countdown
+
+(Step 16; docs/plans/step-16.md section 6; `evidence/step-16/flakes.md`.)
+
+**Decision.**
+- **Named.** `src/cli/breaker.db.test.ts` > "status: exit 0 with no breakers; exit 1 and a row per breaker when one is
+  not closed; --json" failed once, in `test:fast` run 08 (985/986). It is the only failure in the step's logged runs.
+- **Cause.** The test opens a breaker with `open_until = now() + 45 s`, then runs `rote breaker status` as a new
+  process and matched the "cooldown left" column with `4\d s`. That column counts down in wall time while the process
+  starts; under the full suite's load the start took over 5 s and the CLI printed `39 s`. The CLI was right.
+- **Fix.** The test measures the time from just before the insert to the CLI's exit and requires
+  `floor(45 − elapsed) − 1 ≤ cooldown left ≤ 45` (1 s for Postgres's clock, in Docker's VM, against the host's). The rest
+  of the row is matched exactly as before. No other test pins a wall-clock countdown (searched).
+- **Every run of the step keeps its full log** in `evidence/step-16/test-logs/`, passing or not.
+
+**Alternatives considered.**
+- **A longer cooldown (`interval '1 hour'`) and a looser regex:** it hides the dependence on start-up time instead of
+  bounding it, and a wrong cooldown in the right range would pass.
+- **Freezing the clock:** the CLI is a separate process reading Postgres's `now()`; there is no clock to freeze.
+- **Raising the test's timeout:** the test did not time out; the value it read had changed.
+
+**Why.** The instruction: if any test fails even once, name it and fix its cause. The cause was the test reading a
+value that depends on how fast a process starts.
+
+**Date.** 2026-12-14

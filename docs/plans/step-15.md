@@ -95,3 +95,14 @@ As planned, with these differences and additions:
   - the evidence index;
   - D80, and an amendment to D9 (8 workers ran too, without an OOM).
 - **Not built:** recording the processor clock, to prove the drift's cause (an open question for the reviewer).
+
+## Reviewer answers (2026-12-13)
+
+Given with the Step 16 instruction, after PR #10 merged into `main` (`dea79b0`). Applied in Step 16
+(`docs/plans/step-16.md` section 0).
+1. **Keeping the discarded first matrix:** right.
+2. **No clock recording.** The docs say "likely thermal throttling, not measured".
+3. **The README's load-test row** adds: "4 workers is the operating point on this laptop; beyond that, add CPU or
+   machines."
+4. **`evidence/load-test/`** is fine.
+5. and 6. Accepted.

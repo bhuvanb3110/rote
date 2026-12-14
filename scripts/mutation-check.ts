@@ -136,6 +136,12 @@ export const MUTANTS: Mutant[] = [
     what: "Step 14 (D75): a half-open breaker admits every job of its (capability, tenant), not only its probe (the dequeue predicate's `probe_job_id <> q.id` becomes `false`)",
     tests: ["src/queue/dequeue.db.test.ts", "src/fleet/breakerModelVsReal.db.test.ts"],
   },
+  {
+    id: "18",
+    patch: "18-screenshot-mask-dropped.patch",
+    what: "Step 16 (D81): the screenshot is taken with an empty mask list (the planned masks are dropped), so a credential the page shows lands in the evidence",
+    tests: ["src/surface/webSurface.test.ts", "src/surface/mask.test.ts", "src/replay/replay.test.ts"],
+  },
 ];
 
 function argValue(name: string): string | undefined {

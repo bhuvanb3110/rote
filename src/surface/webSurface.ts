@@ -1,5 +1,6 @@
-import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type Locator, type Page } from "playwright";
 import { resolveDescriptor } from "./locate.js";
+import { MASK_CANDIDATES_SELECTOR, SCREENSHOT_MASK_COLOR, normalizeMaskValues, planFrameMasks, solidPng } from "./screenshotMask.js";
 import type {
   ElementDescriptor,
   ExecutableAction,
@@ -21,6 +22,13 @@ export interface WebSurfaceOptions {
    * to launch and own a browser, exactly as before.
    */
   browser?: Browser;
+  /**
+   * Values that must never show in a screenshot (docs/DECISIONS.md D81): runReplay passes the values of the
+   * capability's `redact: true` inputs. Every element showing one is painted over, and a screenshot whose masks
+   * cannot be trusted is replaced by a solid image (src/surface/screenshotMask.ts). Empty values are ignored. Absent
+   * or empty: screenshots are taken exactly as before.
+   */
+  maskValues?: readonly string[];
 }
 
 const MAX_ARIA_SNAPSHOT_CHARS = 4000;
@@ -35,6 +43,19 @@ const DEFAULT_WAIT_FOR_TIMEOUT_MS = 5000;
 const SCREENSHOT_MAX_ATTEMPTS = 3;
 const SCREENSHOT_BACKOFF_MS = 100;
 const TRANSIENT_SCREENSHOT_ERROR = /Unable to capture screenshot/;
+
+// A masked screenshot is kept only if the mask plan made right after it equals the one made before it (D81). A page
+// still changing gets this many tries; then the screenshot fails closed (a solid image).
+const MASK_PLAN_PASSES = 3;
+/** The fail-closed image's size when the page reports no viewport (a headed window without one). */
+const FALLBACK_VIEWPORT = { width: 1280, height: 720 };
+
+interface MaskPlan {
+  locators: Locator[];
+  /** The page URL and every frame's planned indices: equal keys mean the same elements are masked. */
+  key: string;
+  escaped: number;
+}
 
 /** How waiting for an action's resulting navigation ended. Never an exception. */
 export type NavigationSettle =
@@ -88,14 +109,19 @@ export class WebSurface implements Surface {
   private readonly provenanceLog: LocatorProvenanceEntry[] = [];
   private lastReadTextValue: string | null = null;
   private screenshotRetryCount = 0;
+  private screenshotFullMaskCount = 0;
+  private screenshotMaskedElementCount = 0;
   /** False when the browser was passed in: then close() must leave it running for the next job. */
   private readonly ownsBrowser: boolean;
+  /** Non-empty, de-duplicated (normalizeMaskValues). Empty: screenshots are not masked. */
+  private readonly maskValues: string[];
 
-  private constructor(browser: Browser, context: BrowserContext, page: Page, ownsBrowser = true) {
+  private constructor(browser: Browser, context: BrowserContext, page: Page, ownsBrowser = true, maskValues: readonly string[] = []) {
     this.browser = browser;
     this.context = context;
     this.page = page;
     this.ownsBrowser = ownsBrowser;
+    this.maskValues = normalizeMaskValues(maskValues);
   }
 
   static async launch(options: WebSurfaceOptions = {}): Promise<WebSurface> {
@@ -103,7 +129,7 @@ export class WebSurface implements Surface {
       const context = await options.browser.newContext();
       try {
         const page = await context.newPage();
-        return new WebSurface(options.browser, context, page, false);
+        return new WebSurface(options.browser, context, page, false, options.maskValues);
       } catch (err) {
         await context.close().catch(() => undefined);
         throw err;
@@ -112,7 +138,7 @@ export class WebSurface implements Surface {
     const browser = await chromium.launch({ headless: options.headless ?? false });
     const context = await browser.newContext();
     const page = await context.newPage();
-    return new WebSurface(browser, context, page, true);
+    return new WebSurface(browser, context, page, true, options.maskValues);
   }
 
   /** Exposed so src/escalation can hand control to a human on this SAME live session. */
@@ -136,6 +162,16 @@ export class WebSurface implements Surface {
   /** How many screenshot captures were retried on this surface (a fleet metric later). */
   get screenshotRetries(): number {
     return this.screenshotRetryCount;
+  }
+
+  /** Screenshots replaced by a solid image because their masks could not be trusted (D81's fail-closed gate). */
+  get screenshotFullMasks(): number {
+    return this.screenshotFullMaskCount;
+  }
+
+  /** Elements masked, summed over the screenshots kept. */
+  get screenshotMaskedElements(): number {
+    return this.screenshotMaskedElementCount;
   }
 
   /** Closes the browser if this surface launched it, otherwise only this surface's context. */
@@ -193,10 +229,53 @@ export class WebSurface implements Surface {
       );
   }
 
+  /**
+   * With no mask values, a plain screenshot (with D8's retry), exactly as before. With them (D81): plan the masks,
+   * take the screenshot with them, plan again; keep it only if both plans agree and no flagged text escapes its box.
+   * Anything else, after MASK_PLAN_PASSES tries, returns a solid image in the mask colour: never an unmasked one.
+   * A screenshot error itself (not a planning error) still throws as before.
+   */
   private async captureScreenshot(): Promise<Buffer> {
+    if (this.maskValues.length === 0) return this.screenshotWithRetry();
+    for (let pass = 1; pass <= MASK_PLAN_PASSES; pass += 1) {
+      const before = await this.planMasks();
+      if (before === null) continue; // the page was changing (e.g. a navigation): plan again
+      if (before.escaped > 0) break; // text outside its element's box: a mask cannot cover it
+      const shot = await this.screenshotWithRetry({ mask: before.locators, maskColor: SCREENSHOT_MASK_COLOR });
+      const after = await this.planMasks();
+      if (after !== null && after.key === before.key && after.escaped === 0) {
+        this.screenshotMaskedElementCount += before.locators.length;
+        return shot;
+      }
+    }
+    this.screenshotFullMaskCount += 1;
+    const size = this.page.viewportSize() ?? FALLBACK_VIEWPORT;
+    return solidPng(size.width, size.height);
+  }
+
+  /** Every frame's mask plan, or null if any frame could not be read. Read-only: the page's DOM is never changed. */
+  private async planMasks(): Promise<MaskPlan | null> {
+    try {
+      const locators: Locator[] = [];
+      const parts: string[] = [this.page.url()];
+      let escaped = 0;
+      for (const [index, frame] of this.page.frames().entries()) {
+        const candidates = frame.locator(MASK_CANDIDATES_SELECTOR);
+        const plan = await candidates.evaluateAll(planFrameMasks, this.maskValues);
+        escaped += plan.escaped;
+        for (const i of plan.indices) locators.push(candidates.nth(i));
+        parts.push(`${index}:${plan.indices.join(",")}`);
+      }
+      return { locators, key: parts.join("|"), escaped };
+    } catch {
+      return null;
+    }
+  }
+
+  private async screenshotWithRetry(options?: Parameters<Page["screenshot"]>[0]): Promise<Buffer> {
     for (let attempt = 1; ; attempt += 1) {
       try {
-        return await this.page.screenshot();
+        return await this.page.screenshot(options);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         if (attempt >= SCREENSHOT_MAX_ATTEMPTS || !TRANSIENT_SCREENSHOT_ERROR.test(message)) throw err;

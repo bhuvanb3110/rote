@@ -6,7 +6,7 @@
 // in-memory mode (src/worker/telemetry.db.test.ts).
 import { describe, expect, it } from "vitest";
 import type { ReplayObservation } from "../replay/index.js";
-import { OtelTelemetry, SPAN_ATTRIBUTES, allowedAttributes, idempotencyKeyDigest, stepObserver, type SpanRecord } from "./index.js";
+import { OtelTelemetry, PROCESS_SPAN_ATTRIBUTES, SPAN_ATTRIBUTES, allowedAttributes, idempotencyKeyDigest, stepObserver, type SpanRecord } from "./index.js";
 
 const TRACE = "fedcba9876543210fedcba9876543210";
 /** A transfer job's params, the tenant's fake credentials, and its memo key: none may reach a span. */
@@ -18,8 +18,10 @@ const FORBIDDEN_VALUES = [...Object.values(PARAMS), ...Object.values(CREDS), MEM
 function expectClean(spans: SpanRecord[]): void {
   expect(spans.length).toBeGreaterThan(0);
   for (const span of spans) {
-    const allowed: readonly string[] = SPAN_ATTRIBUTES[span.name as keyof typeof SPAN_ATTRIBUTES];
-    expect(allowed, `span name ${span.name} has an allowlist`).toBeDefined();
+    const listed: readonly string[] | undefined = SPAN_ATTRIBUTES[span.name as keyof typeof SPAN_ATTRIBUTES];
+    expect(listed, `span name ${span.name} has an allowlist`).toBeDefined();
+    // Plus the instance's own attributes (the replica, D83), which no caller can set.
+    const allowed: readonly string[] = [...listed!, ...PROCESS_SPAN_ATTRIBUTES];
     for (const key of Object.keys(span.attributes)) expect(allowed, `${span.name}: attribute ${key}`).toContain(key);
     // Name, attributes and events (random hex ids could contain a digit string like "10001" by chance).
     const text = JSON.stringify({ name: span.name, attributes: span.attributes, events: span.events });
@@ -32,6 +34,13 @@ describe("span attributes: the allowlist", () => {
     expect(
       allowedAttributes("capability.step", { step_index: 2, step_id: "step-02", irreversible: true, ...PARAMS, ...CREDS, memo: MEMO, params: PARAMS, url: "http://x/", error: "boom" }),
     ).toEqual({ step_index: 2, step_id: "step-02", irreversible: true });
+  });
+
+  it("a caller cannot set the instance's own `replica` attribute (D83): it is on no span's allowlist", () => {
+    expect(allowedAttributes("job.attempt", { replica: "spoofed", attempt: 1 })).toEqual({ attempt: 1 });
+    for (const name of Object.keys(SPAN_ATTRIBUTES) as Array<keyof typeof SPAN_ATTRIBUTES>) {
+      for (const key of PROCESS_SPAN_ATTRIBUTES) expect(SPAN_ATTRIBUTES[name] as readonly string[], name).not.toContain(key);
+    }
   });
 
   it("an allowlisted key with a value that is not a plain identifier (a URL, text with spaces, an object) is dropped too", () => {

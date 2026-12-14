@@ -57,3 +57,76 @@ export function checkPlaywrightPin(dockerfileVersion: string, lock: LockfilePlay
   }
   return problems;
 }
+
+// --- Digests (13c reviewer decision 2, D82) ----------------------------------------------------------------------
+// Every base image is pinned by digest, like the observability images: a tag can be re-pushed, a digest cannot.
+
+const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
+
+/** The default of `ARG PLAYWRIGHT_DIGEST=sha256:<64 hex>`. Throws on none, no default, two that disagree, or a bad form. */
+export function dockerfilePlaywrightDigest(dockerfile: string): string {
+  const defaults = new Set<string>();
+  let declared = false;
+  for (const raw of dockerfile.split(/\r?\n/)) {
+    const m = /^ARG\s+PLAYWRIGHT_DIGEST(?:=(\S*))?\s*$/i.exec(raw.trim());
+    if (!m) continue;
+    declared = true;
+    if (m[1] !== undefined && m[1] !== "") defaults.add(m[1]);
+  }
+  if (!declared) throw new Error("Dockerfile: no ARG PLAYWRIGHT_DIGEST");
+  if (defaults.size === 0) throw new Error("Dockerfile: ARG PLAYWRIGHT_DIGEST has no default value");
+  if (defaults.size > 1) throw new Error(`Dockerfile: ARG PLAYWRIGHT_DIGEST has conflicting defaults: ${[...defaults].join(", ")}`);
+  const [digest] = defaults;
+  if (!DIGEST_RE.test(digest!)) throw new Error(`Dockerfile: ARG PLAYWRIGHT_DIGEST=${digest} is not sha256:<64 lower-case hex>`);
+  return digest!;
+}
+
+/** The exact FROM every stage must use: the version's tag AND the digest. */
+export const PLAYWRIGHT_FROM = "mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble@${PLAYWRIGHT_DIGEST}";
+
+/** Empty when every FROM is the Playwright image by version and digest (at least one FROM); else one line per problem. */
+export function checkDockerfileFroms(dockerfile: string): string[] {
+  const problems: string[] = [];
+  let froms = 0;
+  for (const [i, raw] of dockerfile.split(/\r?\n/).entries()) {
+    const m = /^FROM\s+(\S+)(?:\s+AS\s+\S+)?\s*$/i.exec(raw.trim());
+    if (!m) continue;
+    froms += 1;
+    if (m[1] !== PLAYWRIGHT_FROM) problems.push(`Dockerfile line ${i + 1}: FROM ${m[1]} is not ${PLAYWRIGHT_FROM}`);
+  }
+  if (froms === 0) problems.push("Dockerfile: no FROM line");
+  return problems;
+}
+
+/** A Postgres image reference found in a Compose or workflow file. */
+export interface PostgresImageRef {
+  file: string;
+  line: number;
+  image: string;
+}
+
+/** Every `image: postgres...` in a YAML text (Compose services, workflow service containers). */
+export function postgresImageRefs(file: string, text: string): PostgresImageRef[] {
+  const refs: PostgresImageRef[] = [];
+  for (const [i, raw] of text.split(/\r?\n/).entries()) {
+    const m = /^\s*image:\s*["']?((?:docker\.io\/)?(?:library\/)?postgres[:@]\S*?)["']?\s*(?:#.*)?$/.exec(raw);
+    if (m) refs.push({ file, line: i + 1, image: m[1]! });
+  }
+  return refs;
+}
+
+/**
+ * Empty when there is at least one reference and every one is `postgres:<major>@sha256:<64 hex>`, all with the
+ * same tag and digest; else one line per problem. Returns the pin it found as well.
+ */
+export function checkPostgresPins(refs: PostgresImageRef[]): { pin: string | undefined; problems: string[] } {
+  const problems: string[] = [];
+  if (refs.length === 0) return { pin: undefined, problems: ["no postgres image reference found"] };
+  const pins = new Set<string>();
+  for (const r of refs) {
+    if (!/^postgres:\d+@sha256:[0-9a-f]{64}$/.test(r.image)) problems.push(`${r.file}:${r.line}: ${r.image} is not postgres:<major>@sha256:<64 hex>`);
+    else pins.add(r.image);
+  }
+  if (pins.size > 1) problems.push(`the postgres pins disagree: ${[...pins].join(", ")}`);
+  return { pin: pins.size === 1 ? [...pins][0] : undefined, problems };
+}

@@ -73,13 +73,18 @@ export interface BatchConfig {
   exportTimeoutMillis: number;
 }
 
-export const DEFAULT_BATCH: BatchConfig = { maxQueueSize: 2048, maxExportBatchSize: 512, scheduledDelayMillis: 500, exportTimeoutMillis: 2000 };
-export const DEGRADED_LOG_INTERVAL_MS = 60_000;
+const DEFAULT_BATCH: BatchConfig = { maxQueueSize: 2048, maxExportBatchSize: 512, scheduledDelayMillis: 500, exportTimeoutMillis: 2000 };
+const DEGRADED_LOG_INTERVAL_MS = 60_000;
 
 export interface OtelTelemetryConfig {
   serviceName: string;
   /** service.instance.id: the worker id. */
   instanceId?: string;
+  /**
+   * The `replica` attribute on every span (names.ts PROCESS_SPAN_ATTRIBUTES, D83): the container's hostname. Ignored
+   * unless it is a plain identifier (ATTRIBUTE_STRING_RE), like any attribute value.
+   */
+  replica?: string;
   traces: TraceSinkConfig | null;
   metrics: boolean;
   batch?: Partial<BatchConfig>;
@@ -270,6 +275,8 @@ export class OtelTelemetry implements Telemetry {
   private readonly tracerProvider: TracerProvider | null = null;
   private readonly tracer: ReturnType<TracerProvider["getTracer"]> | null = null;
   private readonly ids = new ForcedIdGenerator();
+  /** Added to every span's attributes: `{ replica }`, or nothing. */
+  private readonly processAttributes: Attributes;
   private readonly guard: GuardProcessor | null = null;
   private readonly memory: InMemorySpanExporter | null = null;
 
@@ -284,6 +291,7 @@ export class OtelTelemetry implements Telemetry {
   constructor(config: OtelTelemetryConfig) {
     this.log = config.log;
     this.warnIntervalMs = config.degradedLogIntervalMs ?? DEGRADED_LOG_INTERVAL_MS;
+    this.processAttributes = config.replica !== undefined && ATTRIBUTE_STRING_RE.test(config.replica) ? { replica: config.replica } : {};
     const resource = resourceFromAttributes({
       [ATTR_SERVICE_NAME]: config.serviceName,
       ...(config.instanceId ? { "service.instance.id": config.instanceId } : {}),
@@ -412,7 +420,8 @@ export class OtelTelemetry implements Telemetry {
       }
       this.ids.next = { traceId: traceOk && options.root ? options.traceId : undefined, spanId: isSpanId(options.spanId) ? options.spanId : undefined };
       try {
-        span = this.tracer.startSpan(name, { attributes: allowedAttributes(name, options.attributes), startTime: options.startTime, root: options.root === true }, parent);
+        const attributes = { ...allowedAttributes(name, options.attributes), ...this.processAttributes };
+        span = this.tracer.startSpan(name, { attributes, startTime: options.startTime, root: options.root === true }, parent);
       } finally {
         this.ids.next = null;
       }

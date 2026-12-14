@@ -1,0 +1,90 @@
+﻿# Kept: the 28 exported types knip calls unused that name a parameter, option, field or return value of an exported
+# function, class or type. Each is listed with the lines of its own file that use it in such a signature, so a caller
+# can name what it passes or gets back. The other 19 kept findings in after.txt (15 Zod schemas and 4 z.infer types
+# beside them) are kept by the schema-first convention; see DECISIONS.md D84. Produced by a per-name grep of each
+# type's own file, then read line by line.
+scripts/lib/jaeger.ts OrphanFinding:
+    164: findings: OrphanFinding[];
+    187: const findings: OrphanFinding[] = [];
+scripts/lib/load.ts ContainerSample:
+    298: containers: ContainerSample[];
+    340: function cpuMem(rows: readonly ContainerSample[]): CpuMem {
+scripts/lib/load.ts CpuMem:
+    325: bank: CpuMem;
+    326: api: CpuMem;
+    327: postgres: CpuMem;
+    329: workers: Record<string, CpuMem>;
+scripts/lib/load.ts WorkerCountSummary:
+    452: byWorkers: WorkerCountSummary[];
+    496: const byWorkers: WorkerCountSummary[] = [];
+scripts/lib/load.ts RunInOrder:
+    454: runsInOrder: RunInOrder[];
+src/catalog/http.ts CatalogQueueOptions:
+    70: queue?: CatalogQueueOptions;
+    185: async function handleAsyncInvoke(queue: CatalogQueueOptions, req: Request, res: Response, telemetry?: Telemetry): Promis
+    272: async function handleGetJob(queue: CatalogQueueOptions, req: Request, res: Response): Promise<void> {
+src/chaos/breakerJudge.ts DemoItem:
+    80: items: DemoItem[];
+    116: const items: DemoItem[] = [];
+src/chaos/schedule.ts BankControl:
+    58: | { atMs: number; kind: "bank"; control: BankControl };
+src/fleet/breaker.ts BreakerReason:
+    103: reason: BreakerReason;
+    116: function open(row: BreakerRow, from: BreakerState, reason: BreakerReason, patch: Partial<BreakerRow> = {}): BreakerStep 
+src/fleet/model.ts ModelPhase:
+    96: readonly phases: readonly ModelPhase[];
+src/fleet/stateMachine.ts FinalJobState:
+    79: state: FinalJobState | "queued" | "verifying";
+    257: export type CompletionTarget = FinalJobState | "queued";
+src/oracle/ledger.ts JobVerdict:
+    42: const FAILING_VERDICTS: readonly JobVerdict[] = JOB_VERDICTS.filter((v) => v !== "ok");
+    55: verdict: JobVerdict;
+    64: counts: Record<JobVerdict | "ORPHAN", number>;
+    81: function judge(job: OracleJob, rows: LedgerRow[], drainTimedOut: boolean): { verdict: JobVerdict; detail: string } {
+src/oracle/ledger.ts JobFinding:
+    65: findings: JobFinding[];
+    123: const findings: JobFinding[] = jobs.map((job) => {
+src/replay/types.ts IrreversibleHooks:
+    140: onIrreversible?: IrreversibleHooks;
+src/replay/types.ts StepHooks:
+    142: onStep?: StepHooks;
+src/safety/policy.ts PolicyRule:
+    30: rules: PolicyRule[];
+src/telemetry/otel.ts BatchConfig:
+    76: const DEFAULT_BATCH: BatchConfig = { maxQueueSize: 2048, maxExportBatchSize: 512, scheduledDelayMillis: 500, exportTimeo
+    90: batch?: Partial<BatchConfig>;
+    299: const batch: BatchConfig = { ...DEFAULT_BATCH, ...config.batch };
+src/worker/reconcile.ts BatchRowResult:
+    370: result: BatchRowResult;
+src/worker/reconcile.ts BatchRow:
+    380: rows: BatchRow[];
+    400: const rows: BatchRow[] = [];
+src/worker/testEnv.ts LedgerRow:
+    62: ledger(): Promise<LedgerRow[]>;
+    120: const ledger = async () => ((await (await fetch(`${baseUrl}/control/ledger`)).json()) as { entries: LedgerRow[] }).entri
+src/telemetry/config.ts TelemetrySettings:
+    33: ): { settings: TelemetrySettings; warnings: string[] } {
+    46: let listen: TelemetrySettings["listen"] = null;
+    71: export function createTelemetry(settings: TelemetrySettings, options: { log?: TelemetryLog } = {}): Telemetry {
+src/telemetry/otel.ts TraceSinkConfig:
+    88: traces: TraceSinkConfig | null;
+src/telemetry/otel.ts OtelTelemetryConfig:
+    291: constructor(config: OtelTelemetryConfig) {
+src/telemetry/stepObserver.ts SpanParent:
+    25: parent: string | SpanParent,
+    28: const where: SpanParent = typeof parent === "string" ? { traceId: parent } : parent;
+src/telemetry/orphans.ts ExplainedOrphan:
+    129: export function explainOrphans(orphans: readonly Orphan[], rows: readonly HolderRow[]): { explained: ExplainedOrphan[]; 
+    135: const explained: ExplainedOrphan[] = [];
+src/telemetry/orphans.ts Orphan:
+    50: orphan: Orphan;
+    55: orphan: Orphan;
+    110: export function findOrphans(spans: readonly TraceSpanLike[], present: Iterable<string> = []): Orphan[] {
+    118: const orphans: Orphan[] = [];
+src/telemetry/orphans.ts UnexplainedOrphan:
+    129: export function explainOrphans(orphans: readonly Orphan[], rows: readonly HolderRow[]): { explained: ExplainedOrphan[]; 
+    136: const unexplained: UnexplainedOrphan[] = [];
+src/surface/types.ts Action:
+    6: import type { Action, ElementDescriptor, LocatorStrategy } from "../artifact/index.js";
+    8: export type { Action, ElementDescriptor, LocatorStrategy };
+    18: export type ExecutableAction = Action & { target?: ElementDescriptor; value?: string };

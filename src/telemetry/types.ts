@@ -18,8 +18,10 @@ export interface GaugeReading {
 }
 
 export type Labels = Record<string, string>;
-/** Attribute values a span may carry; anything else, and any key off the span's allowlist, is dropped. */
-export type SpanAttributeValue = string | number | boolean;
+/**
+ * What a caller offers a span. Only keys on the span's allowlist survive, with values that are numbers, booleans or
+ * plain-identifier strings (names.ts SPAN_ATTRIBUTES, ATTRIBUTE_STRING_RE); anything else is dropped.
+ */
 export type SpanAttributes = Record<string, unknown>;
 
 export interface TelemetrySpan {

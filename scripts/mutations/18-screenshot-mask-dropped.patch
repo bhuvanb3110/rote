@@ -1,0 +1,13 @@
+diff --git a/src/surface/webSurface.ts b/src/surface/webSurface.ts
+index 39c7a77..9ebda45 100644
+--- a/src/surface/webSurface.ts
++++ b/src/surface/webSurface.ts
+@@ -241,7 +241,7 @@ export class WebSurface implements Surface {
+       const before = await this.planMasks();
+       if (before === null) continue; // the page was changing (e.g. a navigation): plan again
+       if (before.escaped > 0) break; // text outside its element's box: a mask cannot cover it
+-      const shot = await this.screenshotWithRetry({ mask: before.locators, maskColor: SCREENSHOT_MASK_COLOR });
++      const shot = await this.screenshotWithRetry({ mask: [], maskColor: SCREENSHOT_MASK_COLOR });
+       const after = await this.planMasks();
+       if (after !== null && after.key === before.key && after.escaped === 0) {
+         this.screenshotMaskedElementCount += before.locators.length;

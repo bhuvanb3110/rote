@@ -1,0 +1,126 @@
+ Image rote-fleet:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 506B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.01kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 107B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [build  1/10] FROM mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+#6 resolve mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 0.0s done
+#6 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 278.81kB 0.1s done
+#5 DONE 0.1s
+
+#7 [build  2/10] WORKDIR /app
+#7 CACHED
+
+#8 [build  3/10] COPY package.json package-lock.json ./
+#8 DONE 0.1s
+
+#9 [build  4/10] RUN npm ci
+#9 ...
+
+#10 [stage-1  4/10] RUN npm ci --omit=dev && npm cache clean --force
+#10 9.224 
+#10 9.224 added 114 packages, and audited 115 packages in 8s
+#10 9.224 
+#10 9.224 30 packages are looking for funding
+#10 9.224   run `npm fund` for details
+#10 9.227 
+#10 9.227 found 0 vulnerabilities
+#10 9.229 npm notice
+#10 9.229 npm notice New major version of npm available! 11.20.0 -> 12.2.3
+#10 9.229 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#10 9.229 npm notice To update run: npm install -g npm@12.2.3
+#10 9.229 npm notice
+#10 9.360 npm warn using --force Recommended protections disabled.
+#10 DONE 12.0s
+
+#9 [build  4/10] RUN npm ci
+#9 15.53 
+#9 15.53 added 179 packages, and audited 180 packages in 14s
+#9 15.53 
+#9 15.53 50 packages are looking for funding
+#9 15.53   run `npm fund` for details
+#9 15.53 
+#9 15.53 found 0 vulnerabilities
+#9 15.54 npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+#9 15.54 npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+#9 15.54 npm warn install-scripts
+#9 15.54 npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+#9 15.54 npm notice
+#9 15.54 npm notice New major version of npm available! 11.20.0 -> 12.2.3
+#9 15.54 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#9 15.54 npm notice To update run: npm install -g npm@12.2.3
+#9 15.54 npm notice
+#9 DONE 16.7s
+
+#11 [build  5/10] COPY tsconfig.json ./
+#11 DONE 0.1s
+
+#12 [build  6/10] COPY src ./src
+#12 DONE 0.2s
+
+#13 [build  7/10] COPY mock-app ./mock-app
+#13 DONE 0.1s
+
+#14 [build  8/10] COPY scripts ./scripts
+#14 DONE 0.1s
+
+#15 [build  9/10] COPY examples ./examples
+#15 DONE 0.1s
+
+#16 [build 10/10] RUN npm run build
+#16 0.413 
+#16 0.413 > rote@0.1.0 build
+#16 0.413 > tsc -p tsconfig.json
+#16 0.413 
+#16 DONE 1.2s
+
+#17 [stage-1  5/10] COPY --from=build /app/dist ./dist
+#17 DONE 0.2s
+
+#18 [stage-1  6/10] COPY artifacts ./artifacts
+#18 DONE 0.1s
+
+#19 [stage-1  7/10] COPY overrides ./overrides
+#19 DONE 0.1s
+
+#20 [stage-1  8/10] COPY status ./status
+#20 DONE 0.1s
+
+#21 [stage-1  9/10] COPY db ./db
+#21 DONE 0.1s
+
+#22 [stage-1 10/10] RUN mkdir -p /evidence && chown pwuser:pwuser /evidence
+#22 DONE 0.3s
+
+#23 exporting to image
+#23 exporting layers
+#23 exporting layers 2.5s done
+#23 exporting manifest sha256:02e3316db05175f0fb7023d77996499ab004028c1e7ef9695bd07d077c5bb477 0.0s done
+#23 exporting config sha256:12a436e3a46ae0c6de44041efb5b8f72936c59bd78f6e43fdd2587b23afbc1f6 0.0s done
+#23 exporting attestation manifest sha256:d90879255a62e6fb0a2f5ec93263cfbdb85ca2fa8a25b31ace8b5bee27f74ffe 0.0s done
+#23 exporting manifest list sha256:d30fa665c67cb6ac35875e0057c2c062f08f37a112221a8a3cdaf86e36938340 0.0s done
+#23 naming to docker.io/library/rote-fleet:local done
+#23 unpacking to docker.io/library/rote-fleet:local
+#23 unpacking to docker.io/library/rote-fleet:local 1.3s done
+#23 DONE 3.9s
+
+#24 resolving provenance for metadata file
+#24 DONE 0.0s
+ Image rote-fleet:local Built 

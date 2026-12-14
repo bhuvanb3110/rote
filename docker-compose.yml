@@ -29,8 +29,10 @@ x-worker-credentials: &worker-credentials
 services:
   postgres:
     # Pinned major (docs/plans/step-05.md §1): a major upgrade changes the on-disk format and the
-    # named volume would refuse to start. The resolved digest is recorded in evidence/step-05-queue/.
-    image: postgres:17
+    # named volume would refuse to start. Pinned by digest too (D82): the multi-arch index every run so far
+    # used (PG_VERSION 17.11, pushed 2026-11-05). The same pin is in the CI workflows; check:playwright-pin
+    # fails if any of them differ. The tag has moved since; adopting a newer image is its own reviewed step.
+    image: postgres:17@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f
     environment:
       POSTGRES_USER: rote
       # Local-only dev value; override in .env (never committed). See .env.example.

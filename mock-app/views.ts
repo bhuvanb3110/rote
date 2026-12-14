@@ -65,7 +65,7 @@ function balanceBlock(tenant: TenantConfig, rowLabel: string, valueText: string)
   return `<table class="grid1"><tr><th>${escapeHtml(rowLabel)}</th><td>${escapeHtml(valueText)}</td></tr></table>`;
 }
 
-export function layout(tenant: TenantConfig, title: string, body: string): string {
+function layout(tenant: TenantConfig, title: string, body: string): string {
   return `<!doctype html>
 <html>
 <head>

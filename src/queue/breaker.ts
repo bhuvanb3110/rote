@@ -47,11 +47,11 @@ export const DISPATCHABLE_SQL = (q: string): string => `NOT EXISTS (
         OR (b.state = 'half_open' AND b.probe_job_id <> ${q}.id)))`;
 
 /** B1: the row exists (two first completions at once: ON CONFLICT settles it). */
-export const ENSURE_BREAKER_SQL = `
+const ENSURE_BREAKER_SQL = `
 INSERT INTO breakers (capability_id, tenant_id) VALUES ($1, $2) ON CONFLICT (capability_id, tenant_id) DO NOTHING`;
 
 /** B2: lock and read. Under READ COMMITTED, after waiting for another holder, this returns the row as that holder left it. */
-export const LOCK_BREAKER_SQL = `
+const LOCK_BREAKER_SQL = `
 SELECT state, consecutive_failures, recent_confidence, probe_job_id, opened_count
 FROM breakers WHERE capability_id = $1 AND tenant_id = $2
 FOR UPDATE`;
@@ -61,7 +61,7 @@ FOR UPDATE`;
  * database clock), opened_count + 1. Only a probe claim (CLAIM_PROBE_SQL) ever starts a probe, so here the probe is
  * either kept as it is or cleared.
  */
-export const WRITE_BREAKER_SQL = `
+const WRITE_BREAKER_SQL = `
 UPDATE breakers
 SET state = $3, consecutive_failures = $4, recent_confidence = $5::double precision[],
     opened_at  = CASE WHEN $6 THEN now() WHEN $3 = 'closed' THEN NULL ELSE opened_at END,
@@ -74,7 +74,7 @@ SET state = $3, consecutive_failures = $4, recent_confidence = $5::double precis
 WHERE capability_id = $1 AND tenant_id = $2`;
 
 /** B4: one row per state change. */
-export const INSERT_BREAKER_EVENT_SQL = `
+const INSERT_BREAKER_EVENT_SQL = `
 INSERT INTO breaker_events (capability_id, tenant_id, from_state, to_state, reason, job_id, worker_id, consecutive_failures, rolling_confidence, note)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`;
 
@@ -96,7 +96,7 @@ RETURNING consecutive_failures, recent_confidence, opened_count`;
  * row T4 is writing right now is left to the next sweep, and when that T4 is the probe's own, it has already moved
  * the row off half_open, which the FOR UPDATE re-check then sees.
  */
-export const LOST_PROBES_SQL = `
+const LOST_PROBES_SQL = `
 SELECT b.capability_id, b.tenant_id, b.state, b.consecutive_failures, b.recent_confidence, b.probe_job_id, b.opened_count
 FROM breakers b
 WHERE b.state = 'half_open'
@@ -120,7 +120,7 @@ interface DbBreakerRow {
   opened_count: number;
 }
 
-export function toBreakerRow(r: DbBreakerRow): BreakerRow {
+function toBreakerRow(r: DbBreakerRow): BreakerRow {
   return {
     state: r.state,
     consecutiveFailures: Number(r.consecutive_failures),
@@ -156,7 +156,7 @@ function sameRow(a: BreakerRow, b: BreakerRow): boolean {
 }
 
 /** B3 and B4 for a step the pure machine decided on a row this transaction holds. Nothing is written for no change. */
-export async function writeBreakerStep(db: Queryable, key: BreakerKey, before: BreakerRow, step: BreakerStep, ctx: BreakerWriteContext): Promise<BreakerChange | null> {
+async function writeBreakerStep(db: Queryable, key: BreakerKey, before: BreakerRow, step: BreakerStep, ctx: BreakerWriteContext): Promise<BreakerChange | null> {
   if (!step.transition && sameRow(before, step.row)) return null;
   const r = step.row;
   await db.query(WRITE_BREAKER_SQL, [

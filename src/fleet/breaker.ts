@@ -25,10 +25,10 @@ import { computeRunConfidence } from "../confidence/score.js";
 import { DEFAULT_CONFIDENCE_THRESHOLD } from "../confidence/store.js";
 import type { JobOutcome } from "./stateMachine.js";
 
-export const BREAKER_STATES = ["closed", "open", "half_open"] as const;
+const BREAKER_STATES = ["closed", "open", "half_open"] as const;
 export type BreakerState = (typeof BREAKER_STATES)[number];
 
-export const BREAKER_REASONS = [
+const BREAKER_REASONS = [
   "consecutive_failures",
   "low_confidence",
   "cooldown_elapsed",
@@ -80,7 +80,7 @@ export const DEFAULT_BREAKER_CONFIG: Readonly<BreakerConfig> = Object.freeze({
 });
 
 /** 0010's CHECK on recent_confidence's length. */
-export const MAX_BREAKER_WINDOW = 100;
+const MAX_BREAKER_WINDOW = 100;
 
 /** Throws a RangeError naming the first bad setting. */
 export function validateBreakerConfig(cfg: BreakerConfig): BreakerConfig {

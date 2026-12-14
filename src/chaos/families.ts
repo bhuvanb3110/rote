@@ -66,7 +66,7 @@ export interface FamilySpec {
 }
 
 /** The one final state an attributed escalation may end in (D58). */
-export const CRASH_LIMIT_ESCALATION = "needs_human/crash_limit";
+const CRASH_LIMIT_ESCALATION = "needs_human/crash_limit";
 
 const SUCCEEDED = ["succeeded/success", "succeeded/already_done"] as const;
 
@@ -153,7 +153,7 @@ export interface BreakerEventObservation {
 const breakerKey = (e: Pick<BreakerEventObservation, "capability" | "tenant">) => `${e.capability}/${e.tenant}`;
 
 /** The breaker rules of the family (FamilySpec.breaker); [] when they hold. */
-export function judgeBreakers(spec: FamilySpec, o: Pick<RunObservation, "breakerEvents" | "breakerFinalStates">): string[] {
+function judgeBreakers(spec: FamilySpec, o: Pick<RunObservation, "breakerEvents" | "breakerFinalStates">): string[] {
   const problems: string[] = [];
   const opens = o.breakerEvents.filter((e) => e.to === "open");
   if (spec.breaker === "never_opens") {

@@ -1,0 +1,150 @@
+Unused exports (108)
+UI_BREAK_TRANSFER_LABEL                      mock-app/app.ts:74:14                 
+TENANT_B                                     mock-app/tenants.ts:36:14             
+TENANT_C                                     mock-app/tenants.ts:46:14             
+layout                             function  mock-app/views.ts:68:17               
+ENV_VALUE_ALLOWLIST                          scripts/lib/evidenceRedaction.ts:27:14
+CREDENTIAL_KEY_RE                            scripts/lib/evidenceRedaction.ts:58:14
+readRecords                        function  scripts/lib/loadReport.ts:26:23       
+FailureCategorySchema                        src/artifact/replayResult.ts:8:14     
+CommitUncertainSchema                        src/artifact/replayResult.ts:19:14    
+LocatorStrategySchema                        src/artifact/schema.ts:86:14          
+ActionSchema                                 src/artifact/schema.ts:106:14         
+ValueRefSchema                               src/artifact/schema.ts:127:14         
+StepSchema                                   src/artifact/schema.ts:157:14         
+TypedValueTypeSchema                         src/artifact/schema.ts:187:14         
+TypedParamSchema                             src/artifact/schema.ts:190:14         
+TypedOutputSchema                            src/artifact/schema.ts:199:14         
+BusinessOutcomeSchema                        src/artifact/schema.ts:209:14         
+RecoverableRuleSchema                        src/artifact/schema.ts:216:14         
+jobView                            function  src/catalog/http.ts:137:17            
+outputsToZodSchema                 function  src/catalog/schema.ts:30:17           
+SKEW_MS                                      src/chaos/attribution.ts:18:14        
+CRASH_LIMIT_ESCALATION                       src/chaos/families.ts:69:14           
+judgeBreakers                      function  src/chaos/families.ts:156:17          
+BANK_FAULT_MIN_DURATION_MS                   src/chaos/schedule.ts:65:14           
+DEFAULT_REQUIRED_CONSECUTIVE_RUNS            src/confidence/store.ts:19:14         
+ConfidenceRunRecordSchema                    src/confidence/types.ts:12:14         
+ApprovalStatusSchema                         src/confidence/types.ts:30:14         
+CapabilityStatusSchema                       src/confidence/types.ts:33:14         
+BREAKER_STATES                               src/fleet/breaker.ts:28:14            
+BREAKER_REASONS                              src/fleet/breaker.ts:31:14            
+MAX_BREAKER_WINDOW                           src/fleet/breaker.ts:83:14            
+MODEL_ACTIVE_STATES                          src/fleet/model.ts:60:14              
+MODEL_TERMINAL_STATES                        src/fleet/model.ts:61:14              
+queueable                                    src/fleet/model.ts:176:14             
+ModelCheckViolation                class     src/fleet/model.ts:180:14             
+MODEL_DEFAULT_RECONCILE_DUE                  src/fleet/model.ts:248:14             
+verifiedNotCommitted                         src/fleet/model.ts:251:14             
+RECOVERABLE_EXHAUSTED_RE                     src/fleet/stateMachine.ts:553:14      
+NETWORK_THROW_RE                             src/fleet/stateMachine.ts:555:14      
+BANK_UNAVAILABLE_CODE                        src/fleet/stateMachine.ts:557:14      
+stderrErrorLog                               src/http/errorHandler.ts:44:14        
+JOB_VERDICTS                                 src/oracle/ledger.ts:39:14            
+FAILING_VERDICTS                             src/oracle/ledger.ts:42:14            
+renderReport                       function  src/oracle/ledger.ts:157:17           
+ENSURE_BREAKER_SQL                           src/queue/breaker.ts:50:14            
+LOCK_BREAKER_SQL                             src/queue/breaker.ts:54:14            
+WRITE_BREAKER_SQL                            src/queue/breaker.ts:64:14            
+INSERT_BREAKER_EVENT_SQL                     src/queue/breaker.ts:77:14            
+LOST_PROBES_SQL                              src/queue/breaker.ts:99:14            
+toBreakerRow                       function  src/queue/breaker.ts:123:17           
+writeBreakerStep                   function  src/queue/breaker.ts:159:23           
+DEFAULT_DATABASE_URL                         src/queue/db.ts:7:14                  
+DEFAULT_LEASE_SECONDS                        src/queue/dequeue.ts:38:14            
+DEFAULT_MAX_ATTEMPTS                         src/queue/enqueue.ts:31:14            
+newRootSpanId                      function  src/queue/enqueue.ts:165:17           
+DEFAULT_TEST_DATABASE_URL                    src/queue/testDb.ts:13:14             
+ensureTestDatabase                 function  src/queue/testDb.ts:58:23             
+SEED_TENANTS                                 src/queue/testDb.ts:128:14            
+JobStateSchema                               src/queue/types.ts:16:14              
+RISK_ELIGIBLE_KINDS                          src/safety/policy.ts:63:14            
+DEFAULT_RISKY_CLICK_NAMES                    src/safety/policy.ts:66:14            
+QUEUE_DEPTH_SQL                              src/telemetry/apiGauges.ts:23:14      
+BREAKER_STATE_SQL                            src/telemetry/apiGauges.ts:28:14      
+BREAKER_DETAIL_SQL                           src/telemetry/apiGauges.ts:34:14      
+CRASHES_SUM_SQL                              src/telemetry/apiGauges.ts:36:14      
+DEFAULT_METRICS_HOST                         src/telemetry/config.ts:27:14         
+DEFAULT_METRICS_HOST                         src/telemetry/index.ts:5:77           
+DEFAULT_BATCH                                src/telemetry/index.ts:6:65           
+closedByHolder                               src/telemetry/index.ts:13:3           
+holderIdOf                                   src/telemetry/index.ts:16:3           
+SPAN_ID_RE                                   src/telemetry/jobTrace.ts:21:14       
+DEFAULT_BATCH                                src/telemetry/otel.ts:76:14           
+DEGRADED_LOG_INTERVAL_MS                     src/telemetry/otel.ts:77:14           
+BANK_PORT                                    src/testing/workerProcess.ts:24:14    
+describeExit                       function  src/testing/workerProcess.ts:110:17   
+COMPLETE_JOB_SQL                             src/worker/complete.ts:55:14          
+READ_FENCE_SQL                               src/worker/complete.ts:84:14          
+MIN_CREDENTIAL_LENGTH                        src/worker/credentials.ts:18:14       
+FAULT_POINT_RE                               src/worker/fault.ts:33:14             
+MAX_STALL_MS                                 src/worker/fault.ts:38:14             
+STAMP_ATTEMPT_INTENT_SQL                     src/worker/intent.ts:32:14            
+silentLogger                                 src/worker/loop.ts:52:14              
+ShutdownAbortError                 class     src/worker/loop.ts:55:14              
+RECONCILE_CLAIM_SQL                          src/worker/reconcile.ts:59:14         
+RECONCILE_CLAIM_JOB_SQL                      src/worker/reconcile.ts:69:14         
+OPEN_RECONCILE_PHASE_SQL                     src/worker/reconcile.ts:77:14         
+CLOSE_DEAD_RECONCILE_SQL                     src/worker/reconcile.ts:81:14         
+RECONCILE_LEASE_SQL                          src/worker/reconcile.ts:87:14         
+RECONCILE_ABANDON_SQL                        src/worker/reconcile.ts:98:14         
+INSERT_RECONCILE_PHASE_SQL                   src/worker/reconcile.ts:104:14        
+RECONCILE_RESULT_SQL                         src/worker/reconcile.ts:113:14        
+RECONCILE_CYCLE_SQL                          src/worker/reconcile.ts:127:14        
+readReconcileCycle                 function  src/worker/reconcile.ts:295:23        
+RECONCILE_WINDOW_SQL                         src/worker/reconcile.ts:345:14        
+DEFAULT_RECOVER_PER_ITERATION                src/worker/recover.ts:50:14           
+CLOSE_DEAD_ATTEMPT_SQL                       src/worker/recover.ts:95:14           
+CLOSE_DEAD_PHASE_SQL                         src/worker/recover.ts:105:14          
+TENANT_PREFIX                                src/worker/testEnv.ts:30:14           
+FAKE_ENV                                     src/worker/testEnv.ts:33:14           
+LOOKUP_CAPABILITY_ID                         src/worker/verify.ts:68:14            
+VERIFY_CYCLE_SQL                             src/worker/verifySql.ts:57:14         
+MARK_PHASE_FENCED_OUT_SQL                    src/worker/verifySql.ts:94:14         
+COMPLETE_INTO_VERIFY_SQL                     src/worker/verifySql.ts:109:14        
+VERIFY_RESULT_SQL                            src/worker/verifySql.ts:168:14        
+VERIFY_DEFER_SQL                             src/worker/verifySql.ts:242:14        
+REVERIFY_SQL                                 src/worker/verifySql.ts:272:14        
+INSERT_HANDED_OFF_PHASE_SQL                  src/worker/verifySql.ts:279:14        
+SLOW_PROJECT                                 vitest.sequencer.ts:14:14             
+Unused exported types (33)
+OrphanFinding        interface  scripts/lib/jaeger.ts:139:18      
+ContainerSample      interface  scripts/lib/load.ts:287:18        
+CpuMem               interface  scripts/lib/load.ts:315:18        
+WorkerCountSummary   interface  scripts/lib/load.ts:411:18        
+RunInOrder           interface  scripts/lib/load.ts:460:18        
+FailureCategory      type       src/artifact/replayResult.ts:9:13 
+CommitUncertain      type       src/artifact/replayResult.ts:25:13
+CatalogQueueOptions  interface  src/catalog/http.ts:43:18         
+DemoItem             interface  src/chaos/breakerJudge.ts:69:18   
+BankControl          type       src/chaos/schedule.ts:51:13       
+ApprovalStatus       type       src/confidence/types.ts:31:13     
+BreakerReason        type       src/fleet/breaker.ts:41:13        
+ModelPhase           interface  src/fleet/model.ts:100:18         
+FinalJobState        type       src/fleet/stateMachine.ts:69:13   
+JobVerdict           type       src/oracle/ledger.ts:40:13        
+JobFinding           interface  src/oracle/ledger.ts:44:18        
+AttemptRow           type       src/queue/types.ts:94:13          
+IrreversibleHooks    interface  src/replay/types.ts:11:18         
+StepHooks            interface  src/replay/types.ts:39:18         
+PolicyRule           interface  src/safety/policy.ts:24:18        
+Action               type       src/surface/types.ts:8:15         
+TelemetrySettings    type       src/telemetry/index.ts:5:128      
+TraceSinkConfig      type       src/telemetry/index.ts:6:117      
+OtelTelemetryConfig  type       src/telemetry/index.ts:6:139      
+SpanParent           type       src/telemetry/index.ts:10:29      
+ExplainedOrphan      type       src/telemetry/index.ts:18:8       
+Orphan               type       src/telemetry/index.ts:20:8       
+UnexplainedOrphan    type       src/telemetry/index.ts:22:8       
+BatchConfig          interface  src/telemetry/otel.ts:69:18       
+SpanAttributeValue   type       src/telemetry/types.ts:22:13      
+BatchRowResult       type       src/worker/reconcile.ts:362:13    
+BatchRow             interface  src/worker/reconcile.ts:364:18    
+LedgerRow            interface  src/worker/testEnv.ts:43:18       
+Configuration hints (6)
+dist/**             Remove from knip.json → ignore (gitignored)    
+evidence/**         Remove from knip.json → ignore (no matches)    
+src/cli/index.ts    Remove redundant pattern from knip.json → entry
+src/worker/main.ts  Remove redundant pattern from knip.json → entry
+mock-app/index.ts   Remove redundant pattern from knip.json → entry
+vitest.config.ts    Remove redundant pattern from knip.json → entry

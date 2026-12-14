@@ -1,0 +1,141 @@
+﻿exports	src/telemetry/index.ts:5	DEFAULT_METRICS_HOST	own=1	src/telemetry/config.ts(2)	| export { createTelemetry, telemetrySettingsFromEnv, telemetryShutdownCapMs, DEFAULT_METRIC
+exports	src/telemetry/index.ts:6	DEFAULT_BATCH	own=1	src/telemetry/otel.ts(2)	| export { OtelTelemetry, syntheticRootSpanId, allowedAttributes, DEFAULT_BATCH, type SpanSi
+exports	src/telemetry/index.ts:13	closedByHolder	own=1	docs/REPO_NOTES.md(1) src/telemetry/orphans.test.ts(7) src/telemetry/orphans.ts(2)	| closedByHolder,
+exports	src/telemetry/index.ts:16	holderIdOf	own=1	src/telemetry/orphans.test.ts(4) src/telemetry/orphans.ts(2)	| holderIdOf,
+types	src/telemetry/index.ts:5	TelemetrySettings	own=1	src/telemetry/config.ts(4)	| export { createTelemetry, telemetrySettingsFromEnv, telemetryShutdownCapMs, DEFAULT_METRIC
+types	src/telemetry/index.ts:6	TraceSinkConfig	own=1	src/telemetry/config.ts(3) src/telemetry/otel.ts(2)	| export { OtelTelemetry, syntheticRootSpanId, allowedAttributes, DEFAULT_BATCH, type SpanSi
+types	src/telemetry/index.ts:6	OtelTelemetryConfig	own=1	src/telemetry/otel.ts(2)	| export { OtelTelemetry, syntheticRootSpanId, allowedAttributes, DEFAULT_BATCH, type SpanSi
+types	src/telemetry/index.ts:10	SpanParent	own=1	src/telemetry/stepObserver.ts(4)	| export { stepObserver, type SpanParent } from "./stepObserver.js";
+types	src/telemetry/index.ts:18	ExplainedOrphan	own=1	src/telemetry/orphans.ts(3)	| type ExplainedOrphan,
+types	src/telemetry/index.ts:20	Orphan	own=1	docs/FLEET_DESIGN.md(1) docs/REPO_NOTES.md(1) src/telemetry/orphans.ts(7)	| type Orphan,
+types	src/telemetry/index.ts:22	UnexplainedOrphan	own=1	src/telemetry/orphans.ts(3)	| type UnexplainedOrphan,
+exports	src/fleet/breaker.ts:28	BREAKER_STATES	own=2	-	| export const BREAKER_STATES = ["closed", "open", "half_open"] as const;
+exports	src/fleet/breaker.ts:31	BREAKER_REASONS	own=2	-	| export const BREAKER_REASONS = [
+exports	src/fleet/breaker.ts:83	MAX_BREAKER_WINDOW	own=3	-	| export const MAX_BREAKER_WINDOW = 100;
+types	src/fleet/breaker.ts:41	BreakerReason	own=3	-	| export type BreakerReason = (typeof BREAKER_REASONS)[number];
+exports	src/worker/verifySql.ts:57	VERIFY_CYCLE_SQL	own=3	docs/DECISIONS.md(2) docs/REPO_NOTES.md(1) src/fleet/model.ts(3) src/fleet/modelVsReal.db.test.ts(2) src/fleet/stateMachine.ts(1) src/worker/recover.ts(1) src/worker/verify.ts(1) src/worker/verifySql.db.test.ts(1)	| export const VERIFY_CYCLE_SQL = `
+exports	src/worker/verifySql.ts:94	MARK_PHASE_FENCED_OUT_SQL	own=2	-	| export const MARK_PHASE_FENCED_OUT_SQL = `
+exports	src/worker/verifySql.ts:109	COMPLETE_INTO_VERIFY_SQL	own=3	docs/plans/step-14.md(1) src/fleet/model.ts(1)	| export const COMPLETE_INTO_VERIFY_SQL = `
+exports	src/worker/verifySql.ts:168	VERIFY_RESULT_SQL	own=3	docs/DECISIONS.md(2) src/fleet/model.ts(1)	| export const VERIFY_RESULT_SQL = `
+exports	src/worker/verifySql.ts:242	VERIFY_DEFER_SQL	own=3	src/fleet/model.ts(1)	| export const VERIFY_DEFER_SQL = `
+exports	src/worker/verifySql.ts:272	REVERIFY_SQL	own=3	src/fleet/model.ts(1)	| export const REVERIFY_SQL = `
+exports	src/worker/verifySql.ts:279	INSERT_HANDED_OFF_PHASE_SQL	own=2	-	| export const INSERT_HANDED_OFF_PHASE_SQL = `
+exports	src/fleet/stateMachine.ts:553	RECOVERABLE_EXHAUSTED_RE	own=2	-	| export const RECOVERABLE_EXHAUSTED_RE = /^Recoverable rule \(/;
+exports	src/fleet/stateMachine.ts:555	NETWORK_THROW_RE	own=2	-	| export const NETWORK_THROW_RE = /net::ERR_|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EHOSTUNREACH|
+exports	src/fleet/stateMachine.ts:557	BANK_UNAVAILABLE_CODE	own=2	-	| export const BANK_UNAVAILABLE_CODE = "BANK_UNAVAILABLE";
+types	src/fleet/stateMachine.ts:69	FinalJobState	own=3	-	| export type FinalJobState = "succeeded" | "business_outcome" | "needs_human" | "failed";
+exports	src/worker/credentials.ts:18	MIN_CREDENTIAL_LENGTH	own=5	-	| export const MIN_CREDENTIAL_LENGTH = 4;
+exports	src/http/errorHandler.ts:44	stderrErrorLog	own=2	-	| export const stderrErrorLog: ErrorSummaryLog = (summary) => {
+exports	src/worker/reconcile.ts:59	RECONCILE_CLAIM_SQL	own=5	docs/DECISIONS.md(2) src/fleet/model.ts(2) src/queue/schema.db.test.ts(1)	| export const RECONCILE_CLAIM_SQL = `
+exports	src/worker/reconcile.ts:69	RECONCILE_CLAIM_JOB_SQL	own=3	docs/DECISIONS.md(1) src/fleet/model.ts(2)	| export const RECONCILE_CLAIM_JOB_SQL = `
+exports	src/worker/reconcile.ts:77	OPEN_RECONCILE_PHASE_SQL	own=2	-	| export const OPEN_RECONCILE_PHASE_SQL = `
+exports	src/worker/reconcile.ts:81	CLOSE_DEAD_RECONCILE_SQL	own=2	docs/DECISIONS.md(1) docs/plans/step-13b.md(1)	| export const CLOSE_DEAD_RECONCILE_SQL = `
+exports	src/worker/reconcile.ts:87	RECONCILE_LEASE_SQL	own=2	-	| export const RECONCILE_LEASE_SQL = `
+exports	src/worker/reconcile.ts:98	RECONCILE_ABANDON_SQL	own=3	docs/REPO_NOTES.md(1) src/fleet/model.ts(2)	| export const RECONCILE_ABANDON_SQL = `
+exports	src/worker/reconcile.ts:104	INSERT_RECONCILE_PHASE_SQL	own=2	-	| export const INSERT_RECONCILE_PHASE_SQL = `
+exports	src/worker/reconcile.ts:113	RECONCILE_RESULT_SQL	own=3	docs/DECISIONS.md(1) src/fleet/model.ts(2)	| export const RECONCILE_RESULT_SQL = `
+exports	src/worker/reconcile.ts:127	RECONCILE_CYCLE_SQL	own=2	src/fleet/model.ts(2)	| export const RECONCILE_CYCLE_SQL = `
+exports	src/worker/reconcile.ts:295	readReconcileCycle	own=2	-	| export async function readReconcileCycle(db: Queryable, jobId: string): Promise<{ deferral
+exports	src/worker/reconcile.ts:345	RECONCILE_WINDOW_SQL	own=2	docs/DECISIONS.md(1)	| export const RECONCILE_WINDOW_SQL = `
+types	src/worker/reconcile.ts:362	BatchRowResult	own=2	-	| export type BatchRowResult = ReconcileDecision["decision"] | "not_due" | "busy" | "not_rec
+types	src/worker/reconcile.ts:364	BatchRow	own=3	-	| export interface BatchRow {
+exports	mock-app/app.ts:74	UI_BREAK_TRANSFER_LABEL	own=2	-	| export const UI_BREAK_TRANSFER_LABEL = "Move Funds";
+exports	mock-app/tenants.ts:36	TENANT_B	own=2	mock-app/app.ts(1) src/replay/transfer.test.ts(4)	| export const TENANT_B: TenantConfig = {
+exports	mock-app/tenants.ts:46	TENANT_C	own=2	src/replay/transfer.test.ts(7)	| export const TENANT_C: TenantConfig = {
+exports	scripts/lib/evidenceRedaction.ts:27	ENV_VALUE_ALLOWLIST	own=3	-	| export const ENV_VALUE_ALLOWLIST: ReadonlySet<string> = new Set([
+exports	scripts/lib/evidenceRedaction.ts:58	CREDENTIAL_KEY_RE	own=2	-	| export const CREDENTIAL_KEY_RE = /^ROTE_CRED_|PASSWORD|PASSWD|SECRET|TOKEN|KEY|CREDENTIAL|
+exports	src/chaos/attribution.ts:18	SKEW_MS	own=4	-	| export const SKEW_MS = 2_000;
+exports	src/chaos/families.ts:69	CRASH_LIMIT_ESCALATION	own=2	-	| export const CRASH_LIMIT_ESCALATION = "needs_human/crash_limit";
+exports	src/chaos/families.ts:156	judgeBreakers	own=3	docs/REPO_NOTES.md(1)	| export function judgeBreakers(spec: FamilySpec, o: Pick<RunObservation, "breakerEvents" | 
+exports	src/chaos/schedule.ts:65	BANK_FAULT_MIN_DURATION_MS	own=3	-	| export const BANK_FAULT_MIN_DURATION_MS = 150_000;
+types	src/chaos/schedule.ts:51	BankControl	own=2	-	| export type BankControl = "errors/on" | "errors/off" | `latency/${number}`;
+exports	scripts/lib/loadReport.ts:26	readRecords	own=2	-	| export async function readRecords(outDir: string, plan: MatrixPlan): Promise<Map<string, R
+exports	src/queue/testDb.ts:13	DEFAULT_TEST_DATABASE_URL	own=2	-	| export const DEFAULT_TEST_DATABASE_URL = "postgres://rote:rote_dev_only@127.0.0.1:55432/ro
+exports	src/queue/testDb.ts:58	ensureTestDatabase	own=2	-	| export async function ensureTestDatabase(url = testDatabaseUrl()): Promise<void> {
+exports	src/queue/testDb.ts:128	SEED_TENANTS	own=3	-	| export const SEED_TENANTS = [
+exports	src/testing/workerProcess.ts:24	BANK_PORT	own=4	docs/DECISIONS.md(1) src/testing/browserProject.test.ts(3)	| export const BANK_PORT = 4100;
+exports	src/testing/workerProcess.ts:110	describeExit	own=3	-	| export function describeExit(end: { code: number | null; signal: NodeJS.Signals | null } |
+exports	src/worker/loop.ts:52	silentLogger	own=2	-	| export const silentLogger: WorkerLogger = { info() {}, warn() {}, error() {} };
+exports	src/worker/loop.ts:55	ShutdownAbortError	own=5	-	| export class ShutdownAbortError extends Error {
+exports	src/worker/recover.ts:50	DEFAULT_RECOVER_PER_ITERATION	own=2	-	| export const DEFAULT_RECOVER_PER_ITERATION = 10;
+exports	src/worker/recover.ts:95	CLOSE_DEAD_ATTEMPT_SQL	own=2	docs/DECISIONS.md(1) docs/plans/step-13b.md(1)	| export const CLOSE_DEAD_ATTEMPT_SQL = `
+exports	src/worker/recover.ts:105	CLOSE_DEAD_PHASE_SQL	own=2	docs/DECISIONS.md(1) docs/plans/step-13b.md(1)	| export const CLOSE_DEAD_PHASE_SQL = `
+exports	src/worker/fault.ts:33	FAULT_POINT_RE	own=3	-	| export const FAULT_POINT_RE =
+exports	src/worker/fault.ts:38	MAX_STALL_MS	own=4	-	| export const MAX_STALL_MS = 600_000;
+exports	src/worker/verify.ts:68	LOOKUP_CAPABILITY_ID	own=4	-	| export const LOOKUP_CAPABILITY_ID = "transfer-history-lookup";
+exports	src/safety/policy.ts:63	RISK_ELIGIBLE_KINDS	own=2	-	| export const RISK_ELIGIBLE_KINDS: ReadonlySet<ExecutableAction["kind"]> = new Set(["click"
+exports	src/safety/policy.ts:66	DEFAULT_RISKY_CLICK_NAMES	own=2	REPORT.md(1) docs/REPO_NOTES.md(1)	| export const DEFAULT_RISKY_CLICK_NAMES: RegExp[] = [
+types	src/safety/policy.ts:24	PolicyRule	own=2	-	| export interface PolicyRule {
+exports	src/telemetry/jobTrace.ts:21	SPAN_ID_RE	own=2	-	| export const SPAN_ID_RE = /^[0-9a-f]{16}$/;
+exports	src/artifact/schema.ts:86	LocatorStrategySchema	own=3	-	| export const LocatorStrategySchema = z.discriminatedUnion("kind", [
+exports	src/artifact/schema.ts:106	ActionSchema	own=3	-	| export const ActionSchema = z.discriminatedUnion("kind", [
+exports	src/artifact/schema.ts:127	ValueRefSchema	own=3	-	| export const ValueRefSchema = z
+exports	src/artifact/schema.ts:157	StepSchema	own=3	-	| export const StepSchema = z
+exports	src/artifact/schema.ts:187	TypedValueTypeSchema	own=4	-	| export const TypedValueTypeSchema = z.enum(["string", "number", "boolean"]);
+exports	src/artifact/schema.ts:190	TypedParamSchema	own=3	docs/REPO_NOTES.md(1) docs/plans/step-04.md(1)	| export const TypedParamSchema = z.object({
+exports	src/artifact/schema.ts:199	TypedOutputSchema	own=3	-	| export const TypedOutputSchema = z.object({
+exports	src/artifact/schema.ts:209	BusinessOutcomeSchema	own=3	-	| export const BusinessOutcomeSchema = z.object({
+exports	src/artifact/schema.ts:216	RecoverableRuleSchema	own=3	-	| export const RecoverableRuleSchema = z.object({
+exports	src/artifact/replayResult.ts:8	FailureCategorySchema	own=3	-	| export const FailureCategorySchema = z.enum(["unexpected-state", "session-timeout", "unkno
+exports	src/artifact/replayResult.ts:19	CommitUncertainSchema	own=5	docs/plans/step-04.md(3)	| export const CommitUncertainSchema = z.object({
+types	src/artifact/replayResult.ts:9	FailureCategory	own=1	-	| export type FailureCategory = z.infer<typeof FailureCategorySchema>;
+types	src/artifact/replayResult.ts:25	CommitUncertain	own=1	-	| export type CommitUncertain = z.infer<typeof CommitUncertainSchema>;
+exports	src/catalog/http.ts:137	jobView	own=2	-	| export function jobView(job: JobRow) {
+types	src/catalog/http.ts:43	CatalogQueueOptions	own=4	-	| export interface CatalogQueueOptions {
+exports	src/queue/db.ts:7	DEFAULT_DATABASE_URL	own=2	-	| export const DEFAULT_DATABASE_URL = "postgres://rote:rote_dev_only@127.0.0.1:55432/rote";
+exports	src/confidence/store.ts:19	DEFAULT_REQUIRED_CONSECUTIVE_RUNS	own=3	-	| export const DEFAULT_REQUIRED_CONSECUTIVE_RUNS = 3;
+exports	src/confidence/types.ts:12	ConfidenceRunRecordSchema	own=3	-	| export const ConfidenceRunRecordSchema = z.object({
+exports	src/confidence/types.ts:30	ApprovalStatusSchema	own=3	-	| export const ApprovalStatusSchema = z.enum(["draft", "approved"]);
+exports	src/confidence/types.ts:33	CapabilityStatusSchema	own=4	-	| export const CapabilityStatusSchema = z.object({
+types	src/confidence/types.ts:31	ApprovalStatus	own=1	-	| export type ApprovalStatus = z.infer<typeof ApprovalStatusSchema>;
+exports	src/queue/dequeue.ts:38	DEFAULT_LEASE_SECONDS	own=2	src/worker/heartbeat.ts(1) src/worker/main.ts(2)	| export const DEFAULT_LEASE_SECONDS = 30;
+exports	src/queue/breaker.ts:50	ENSURE_BREAKER_SQL	own=2	scripts/mutations/17-half-open-admits-any-job.patch(1)	| export const ENSURE_BREAKER_SQL = `
+exports	src/queue/breaker.ts:54	LOCK_BREAKER_SQL	own=3	-	| export const LOCK_BREAKER_SQL = `
+exports	src/queue/breaker.ts:64	WRITE_BREAKER_SQL	own=2	-	| export const WRITE_BREAKER_SQL = `
+exports	src/queue/breaker.ts:77	INSERT_BREAKER_EVENT_SQL	own=2	-	| export const INSERT_BREAKER_EVENT_SQL = `
+exports	src/queue/breaker.ts:99	LOST_PROBES_SQL	own=2	-	| export const LOST_PROBES_SQL = `
+exports	src/queue/breaker.ts:123	toBreakerRow	own=6	-	| export function toBreakerRow(r: DbBreakerRow): BreakerRow {
+exports	src/queue/breaker.ts:159	writeBreakerStep	own=4	-	| export async function writeBreakerStep(db: Queryable, key: BreakerKey, before: BreakerRow,
+exports	src/worker/complete.ts:55	COMPLETE_JOB_SQL	own=2	docs/DECISIONS.md(2) docs/plans/step-10.md(1) docs/plans/step-14.md(1) scripts/mutations/08-t4-requeue-without-not-before.patch(1) src/fleet/model.ts(1) src/fleet/stateMachine.ts(1)	| export const COMPLETE_JOB_SQL = `
+exports	src/worker/complete.ts:84	READ_FENCE_SQL	own=2	-	| export const READ_FENCE_SQL = `SELECT fencing_token, lease_owner, state FROM jobs WHERE id
+exports	src/worker/intent.ts:32	STAMP_ATTEMPT_INTENT_SQL	own=2	-	| export const STAMP_ATTEMPT_INTENT_SQL = `
+exports	src/fleet/model.ts:60	MODEL_ACTIVE_STATES	own=2	-	| export const MODEL_ACTIVE_STATES: readonly JobState[] = ["running", "committing", "verifyi
+exports	src/fleet/model.ts:61	MODEL_TERMINAL_STATES	own=2	-	| export const MODEL_TERMINAL_STATES: readonly JobState[] = ["succeeded", "business_outcome"
+exports	src/fleet/model.ts:176	queueable	own=5	-	| export const queueable = (job: Pick<ModelJob, "attempt" | "crashes" | "leaseCrashes" | "ma
+exports	src/fleet/model.ts:180	ModelCheckViolation	own=5	docs/REPO_NOTES.md(1)	| export class ModelCheckViolation extends Error {
+exports	src/fleet/model.ts:248	MODEL_DEFAULT_RECONCILE_DUE	own=2	-	| export const MODEL_DEFAULT_RECONCILE_DUE = 60;
+exports	src/fleet/model.ts:251	verifiedNotCommitted	own=2	-	| export const verifiedNotCommitted = (job: ModelJob): boolean => job.phases.some((p) => p.d
+types	src/fleet/model.ts:100	ModelPhase	own=2	-	| export interface ModelPhase {
+exports	src/queue/types.ts:16	JobStateSchema	own=3	docs/plans/step-05.md(1)	| export const JobStateSchema = z.enum(JOB_STATES);
+types	src/queue/types.ts:94	AttemptRow	own=1	-	| export type AttemptRow = z.infer<typeof AttemptRowSchema>;
+exports	src/oracle/ledger.ts:39	JOB_VERDICTS	own=5	-	| export const JOB_VERDICTS = ["ok", "DUPLICATE", "MISSING_COMMIT", "UNRECORDED_COMMIT", "MI
+exports	src/oracle/ledger.ts:42	FAILING_VERDICTS	own=2	-	| export const FAILING_VERDICTS: readonly JobVerdict[] = JOB_VERDICTS.filter((v) => v !== "o
+exports	src/oracle/ledger.ts:157	renderReport	own=2	-	| export function renderReport(report: Omit<OracleReport, "text">): string {
+types	src/oracle/ledger.ts:40	JobVerdict	own=6	-	| export type JobVerdict = (typeof JOB_VERDICTS)[number];
+types	src/oracle/ledger.ts:44	JobFinding	own=3	-	| export interface JobFinding {
+exports	src/queue/enqueue.ts:31	DEFAULT_MAX_ATTEMPTS	own=2	-	| export const DEFAULT_MAX_ATTEMPTS = 3;
+exports	src/queue/enqueue.ts:165	newRootSpanId	own=2	-	| export function newRootSpanId(): string {
+exports	src/worker/testEnv.ts:30	TENANT_PREFIX	own=5	-	| export const TENANT_PREFIX: Record<string, string> = { "tenant-a": "", "tenant-b": "/tenan
+exports	src/worker/testEnv.ts:33	FAKE_ENV	own=3	-	| export const FAKE_ENV = {
+types	src/worker/testEnv.ts:43	LedgerRow	own=3	docs/plans/step-07.md(1) mock-app/transfer.http.test.ts(3) scripts/evidence-day1-exit.ts(2) scripts/evidence-tenant-confidence.ts(2) scripts/evidence-transfer-replay.ts(2) scripts/verify-scenarios.ts(2) src/fleet/stateMachine.property.test.ts(3) src/oracle/collect.ts(3) src/oracle/ledger.test.ts(5) src/oracle/ledger.ts(5) src/replay/fleet.test.ts(3) src/replay/transfer.test.ts(3)	| export interface LedgerRow {
+exports	vitest.sequencer.ts:14	SLOW_PROJECT	own=3	-	| export const SLOW_PROJECT = "slow";
+exports	src/catalog/schema.ts:30	outputsToZodSchema	own=2	-	| export function outputsToZodSchema(outputs: TypedOutput[]): z.ZodObject<Record<string, z.Z
+exports	src/telemetry/config.ts:27	DEFAULT_METRICS_HOST	own=2	src/telemetry/index.ts(1)	| export const DEFAULT_METRICS_HOST = "127.0.0.1";
+exports	src/telemetry/otel.ts:76	DEFAULT_BATCH	own=2	src/telemetry/index.ts(1)	| export const DEFAULT_BATCH: BatchConfig = { maxQueueSize: 2048, maxExportBatchSize: 512, s
+exports	src/telemetry/otel.ts:77	DEGRADED_LOG_INTERVAL_MS	own=2	-	| export const DEGRADED_LOG_INTERVAL_MS = 60_000;
+types	src/telemetry/otel.ts:69	BatchConfig	own=4	scripts/chaos-seeds.ts(7)	| export interface BatchConfig {
+exports	src/telemetry/apiGauges.ts:23	QUEUE_DEPTH_SQL	own=2	-	| export const QUEUE_DEPTH_SQL = `
+exports	src/telemetry/apiGauges.ts:28	BREAKER_STATE_SQL	own=2	docs/plans/step-14.md(1)	| export const BREAKER_STATE_SQL = `SELECT capability_id AS capability, tenant_id AS tenant,
+exports	src/telemetry/apiGauges.ts:34	BREAKER_DETAIL_SQL	own=2	-	| export const BREAKER_DETAIL_SQL = READ_BREAKERS_SQL;
+exports	src/telemetry/apiGauges.ts:36	CRASHES_SUM_SQL	own=2	-	| export const CRASHES_SUM_SQL = `
+exports	mock-app/views.ts:68	layout	own=18	CLAUDE.md(1) docs/plans/day4-roadmap.md(2) docs/plans/step-05.md(4) mock-app/README.md(1)	| export function layout(tenant: TenantConfig, title: string, body: string): string {
+types	src/chaos/breakerJudge.ts:69	DemoItem	own=3	-	| export interface DemoItem {
+types	scripts/lib/jaeger.ts:139	OrphanFinding	own=3	-	| export interface OrphanFinding {
+types	scripts/lib/load.ts:287	ContainerSample	own=3	-	| export interface ContainerSample {
+types	scripts/lib/load.ts:315	CpuMem	own=6	-	| export interface CpuMem {
+types	scripts/lib/load.ts:411	WorkerCountSummary	own=3	-	| export interface WorkerCountSummary {
+types	scripts/lib/load.ts:460	RunInOrder	own=2	-	| export interface RunInOrder {
+types	src/replay/types.ts:11	IrreversibleHooks	own=3	src/replay/replay.ts(2)	| export interface IrreversibleHooks {
+types	src/replay/types.ts:39	StepHooks	own=3	src/replay/replay.ts(1)	| export interface StepHooks {
+types	src/telemetry/types.ts:22	SpanAttributeValue	own=1	-	| export type SpanAttributeValue = string | number | boolean;
+types	src/surface/types.ts:8	Action	own=5	REPORT.md(2) docs/FLEET_BRIEF.md(1) docs/FLEET_DESIGN.md(1) docs/plans/step-08.md(1) src/agent/compile.ts(2) src/agent/types.ts(2) src/artifact/schema.ts(6) src/safety/policy.ts(2) src/surface/webSurface.ts(3)	| export type { Action, ElementDescriptor, LocatorStrategy };

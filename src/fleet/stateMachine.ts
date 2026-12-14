@@ -550,11 +550,11 @@ export type LookupReading =
 export type LookupEnd = { kind: "result"; result: ReplayResult } | { kind: "thrown"; error: unknown };
 
 /** The replay message for an exhausted recoverable rule (src/replay/replay.ts): a transient that would not clear. */
-export const RECOVERABLE_EXHAUSTED_RE = /^Recoverable rule \(/;
+const RECOVERABLE_EXHAUSTED_RE = /^Recoverable rule \(/;
 /** A throw from the browser or the network (the bank unreachable, a timeout, a dropped context). */
-export const NETWORK_THROW_RE = /net::ERR_|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EHOSTUNREACH|socket hang up|Timeout \d+ms exceeded|has been closed|has disconnected/i;
+const NETWORK_THROW_RE = /net::ERR_|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EHOSTUNREACH|socket hang up|Timeout \d+ms exceeded|has been closed|has disconnected/i;
 /** The lookup's known outcome for the bank's 503 page (artifacts/transfer-history-lookup.json 1.2.0). */
-export const BANK_UNAVAILABLE_CODE = "BANK_UNAVAILABLE";
+const BANK_UNAVAILABLE_CODE = "BANK_UNAVAILABLE";
 
 function evidenceOf(result: ReplayResult): string | null {
   return result.status === "needs_human" ? result.contextRef : result.evidenceRef;

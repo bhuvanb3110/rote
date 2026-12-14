@@ -15,7 +15,7 @@ import type { Capability } from "../artifact/index.js";
 import { REDACTED_PLACEHOLDER } from "../safety/index.js";
 
 /** Shorter values would redact innocent substrings everywhere ("a" would eat every "a"). */
-export const MIN_CREDENTIAL_LENGTH = 4;
+const MIN_CREDENTIAL_LENGTH = 4;
 
 export function credentialEnvName(tenantId: string, inputName: string): string {
   const part = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "_");
