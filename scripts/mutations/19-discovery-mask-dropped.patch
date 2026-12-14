@@ -1,0 +1,13 @@
+diff --git a/src/agent/discover.ts b/src/agent/discover.ts
+index ec132d6..b849838 100644
+--- a/src/agent/discover.ts
++++ b/src/agent/discover.ts
+@@ -102,7 +102,7 @@ export async function runDiscovery(options: DiscoveryOptions): Promise<Discovery
+   const artifactsDir = options.artifactsDir ?? "artifacts";
+ 
+   const client: DiscoveryModelClient = options.client ?? new Anthropic({ apiKey });
+-  const surface = await WebSurface.launch({ headless: options.headless ?? false, maskValues: discoveryMaskValues(credentials) });
++  const surface = await WebSurface.launch({ headless: options.headless ?? false });
+ 
+   const steps: RecordedStep[] = [];
+   const outputs: RecordedOutput[] = [];
