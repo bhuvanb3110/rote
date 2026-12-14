@@ -318,7 +318,9 @@ Not guaranteed:
 - **A settle period shorter than the history lag** can resubmit a transfer that happened. The reconcile pass flags
   it; it does not prevent it.
 - **The verify lookup reads only the first match's reference.** A `duplicate_suspected` job carries the count and the
-  first reference; the second is in the reconcile's screenshot and the ledger.
+  first reference; the second is in the reconcile's screenshot and the ledger. *Follow-up, not built:* a new version
+  of the `transfer-history-lookup` capability that reads every match's reference, so the job itself names each
+  duplicate. It changes what the job records, not what is detected: the count already flags the duplicate.
 - **Outages longer than the backoff schedule** (about 32 s across the attempts) could fail jobs before an intent
   without the [circuit breaker](#the-circuit-breaker). With it, an outage opens the breaker after 5 failures, and the
   remaining jobs wait for a successful probe instead of using their attempts. Jobs already running when it opens can
@@ -375,8 +377,8 @@ cores. From there:
 
 **The spread, and a drift.** The first pass ran faster than the other two at 4, 6 and 8 workers: about 95 jobs/min
 against about 75. Its jobs also cost less CPU time: 3.2–4.3 CPU-seconds against 4.2–5.4 later in the hour. The same
-work costing up to 60 % more CPU time later on is what a laptop's processor looks like when sustained load makes it
-lower its clock. The clock was not recorded, so this cause is likely but not proven.
+work costing up to 60 % more CPU time later on is likely thermal throttling, not measured: the processor's clock was
+not recorded.
 - The interleaved order puts one fast first-pass run in each worker count. The medians are the later passes, which
   is what the machine sustains.
 - The [run-by-run table](../evidence/load-test/summary.md#every-run-in-the-order-it-ran) shows it.

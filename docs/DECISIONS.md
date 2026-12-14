@@ -3672,3 +3672,9 @@ limits, and that a laptop with 4 cores runs out of CPU for browsers at 4 workers
 which here means more machines (FLEET_DESIGN, "Beyond one machine").
 
 **Date.** 2026-12-14
+
+**Amendment (Step 16, 2026-12-13, the reviewer's answers on Step 15).**
+- **No clock recording.** The drift's cause is stated as "likely thermal throttling, not measured", in FLEET_DESIGN
+  too. The alternative above stays unbuilt.
+- **The README's load-test row** says it: "4 workers is the operating point on this laptop; beyond that, add CPU or
+  machines."
