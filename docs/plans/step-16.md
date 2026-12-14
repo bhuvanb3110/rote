@@ -192,3 +192,18 @@ the evidence credential gate PASS over all 915 evidence files the branch adds.
    until Postgres itself is upgraded?
 4. knip as a devDependency and a CI gate (through D61's process), or keep it as a periodic audit with the committed
    `knip.json`?
+
+## Reviewer answers (2026-12-14)
+
+Given with the Step 17 instruction, after PR #11 merged into `main` (`7aa2cb6`). Built in Step 17
+(`docs/plans/step-17.md`) where there is something to build.
+1. **Screenshots are checked where they are made** (the fail-closed gate in `WebSurface`, the pixel tests, mutant 18):
+   accepted. No OCR scan of committed PNGs.
+2. **Discovery masks too.** Discovery is given the login credentials up front, so it masks those values from its
+   first screenshot, failing closed the same way. Tests, and a mutant if cheap.
+3. **`postgres:17` stays on the tested pin.** Adopting the moved tag is a future dependency step.
+4. **knip becomes a pinned devDependency** (through D61's cooling-off), run by `npm run deadcode` with the committed
+   `knip.json`. A periodic audit, NOT a CI gate.
+5. **A slip to correct:** `evidence/step-16/crash-matrix/` kept 594 screenshots across all 23 scenarios. The rule is
+   the failing scenarios plus one canonical run. Prune it to that rule before the tidy moves it, and make the
+   crash-matrix script itself enforce the rule from now on.
