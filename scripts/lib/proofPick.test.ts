@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { attemptSpanId, phaseSpanId } from "../../src/telemetry/index.js";
 import type { JaegerSpan } from "./jaeger.js";
-import { judgeTrace, rankPicks, rowCandidates, type PickRows, type RowCandidate } from "./proofPick.js";
+import { fullStoryShown, judgeTrace, rankPicks, rowCandidates, type PickRows, type RowCandidate } from "./proofPick.js";
 
 const TRACE = "0af7651916cd43dd8448eb211c80319c";
 const ROOT = "b7ad6b7169203331";
@@ -84,8 +84,19 @@ function goodTrace(): JaegerSpan[] {
 }
 
 describe("judgeTrace", () => {
-  it("the full story qualifies; the Submit and A's spans are counted", () => {
-    expect(judgeTrace(candidate, goodTrace())).toEqual({ ok: true, why: [], submitShown: true, spansOfA: 4, spans: 10, orphans: 0 });
+  it("the full story qualifies; A's intent, its Submit and its spans are counted", () => {
+    const j = judgeTrace(candidate, goodTrace());
+    expect(j).toEqual({ ok: true, why: [], intentShown: true, submitShown: true, spansOfA: 4, spans: 10, orphans: 0 });
+    expect(fullStoryShown(j)).toBe(true);
+  });
+
+  it("a kill that took A's last export batch: still qualifies, but without the full story", () => {
+    const noIntent = judgeTrace(candidate, goodTrace().filter((s) => s.name !== "commit.intent"));
+    expect(noIntent).toMatchObject({ ok: true, intentShown: false, submitShown: true, spansOfA: 3 });
+    expect(fullStoryShown(noIntent)).toBe(false);
+    const noSubmit = judgeTrace(candidate, goodTrace().filter((s) => !(s.name === "capability.step" && s.attributes.irreversible === true)));
+    expect(noSubmit).toMatchObject({ ok: true, intentShown: true, submitShown: false });
+    expect(fullStoryShown(noSubmit)).toBe(false);
   });
 
   const breaks: Array<[string, (s: JaegerSpan[]) => JaegerSpan[], RegExp]> = [
@@ -107,9 +118,13 @@ describe("judgeTrace", () => {
 });
 
 describe("rankPicks", () => {
-  it("the Submit shown first, then more of A's spans, then the job id; failures dropped", () => {
-    const j = (jobId: string, submitShown: boolean, spansOfA: number, ok = true) => ({ jobId, judgement: { ok, why: [], submitShown, spansOfA, spans: 10, orphans: 0 } });
-    const ranked = rankPicks([j("j5", false, 9), j("j4", true, 3), j("j3", true, 5), j("j2", true, 5), j("j1", true, 99, false)]);
-    expect(ranked.map((r) => r.jobId)).toEqual(["j2", "j3", "j4", "j5"]);
+  it("intent and Submit both shown first, then the intent, then the Submit, then more of A's spans, then the job id; failures dropped", () => {
+    const j = (jobId: string, submitShown: boolean, spansOfA: number, ok = true, intentShown = false) => ({
+      jobId,
+      judgement: { ok, why: [], intentShown, submitShown, spansOfA, spans: 10, orphans: 0 },
+    });
+    const ranked = rankPicks([j("j5", false, 9), j("j4", true, 3), j("j3", true, 5), j("j2", true, 5), j("j1", true, 99, false), j("j7", true, 1, true, true), j("j6", false, 50, true, true)]);
+    // j7 has both; j6 has the intent without the Submit, ahead of every intent-less job.
+    expect(ranked.map((r) => r.jobId)).toEqual(["j7", "j6", "j2", "j3", "j4", "j5"]);
   });
 });

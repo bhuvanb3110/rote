@@ -15,7 +15,7 @@ import {
   type PhaseRowForDeaths,
 } from "./attribution.js";
 
-const SEED_1 = path.join("evidence", "chaos", "day2-exit", "seed-01-2080386450");
+const SEED_1 = path.join("evidence", "history", "chaos", "day2-exit", "seed-01-2080386450");
 const JOB = "1ba81fdf-1644-404d-a644-7314afddd597";
 const read = <T>(file: string): T => JSON.parse(readFileSync(path.join(SEED_1, file), "utf8")) as T;
 /** From the run's check.txt: "replicas: rote-worker-1=6c42b3e6387b, ...". */

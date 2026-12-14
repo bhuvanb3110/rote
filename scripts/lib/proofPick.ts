@@ -14,8 +14,11 @@
 //   - `job.recover` (T6.4); B's `commit.verify` (decision already_done) with at least one `verify.lookup` and a
 //     `job.complete` under it;
 //   - NO orphan span (recovery synthesized A's parent, so a crash-after-Submit job has none).
-// Ranking among the jobs that qualify: A's irreversible `capability.step` (the Submit) present first, then more of A's
-// spans, then the job id.
+// Ranking among the jobs that qualify (13c reviewer decision 6, built in Step 17, D91): first the jobs whose trace
+// still holds BOTH of worker A's last two spans before the kill, its `commit.intent` and its irreversible
+// `capability.step` (the Submit), so the picture shows A reach Submit and die; then the Submit alone; then more of A's
+// spans; then the job id. A kill can take the export batch holding them, so they are ranked, not required here; the
+// proof script requires the full story unless told otherwise (fullStoryShown).
 import { attemptSpanId, findOrphans, phaseSpanId } from "../../src/telemetry/index.js";
 import type { JaegerSpan } from "./jaeger.js";
 
@@ -134,6 +137,9 @@ export interface TraceJudgement {
   ok: boolean;
   why: string[];
   /** The ranking's inputs. */
+  /** Worker A's `commit.intent` span survived the kill. */
+  intentShown: boolean;
+  /** Worker A's irreversible `capability.step` (the Submit) survived the kill. */
   submitShown: boolean;
   spansOfA: number;
   spans: number;
@@ -169,16 +175,27 @@ export function judgeTrace(c: RowCandidate, spans: readonly JaegerSpan[]): Trace
   const orphans = findOrphans(spans);
   if (orphans.length > 0) why.push(`${orphans.length} orphan span(s): ${orphans.map((o) => o.name).join(", ")}`);
   const ofA = spans.filter((s) => s.instanceId === c.workerA);
+  const intentShown = ofA.some((s) => s.name === "commit.intent");
   const submitShown = ofA.some((s) => s.name === "capability.step" && s.attributes.irreversible === true);
-  return { ok: why.length === 0, why, submitShown, spansOfA: ofA.length, spans: spans.length, orphans: orphans.length };
+  return { ok: why.length === 0, why, intentShown, submitShown, spansOfA: ofA.length, spans: spans.length, orphans: orphans.length };
 }
 
-/** The qualifying jobs, best first: the Submit shown, then more of A's spans, then the job id. */
+/** Both of A's last spans before the kill are in the trace: its commit.intent and its Submit. */
+export function fullStoryShown(j: Pick<TraceJudgement, "intentShown" | "submitShown">): boolean {
+  return j.intentShown && j.submitShown;
+}
+
+/**
+ * The qualifying jobs, best first: A's intent and Submit both shown, then the intent (observability-proof requires it:
+ * the Submit's span rarely survives, D91), then the Submit, then more of A's spans, then the job id.
+ */
 export function rankPicks<T extends { jobId: string; judgement: TraceJudgement }>(qualifying: readonly T[]): T[] {
   return [...qualifying]
     .filter((q) => q.judgement.ok)
     .sort(
       (a, b) =>
+        Number(fullStoryShown(b.judgement)) - Number(fullStoryShown(a.judgement)) ||
+        Number(b.judgement.intentShown) - Number(a.judgement.intentShown) ||
         Number(b.judgement.submitShown) - Number(a.judgement.submitShown) ||
         b.judgement.spansOfA - a.judgement.spansOfA ||
         (a.jobId < b.jobId ? -1 : a.jobId > b.jobId ? 1 : 0),

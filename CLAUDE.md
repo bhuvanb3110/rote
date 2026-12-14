@@ -40,10 +40,15 @@ queue/ (src/queue: Postgres job queue) db/migrations/ (forward-only SQL, never e
 worker/ (src/worker: fleet worker process) Dockerfile + docker-compose.yml (bank, api, workers)
 oracle/ (src/oracle: the ledger oracle, D32) chaos/ (src/chaos: seeded chaos schedule) testing/ (test helpers)
 scripts/ chaos.ts, crash-matrix.ts, evidence-day1-exit.ts (+ scripts/lib) .github/workflows/ci.yml (D35)
+evidence/ (since the repo tidy, D90): evidence/proof/ holds only what README.md and docs/FLEET_DESIGN.md cite;
+evidence/history/ holds every other run under its old name (the old index is evidence/history/README.md).
+docs/history/: plans/ (every step's plan) and REPO_NOTES.md; docs/DECISIONS.md stays in docs/. Code comments and
+older records cite pre-tidy paths (docs/plans/…, docs/REPO_NOTES.md, evidence/step-NN/…): docs/history/MOVES.md
+maps each old path to its new one.
 
 ## Fleet build — working agreement
-Applies to all work under docs/FLEET_BRIEF.md. Repo facts live in docs/REPO_NOTES.md.
-- Reading: read this file and the step's plan in full. For docs/DECISIONS.md and docs/REPO_NOTES.md, search
+Applies to all work under docs/FLEET_BRIEF.md. Repo facts live in docs/history/REPO_NOTES.md.
+- Reading: read this file and the step's plan in full. For docs/DECISIONS.md and docs/history/REPO_NOTES.md, search
   for the relevant entries instead of reading them whole.
 - Plan before coding. Present the plan for review; build only after it is approved.
 - Small commits, each with passing tests.
@@ -58,9 +63,10 @@ Applies to all work under docs/FLEET_BRIEF.md. Repo facts live in docs/REPO_NOTE
   test:unit` runs everything except `*.db.test.ts`, without Docker. The old screenshot flake is fixed
   (D8); if any test flakes, rerun to confirm and report it, never hide it.
 - Never push on a red test run, in every case.
-- Each step's plan is saved to docs/plans/step-NN.md and committed; the next step reads it.
+- Each step's plan is saved to docs/history/plans/step-NN.md and committed; the next step reads it.
 - Every design choice goes in docs/DECISIONS.md (Decision, Alternatives considered, Why, Date).
-- Never claim a result without a script-checked run saved under evidence/. "Zero duplicates"
+- Never claim a result without a script-checked run saved under evidence/ (a step's runs in
+  evidence/history/step-NN/; a number the README cites in evidence/proof/). "Zero duplicates"
   means a script read the mock bank's ledger and the output is committed.
 - Extend replay; never fork it. New behavior enters `runReplay` as optional, additive options so
   every existing call site keeps working unchanged.

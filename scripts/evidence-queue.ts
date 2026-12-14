@@ -17,7 +17,7 @@
 //    - starvation: tenant-a's queued row locked by another transaction -> tenant-b's job.
 // 4. A script reads the tables and writes check.txt (RESULT: PASS/FAIL).
 //
-// Writes evidence/step-05-queue/{check.txt, output.txt, environment.txt}. Exits 1 if any check fails.
+// Writes evidence/queue-check/{check.txt, output.txt, environment.txt} (Step 5's run: evidence/history/step-05-queue/). Exits 1 if any check fails.
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -34,7 +34,7 @@ import {
   type Pool,
 } from "../src/queue/index.js";
 
-const OUT = path.join("evidence", "step-05-queue");
+const OUT = path.join("evidence", "queue-check");
 const TENANTS = ["tenant-a", "tenant-b", "tenant-c"];
 const PARAMS = { memberId: "10001", toMemberId: "10002", amount: "12.34" };
 

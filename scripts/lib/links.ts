@@ -73,3 +73,14 @@ export function resolveLink(fromFile: string, target: string, repoRoot: string):
   }
   return decoded.startsWith("/") ? path.join(repoRoot, decoded) : path.join(path.dirname(fromFile), decoded);
 }
+
+/**
+ * The README rule for public docs (D90): a linked path must not carry a step or day name (`step-16`, `day2-exit`,
+ * `fleet-day1-exit`). Returns the offending path segment, or null. External links and anchors are not paths.
+ */
+export function stepOrDayName(target: string): string | null {
+  if (isExternal(target)) return null;
+  const bare = target.split("#")[0]!.split("?")[0]!;
+  for (const segment of bare.split("/")) if (/(^|[-_.])(step|day)-?\d/i.test(segment)) return segment;
+  return null;
+}

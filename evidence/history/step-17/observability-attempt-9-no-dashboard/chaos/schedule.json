@@ -1,0 +1,163 @@
+{
+  "config": {
+    "workers": 4,
+    "durationMs": 150000,
+    "minGapMs": 5000,
+    "maxGapMs": 15000,
+    "pauseMs": 45000,
+    "restartDelayMs": 2000,
+    "seed": 1353385620,
+    "kills": true,
+    "bankFaults": false
+  },
+  "pause": {
+    "replica": 2,
+    "fromMs": 14766,
+    "toMs": 59766
+  },
+  "bank": null,
+  "actions": [
+    {
+      "atMs": 11456,
+      "kind": "kill",
+      "replica": 1
+    },
+    {
+      "atMs": 13456,
+      "kind": "start",
+      "replica": 1
+    },
+    {
+      "atMs": 14766,
+      "kind": "pause",
+      "replica": 2
+    },
+    {
+      "atMs": 19423,
+      "kind": "kill",
+      "replica": 3,
+      "redirectedFrom": 2
+    },
+    {
+      "atMs": 21423,
+      "kind": "start",
+      "replica": 3
+    },
+    {
+      "atMs": 30601,
+      "kind": "kill",
+      "replica": 3,
+      "redirectedFrom": 2
+    },
+    {
+      "atMs": 32601,
+      "kind": "start",
+      "replica": 3
+    },
+    {
+      "atMs": 39718,
+      "kind": "kill",
+      "replica": 3
+    },
+    {
+      "atMs": 41718,
+      "kind": "start",
+      "replica": 3
+    },
+    {
+      "atMs": 51617,
+      "kind": "kill",
+      "replica": 1
+    },
+    {
+      "atMs": 53617,
+      "kind": "start",
+      "replica": 1
+    },
+    {
+      "atMs": 59766,
+      "kind": "unpause",
+      "replica": 2
+    },
+    {
+      "atMs": 64188,
+      "kind": "kill",
+      "replica": 2
+    },
+    {
+      "atMs": 66188,
+      "kind": "start",
+      "replica": 2
+    },
+    {
+      "atMs": 78254,
+      "kind": "kill",
+      "replica": 3
+    },
+    {
+      "atMs": 80254,
+      "kind": "start",
+      "replica": 3
+    },
+    {
+      "atMs": 92016,
+      "kind": "kill",
+      "replica": 4
+    },
+    {
+      "atMs": 94016,
+      "kind": "start",
+      "replica": 4
+    },
+    {
+      "atMs": 104085,
+      "kind": "kill",
+      "replica": 2
+    },
+    {
+      "atMs": 106085,
+      "kind": "start",
+      "replica": 2
+    },
+    {
+      "atMs": 111504,
+      "kind": "kill",
+      "replica": 2
+    },
+    {
+      "atMs": 113504,
+      "kind": "start",
+      "replica": 2
+    },
+    {
+      "atMs": 124105,
+      "kind": "kill",
+      "replica": 1
+    },
+    {
+      "atMs": 126105,
+      "kind": "start",
+      "replica": 1
+    },
+    {
+      "atMs": 134665,
+      "kind": "kill",
+      "replica": 1
+    },
+    {
+      "atMs": 136665,
+      "kind": "start",
+      "replica": 1
+    },
+    {
+      "atMs": 145435,
+      "kind": "kill",
+      "replica": 1
+    },
+    {
+      "atMs": 147435,
+      "kind": "start",
+      "replica": 1
+    }
+  ]
+}

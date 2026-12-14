@@ -34,16 +34,17 @@ directly. `WebSurface` is the only implementation today, but nothing in `Element
 swap, not a schema change (elaborated in §4). This is the direct payoff of treating "how we
 perceive/act on a surface" and "the recorded flow" as two separate concerns from the start.
 
-Everything runs as one Node process — no queues, no worker pool, no multi-tenant plumbing. For a
-system whose whole job is to hold one live, stateful browser session open (including across a
-human handoff), a single process is the simpler and more correct choice, not merely the cheaper
-one: splitting perception/action across processes would mean shipping page state or reconnecting
-a live Playwright session across a process boundary for no benefit at this scale.
+One replay runs inside one process, holding one live browser context from start to finish. For a
+job whose whole point is to hold a stateful browser session open (including across a human
+handoff), that is the simpler and more correct choice, not merely the cheaper one: splitting
+perception and action across processes would mean shipping page state or reconnecting a live
+Playwright session across a process boundary, for no benefit.
 
-*Update (fleet build, 2026-11): one replay still runs inside one process, holding its own browser
-context, for exactly the reason above. What changed is around it: a single-machine fleet (Postgres
-job queue, N worker processes, Docker Compose) now runs many such replays in parallel, each worker
-owning one Chromium and one job at a time. See docs/FLEET_DESIGN.md and docs/DECISIONS.md D1.*
+What runs *around* replay is a single-machine fleet: a Postgres job queue, N worker processes
+each owning one Chromium and one job at a time, leases with fencing tokens, a commit intent
+before every irreversible click, and recovery that reads the bank's own history before anything
+is retried. This report covers the replay engine; the fleet, its guarantees and its measured
+limits are in [docs/FLEET_DESIGN.md](docs/FLEET_DESIGN.md).
 
 **Why the mock credit-union app, and not something else.** Two alternatives considered: a public
 website, and a real desktop application. A public site can't be given controllable failure
@@ -53,11 +54,13 @@ site not built for this raises consent and stability concerns. A real desktop ap
 OS accessibility-tree driver (`DesktopSurface`) that doesn't exist yet — building it would have
 consumed this stage's time on driver plumbing instead of proving the artifact/replay/escalation
 design. The mock app ([mock-app/README.md](mock-app/README.md)) is a deliberate middle point: it
-exposes three real, HTTP-toggleable failure modes (`/control/transient/on`, a ~30% interstitial
-per authenticated request; `/control/session-timeout`; `/control/unexpected-dialog/on`) so every
-branch of the recognizer taxonomy is reproducible on demand rather than simulated in prose. It
-also encodes two flow shapes genuinely common in this domain — search → detail → action (member
-lookup) and form → confirmation (open a sub-account) — deliberately, not incidentally.
+exposes real, HTTP-toggleable failure modes (`/control/transient/on`, a ~30% interstitial
+per authenticated request; `/control/session-timeout`; `/control/unexpected-dialog/on`; for the
+fleet, a bank outage, a slow bank and a lagging history page) so every branch of the recognizer
+taxonomy is reproducible on demand rather than simulated in prose. It also encodes the flow shapes
+genuinely common in this domain — search → detail → action (member lookup), form → confirmation
+(open a sub-account), and an irreversible money transfer with a searchable history page — and its
+ledger is what every fleet run is judged against.
 
 ## 2. Artifact schema
 
@@ -128,7 +131,8 @@ the balance — while keeping every visible string identical to tenant-a, so the
 provably structural, not lexical. The same `member-lookup.json` still replays to `success` with
 `savingsBalance: "$4532.10"` against it, purely by falling through to `textAnchor` (for every
 button/field) and `css` (for the balance, which isn't clickable and so can never resolve via
-`textAnchor`) — six `drift` entries, one per step, are the receipt (`evidence/replay-hostile-tenant/`).
+`textAnchor`) — six `drift` entries, one per step, are the receipt
+([evidence/history/replay-hostile-tenant/](evidence/history/replay-hostile-tenant/)).
 Replaying the *unmodified* base artifact (no override, so only its own recorded roleName/labelText
 strategies) against the same hostile surface fails outright at the very first step — the fallback
 chain, not the top strategy, is what makes the hostile case work at all.
@@ -153,10 +157,11 @@ the same shape an unapproved risky action already produces. A capability earns `
 confidence history has `N` consecutive runs at or above a threshold — a run below threshold breaks
 the streak rather than counting toward it, so a single hostile-surface run can't accidentally
 promote a capability it should instead be raising scrutiny on — or a human can force it with
-`catalog approve <id> --reason "..."`. The three artifacts recorded before this gate existed
-(`member-lookup`, `open-sub-account`, `open-sub-account-confirmed`) are grandfathered `approved`
-this same way, keyed purely by capability id, which is why every existing test, the catalog demo,
-and the README's replay commands keep working unattended with no changes at all.
+`catalog approve <id> --reason "..."`. An approval is bound to exactly what was approved: the
+artifact's version, the SHA-256 of its canonical JSON (so any content edit, with or without a
+version bump, is refused until re-approved), and the digest of each tenant override it was
+approved with (a tenant whose override changed is refused for that tenant only). Rationale:
+`docs/DECISIONS.md` D15, D24 and D30.
 
 `waitFor` polls, it doesn't sleep: `waitForDescriptor`
 ([src/surface/webSurface.ts](src/surface/webSurface.ts)) re-resolves the target descriptor every
@@ -170,7 +175,8 @@ used for step checkpoints and `successCondition` runs against `knownOutcomes` an
 too. This is where **`business_outcome` is deliberately separated from `failure`**: "no such
 member" is data the caller branches on
 (`ReplayResultSchema`: `{status:"business_outcome", code, detail}`), not a crash. Verified live
-(see `evidence/replay-success/` and `evidence/replay-business-outcome/`): replaying member
+(see [evidence/history/replay-success/](evidence/history/replay-success/) and
+[evidence/history/replay-business-outcome/](evidence/history/replay-business-outcome/)): replaying member
 lookup for `10001` returns `success` with `savingsBalance: "$4532.10"`; for `99999` it returns
 `business_outcome`, `code: "NO_SUCH_MEMBER"` — same code path, same artifact, a normal recognized
 branch rather than an exception.
@@ -185,7 +191,7 @@ re-evaluating: `successCondition` now passing means the human finished the job b
 neither passing means **retry** the step fresh (safe even if the human did nothing — it just
 re-pauses). Elaborated with real evidence in §5.
 
-**After an irreversible action (fleet Step 4).** A step is irreversible if the live policy gate
+**After an irreversible action.** A step is irreversible if the live policy gate
 *or* the artifact's own `risk: "risky"` says so. Replay marks the attempt right before it dispatches
 that click. From then on it applies no recoverable reload: a reload of the POST response would
 re-post the form, and a test showed exactly that, with a second POST committing and replay
@@ -194,7 +200,10 @@ hand-back becomes `needs_human`), and it turns any throw into `failure`/`unknown
 result then carries an optional `commitUncertain` field: "the commit may have happened, verify
 before retrying". The four-way union is unchanged. Optional hooks run just before the click and
 again once the bank has answered it, and an `AbortSignal` lets a caller stop a run at once; both
-reject rather than return a result. Rationale: `docs/DECISIONS.md` D10–D12.
+reject rather than return a result. Rationale: `docs/DECISIONS.md` D10–D12. The fleet builds its
+crash safety on exactly these signals: the commit intent is written in the hook before the click,
+and a `commitUncertain` result is verified against the bank's history, never retried blindly
+([docs/FLEET_DESIGN.md](docs/FLEET_DESIGN.md)).
 
 ## 4. Heterogeneity & multi-tenant
 
@@ -212,9 +221,10 @@ desktop-appropriate equivalents (e.g. a grid-cell-by-header strategy), but the *
 ordered list of ways to find the same control — doesn't change. No `DesktopSurface` exists yet;
 this stays a design claim.
 
-**Multi-tenant, built**: `mock-app/` now serves two tenants of the same vendor product from one
+**Multi-tenant, built**: `mock-app/` serves three tenants of the same vendor product from one
 Express app ([mock-app/tenants.ts](mock-app/tenants.ts)) — `tenant-a` (root-mounted, identical to
-this app's original single-tenant behavior) and `tenant-b` (`/tenant-b`, different institution
+this app's original single-tenant behavior), `tenant-c` (the hostile-DOM variant below) and
+`tenant-b` (`/tenant-b`, different institution
 branding, its Member Lookup button reads "Find Member" instead of "Search," and its balance row
 reads "Savings Balance" instead of "Current Savings Balance"). `src/tenant/` is the override
 layer: a `TenantOverride` ([src/tenant/types.ts](src/tenant/types.ts)) is data — `tenantId`,
@@ -282,7 +292,7 @@ the controller directly, not a simulated UI.
 
 On resume, replay never blindly re-runs the action it paused on (§3's complete/skip/retry
 decision) — it re-perceives the page first and checks whether the human already finished the job.
-`evidence/escalation-handoff/` is a real, verified run of exactly this: `blocked` (risky Confirm
+[evidence/history/escalation-handoff/](evidence/history/escalation-handoff/) is a real, verified run of exactly this: `blocked` (risky Confirm
 refused) → `escalation_raised` → `escalation_resumed` roughly **4 minutes** later, with the
 human's own note ("manually confirmed sub-account creation") and distinct before/after
 screenshots → `result: {status:"success"}` — resumed in place, not restarted.
@@ -307,10 +317,12 @@ Redaction ([src/safety/redact.ts](src/safety/redact.ts)) is selective by design:
 against a small pattern set (SSN-like, card-like, long opaque tokens) as a defensive fallback,
 not the primary mechanism. Business data — a member id, an account type — passes through
 untouched in both evidence and the compiled artifact; only fields actually marked sensitive (or
-pattern-matched as secret-shaped) are ever masked. Replay's screenshots follow the same marks: every
-value of a `redact: true` input is masked out of the image wherever the page shows it, failing
-closed to a solid image when the mask cannot be shown to cover it
-([src/surface/screenshotMask.ts](src/surface/screenshotMask.ts)).
+pattern-matched as secret-shaped) are ever masked. Screenshots follow the same marks: replay masks
+every value of a `redact: true` input out of the image wherever the page shows it, and discovery
+masks the login it is given from its very first screenshot (the image the model is sent is the
+masked one). Both fail closed to a solid image when the mask cannot be shown to cover the value
+([src/surface/screenshotMask.ts](src/surface/screenshotMask.ts)). The fleet's own evidence adds a
+gate that scans every committed file for the fake credential values.
 
 **Honest limits**, stated directly in `policy.ts`'s own header comment rather than glossed over:
 this gate does not sandbox the browser process or the target page — a compromised or adversarial
@@ -346,6 +358,10 @@ Stated plainly, not glossed over:
 - The `"dismiss"` recoverable action has no target field to click in the schema — it degrades to
   a bounded wait-and-recheck of the same page rather than a real dismiss interaction; not
   exercised by any required test.
+
+The fleet's own limits (a mock bank, one machine, the zombie window detected but not closed, the
+settle period that must exceed the bank's history delay) are stated, with their measurements, in
+[docs/FLEET_DESIGN.md](docs/FLEET_DESIGN.md#what-is-guaranteed-and-what-is-not).
 
 What I'd build next, in order: extending `TenantOverride` to cover `knownOutcomes`/`recoverables`
 recognizers, not just step targets and `successCondition` (the real gap noted above); a real file

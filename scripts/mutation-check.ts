@@ -142,6 +142,12 @@ export const MUTANTS: Mutant[] = [
     what: "Step 16 (D81): the screenshot is taken with an empty mask list (the planned masks are dropped), so a credential the page shows lands in the evidence",
     tests: ["src/surface/webSurface.test.ts", "src/surface/mask.test.ts", "src/replay/replay.test.ts"],
   },
+  {
+    id: "19",
+    patch: "19-discovery-mask-dropped.patch",
+    what: "Step 17 (D87): discovery launches its surface without the mask values, so the credentials it types and the page then shows land in its screenshots (and in the images sent to the model)",
+    tests: ["src/agent/discoverMask.test.ts"],
+  },
 ];
 
 function argValue(name: string): string | undefined {

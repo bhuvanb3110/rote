@@ -281,8 +281,8 @@ export function buildTally(input: TallyInput): Tally {
     totals.resubmitted > 0
       ? `**The resubmit path was exercised**: ${totals.resubmitted} verify decision(s) \`resubmitted\` in ${seedsWith.resubmitted ?? 0} seed(s), each followed by its reconcile.`
       : "**The resubmit path was NOT exercised by these seeds**: no verify read `[0, 0]` (a kill must land between a worker's commit intent and its " +
-          "Submit, a window of milliseconds). It is covered elsewhere: the crash matrix's `before-submit` scenarios (`evidence/crash-matrix/`), " +
-          "`src/worker/crashSubmit.db.test.ts` in `npm test` and CI, and `verify-scenarios` (`evidence/zombie-window-limit/`, `evidence/verify-bank-outage-30s/`).",
+          "Submit, a window of milliseconds). It is covered elsewhere: the crash matrix's `before-submit` scenarios (`evidence/proof/crash-matrix-5s-2s/`), " +
+          "`src/worker/crashSubmit.db.test.ts` in `npm test` and CI, and `verify-scenarios` (`evidence/proof/zombie-window-limit/`, `evidence/proof/verify-bank-outage-30s/`).",
   );
   lines.push("");
   lines.push("## Escalated by crash cap (attributed)");

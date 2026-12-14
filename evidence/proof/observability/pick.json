@@ -1,0 +1,189 @@
+{
+  "rules": "scripts/lib/proofPick.ts",
+  "required": "worker A's commit.intent",
+  "preferred": "worker A's commit.intent and its Submit step (capability.step, irreversible)",
+  "picked": {
+    "jobId": "3623ebc3-688d-413d-98ba-c8b355766cde",
+    "traceId": "f28b2f105d4ddc470ad6d2405b10508f",
+    "workerA": "6e57ea55df21-7-e80f",
+    "workerB": "4a897608c5c6-7-572c",
+    "killedBy": {
+      "container": "rote-worker-3",
+      "tMs": 51978
+    },
+    "fullStoryShown": true,
+    "judgement": {
+      "ok": true,
+      "why": [],
+      "intentShown": true,
+      "submitShown": true,
+      "spansOfA": 14,
+      "spans": 20,
+      "orphans": 0
+    }
+  },
+  "ranked": [
+    {
+      "jobId": "3623ebc3-688d-413d-98ba-c8b355766cde",
+      "intentShown": true,
+      "submitShown": true,
+      "spansOfA": 14
+    },
+    {
+      "jobId": "25eac19e-2973-4149-9184-b4508d1f6db1",
+      "intentShown": true,
+      "submitShown": false,
+      "spansOfA": 13
+    },
+    {
+      "jobId": "ba5d5faa-732d-4c18-9dc8-a36fb4493f54",
+      "intentShown": true,
+      "submitShown": false,
+      "spansOfA": 13
+    },
+    {
+      "jobId": "dd3ca2ec-2204-4c69-9573-611e3c0f8b37",
+      "intentShown": true,
+      "submitShown": false,
+      "spansOfA": 13
+    },
+    {
+      "jobId": "225ce4d4-1c8f-4796-939d-65c9baac4ed0",
+      "intentShown": false,
+      "submitShown": false,
+      "spansOfA": 11
+    },
+    {
+      "jobId": "9b3630ce-1a5a-411f-b04c-73e318380f40",
+      "intentShown": false,
+      "submitShown": false,
+      "spansOfA": 11
+    }
+  ],
+  "candidatesByRows": [
+    {
+      "jobId": "3623ebc3-688d-413d-98ba-c8b355766cde",
+      "workerA": "6e57ea55df21-7-e80f",
+      "workerB": "4a897608c5c6-7-572c",
+      "killedBy": {
+        "container": "rote-worker-3",
+        "tMs": 51978
+      },
+      "trace": {
+        "ok": true,
+        "why": [],
+        "intentShown": true,
+        "submitShown": true,
+        "spansOfA": 14,
+        "spans": 20,
+        "orphans": 0
+      }
+    },
+    {
+      "jobId": "9b3630ce-1a5a-411f-b04c-73e318380f40",
+      "workerA": "0d0815687bc2-8-8da2",
+      "workerB": "6e57ea55df21-8-9368",
+      "killedBy": {
+        "container": "rote-worker-2",
+        "tMs": 91808
+      },
+      "trace": {
+        "ok": true,
+        "why": [],
+        "intentShown": false,
+        "submitShown": false,
+        "spansOfA": 11,
+        "spans": 17,
+        "orphans": 0
+      }
+    },
+    {
+      "jobId": "225ce4d4-1c8f-4796-939d-65c9baac4ed0",
+      "workerA": "0d0815687bc2-7-c05c",
+      "workerB": "4a897608c5c6-7-572c",
+      "killedBy": {
+        "container": "rote-worker-2",
+        "tMs": 148586
+      },
+      "trace": {
+        "ok": true,
+        "why": [],
+        "intentShown": false,
+        "submitShown": false,
+        "spansOfA": 11,
+        "spans": 17,
+        "orphans": 0
+      }
+    },
+    {
+      "jobId": "25eac19e-2973-4149-9184-b4508d1f6db1",
+      "workerA": "6e57ea55df21-7-6217",
+      "workerB": "6e57ea55df21-7-0678",
+      "killedBy": {
+        "container": "rote-worker-3",
+        "tMs": 209665
+      },
+      "trace": {
+        "ok": true,
+        "why": [],
+        "intentShown": true,
+        "submitShown": false,
+        "spansOfA": 13,
+        "spans": 19,
+        "orphans": 0
+      }
+    },
+    {
+      "jobId": "dd3ca2ec-2204-4c69-9573-611e3c0f8b37",
+      "workerA": "4a897608c5c6-7-572c",
+      "workerB": "4a897608c5c6-7-a5f7",
+      "killedBy": {
+        "container": "rote-worker-4",
+        "tMs": 199470
+      },
+      "trace": {
+        "ok": true,
+        "why": [],
+        "intentShown": true,
+        "submitShown": false,
+        "spansOfA": 13,
+        "spans": 19,
+        "orphans": 0
+      }
+    },
+    {
+      "jobId": "ba5d5faa-732d-4c18-9dc8-a36fb4493f54",
+      "workerA": "c667decc3f01-7-37b6",
+      "workerB": "6e57ea55df21-7-0678",
+      "killedBy": {
+        "container": "rote-worker-1",
+        "tMs": 233043
+      },
+      "trace": {
+        "ok": true,
+        "why": [],
+        "intentShown": true,
+        "submitShown": false,
+        "spansOfA": 13,
+        "spans": 19,
+        "orphans": 0
+      }
+    }
+  ],
+  "rejectedByRows": [
+    {
+      "jobId": "e45df9d7-c24e-46b2-aa47-6e1435e6324e",
+      "why": [
+        "3 attempts (a resubmit, or no attempt): want exactly attempt 1",
+        "attempt 1 wrote no commit intent (killed before Submit)"
+      ]
+    },
+    {
+      "jobId": "e9e5a9e6-adfd-4dec-ad53-9088b98a726c",
+      "why": [
+        "2 attempts (a resubmit, or no attempt): want exactly attempt 1",
+        "attempt 1 wrote no commit intent (killed before Submit)"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 // Internal recording shapes for the discovery loop. These are NOT the artifact schema —
 // they're what accumulates turn by turn before compile.ts promotes them into a Capability.
+import type Anthropic from "@anthropic-ai/sdk";
 import type { Action, Capability, Checkpoint, ElementDescriptor } from "../artifact/index.js";
 
 export interface RecordedStep {
@@ -33,6 +34,20 @@ export interface DiscoveryTranscript {
   tokenUsage: { inputTokens: number; outputTokens: number };
 }
 
+/** The login discovery is given up front: written into its system prompt, and masked out of every screenshot (D87). */
+export interface DiscoveryCredentials {
+  username: string;
+  password: string;
+}
+
+/**
+ * The one model call discovery makes, so a test can script the model's turns. The Anthropic SDK client fits it; the
+ * CLI never passes one.
+ */
+export interface DiscoveryModelClient {
+  messages: { create(params: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> };
+}
+
 export interface DiscoveryOptions {
   goal: string;
   entryUrl: string;
@@ -42,6 +57,10 @@ export interface DiscoveryOptions {
   timeoutMs?: number;
   evidenceBaseDir?: string;
   artifactsDir?: string;
+  /** Defaults to DEFAULT_DISCOVERY_CREDENTIALS (the mock bank's login). */
+  credentials?: DiscoveryCredentials;
+  /** Replaces the Anthropic client (tests); then ANTHROPIC_API_KEY is not needed. */
+  client?: DiscoveryModelClient;
 }
 
 export type DiscoveryOutcome =

@@ -1,0 +1,28 @@
+Observability proof, seed 31358034, out evidence/proof/observability (started 2026-12-14T10:19:05.280Z)
+stack up and empty: Grafana, Prometheus and Jaeger answer; Prometheus holds no rote_ series and no workers in the last hour
+dashboard watch: 4 workers alive at 2026-12-14T10:20:03.278Z
+dashboard watch: kills 0, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 0
+dashboard watch: kills 0, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 4
+dashboard watch: kills 1, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 4
+dashboard watch: kills 1, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 3
+dashboard watch: kills 2, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 3
+dashboard watch: kills 3, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 3
+dashboard watch: kills 4, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 3
+dashboard watch: kills 5, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 3
+dashboard watch: kills 6, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 3
+dashboard watch: kills 7, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 3
+dashboard watch: kills 8, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 3
+dashboard watch: kills 9, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 3
+dashboard watch: kills 10, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 3
+dashboard watch: kills 11, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 3
+dashboard watch: kills 12, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 3
+dashboard watch: kills 12, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 2
+dashboard watch: kills 13, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 2
+dashboard watch: kills 14, recoveries >= 0.0 (increase 0.0, max_over_time 0.0), min alive 2
+dashboard watch: kills 14, recoveries >= 1.0 (increase 1.0, max_over_time 1.0), min alive 2
+dashboard watch: kills 16, recoveries >= 2.1 (increase 2.1, max_over_time 2.0), min alive 2
+dashboard watch: kills 16, recoveries >= 2.0 (increase 2.0, max_over_time 2.0), min alive 2
+ERROR: Error: the run ended before the dashboard showed a kill (workers alive < 4), 4 kills and 3 recoveries: no dashboard screenshot
+    at main (C:\Users\hp\Downloads\rote\scripts\observability-proof.ts:200:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+RESULT: FAIL

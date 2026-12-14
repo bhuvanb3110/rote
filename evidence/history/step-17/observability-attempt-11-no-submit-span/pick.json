@@ -1,0 +1,86 @@
+{
+  "rules": "scripts/lib/proofPick.ts",
+  "fullStoryRequired": true,
+  "picked": {
+    "jobId": "0d56a8f2-7e06-4cd5-8310-a519eebadc48",
+    "traceId": "6b5a79f603c7593a51e3ff1cb404e60e",
+    "workerA": "766e328ebc03-7-e6de",
+    "workerB": "0f715756d9df-7-ec30",
+    "killedBy": {
+      "container": "rote-worker-4",
+      "tMs": 10920
+    },
+    "fullStoryShown": false,
+    "judgement": {
+      "ok": true,
+      "why": [],
+      "intentShown": true,
+      "submitShown": false,
+      "spansOfA": 13,
+      "spans": 19,
+      "orphans": 0
+    }
+  },
+  "ranked": [
+    {
+      "jobId": "0d56a8f2-7e06-4cd5-8310-a519eebadc48",
+      "intentShown": true,
+      "submitShown": false,
+      "spansOfA": 13
+    },
+    {
+      "jobId": "94699ea9-1498-45b3-af47-422c62940c7b",
+      "intentShown": true,
+      "submitShown": false,
+      "spansOfA": 13
+    }
+  ],
+  "candidatesByRows": [
+    {
+      "jobId": "0d56a8f2-7e06-4cd5-8310-a519eebadc48",
+      "workerA": "766e328ebc03-7-e6de",
+      "workerB": "0f715756d9df-7-ec30",
+      "killedBy": {
+        "container": "rote-worker-4",
+        "tMs": 10920
+      },
+      "trace": {
+        "ok": true,
+        "why": [],
+        "intentShown": true,
+        "submitShown": false,
+        "spansOfA": 13,
+        "spans": 19,
+        "orphans": 0
+      }
+    },
+    {
+      "jobId": "94699ea9-1498-45b3-af47-422c62940c7b",
+      "workerA": "fb4e3c8f3192-6-33b8",
+      "workerB": "0f715756d9df-7-a351",
+      "killedBy": {
+        "container": "rote-worker-2",
+        "tMs": 268499
+      },
+      "trace": {
+        "ok": true,
+        "why": [],
+        "intentShown": true,
+        "submitShown": false,
+        "spansOfA": 13,
+        "spans": 19,
+        "orphans": 0
+      }
+    }
+  ],
+  "rejectedByRows": [
+    {
+      "jobId": "b22290fb-f9cd-4a2e-a4f9-4a268ffb7dfb",
+      "why": [
+        "no chaos kill of 06b9c4843677-7-54d8's replica that held the job",
+        "no T6.4 phase decided already_done (decisions: crashed)",
+        "other phases too (lease_expired_in_verifying)"
+      ]
+    }
+  ]
+}

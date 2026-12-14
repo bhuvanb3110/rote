@@ -1,0 +1,172 @@
+
+> rote@0.1.0 observability-proof
+> tsx scripts/observability-proof.ts --out evidence/proof/observability --jobs 300 --duration 450s
+
+Observability proof, seed 1174209424, out evidence/proof/observability (started 2026-12-14T11:43:33.290Z)
+stack up and empty: Grafana, Prometheus and Jaeger answer; Prometheus holds no rote_ series and no workers in the last hour
+Chaos run, started 2026-12-14T11:43:56.329Z (code b7904b8)
+family: standard -- kills every 5-15 s and one 45 s pause; no bank faults; expected final states: succeeded/success, succeeded/already_done, failed/crash_limit, failed/not_committed_attempts_exhausted (src/chaos/families.ts)
+seed: 1174209424  (reproduce: npm run chaos -- --seed 1174209424 --jobs 300 --duration 450s --observability)
+jobs: 300, workers: 4, schedule 450000 ms: 42 kills (gap 5000-15000 ms), pause replica 1 127605-172605 ms, bank no faults, restart after 2000 ms; drain (until settled) timeout 600000 ms
+observability: jaeger, prometheus, grafana up (Jaeger UI http://127.0.0.1:16686, Prometheus http://127.0.0.1:9090, Grafana http://127.0.0.1:3000)
+database: postgres://rote:***@127.0.0.1:55432/rote
+database clock - host clock: 0.5 ms (+/- 1 ms)
+reset: queue tables truncated; bank ledger rows: 0; bank knobs: errors: off, latency: 0ms, history lag: 0ms, ui-break: off
+replicas: rote-worker-1=c667decc3f01, rote-worker-2=0d0815687bc2, rote-worker-3=6e57ea55df21, rote-worker-4=4a897608c5c6
+  event {"tMs":0,"at":"2026-12-14T11:44:38.661Z","kind":"clock-start"}
+dashboard watch: 4 workers alive at 2026-12-14T11:44:40.632Z
+dashboard watch: kills 0, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 0, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 4
+  event {"tMs":8434,"at":"2026-12-14T11:44:47.095Z","kind":"enqueue-done","created":300,"of":300}
+enqueued: 300/300 x 201
+  event {"tMs":14044,"at":"2026-12-14T11:44:52.705Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":13180,"heldJobs":[{"id":"8a12239f-6251-452c-bd0a-556743377893","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"8a12239f-6251-452c-bd0a-556743377893","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:44:51.901Z","returnedAt":"2026-12-14T11:44:52.701Z"}
+  event {"tMs":15719,"at":"2026-12-14T11:44:54.380Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":15180}
+dashboard watch: kills 1, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 4
+dashboard watch: kills 1, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+  event {"tMs":26049,"at":"2026-12-14T11:45:04.710Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":23694,"heldJobs":[{"id":"76445030-eee0-423f-a9f8-826f51352845","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"76445030-eee0-423f-a9f8-826f51352845","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:45:02.359Z","returnedAt":"2026-12-14T11:45:04.704Z"}
+  event {"tMs":26412,"at":"2026-12-14T11:45:05.073Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":25694}
+dashboard watch: kills 2, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+  event {"tMs":38886,"at":"2026-12-14T11:45:17.547Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":38048,"heldJobs":[{"id":"b96c6b80-99fc-442b-a832-b25e0794a3f0","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"b96c6b80-99fc-442b-a832-b25e0794a3f0","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:45:16.752Z","returnedAt":"2026-12-14T11:45:17.543Z"}
+  event {"tMs":40552,"at":"2026-12-14T11:45:19.213Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":40048}
+dashboard watch: kills 3, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 3, recovered crashes >= 1.0, verify decisions >= 0.0, min alive 3
+  event {"tMs":51978,"at":"2026-12-14T11:45:30.639Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":51301,"heldJobs":[{"id":"3623ebc3-688d-413d-98ba-c8b355766cde","state":"committing","attempt":1}],"heldJobsBeforeKill":[{"id":"3623ebc3-688d-413d-98ba-c8b355766cde","state":"committing","attempt":1}],"issuedAt":"2026-12-14T11:45:30.005Z","returnedAt":"2026-12-14T11:45:30.636Z"}
+dashboard watch: kills 4, recovered crashes >= 2.1, verify decisions >= 0.0, min alive 3
+  event {"tMs":53758,"at":"2026-12-14T11:45:32.419Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":53301}
+dashboard watch: kills 4, recovered crashes >= 2.0, verify decisions >= 0.0, min alive 3
+  event {"tMs":66818,"at":"2026-12-14T11:45:45.479Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":66153,"heldJobs":[{"id":"8f2d744a-a1dd-47df-97a1-e826092829e4","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"8f2d744a-a1dd-47df-97a1-e826092829e4","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:45:44.850Z","returnedAt":"2026-12-14T11:45:45.476Z"}
+dashboard watch: kills 5, recovered crashes >= 2.0, verify decisions >= 0.0, min alive 3
+  event {"tMs":68629,"at":"2026-12-14T11:45:47.290Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":68153}
+dashboard watch: kills 5, recovered crashes >= 3.1, verify decisions >= 0.0, min alive 3
+  event {"tMs":77381,"at":"2026-12-14T11:45:56.042Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":76646,"heldJobs":[{"id":"19cf8d85-36b9-4bb3-ad06-714a10811b27","state":"running","attempt":1},{"id":"8f2d744a-a1dd-47df-97a1-e826092829e4","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"19cf8d85-36b9-4bb3-ad06-714a10811b27","state":"running","attempt":1},{"id":"8f2d744a-a1dd-47df-97a1-e826092829e4","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:45:55.313Z","returnedAt":"2026-12-14T11:45:56.039Z"}
+dashboard watch: kills 6, recovered crashes >= 3.1, verify decisions >= 0.0, min alive 3
+  event {"tMs":79130,"at":"2026-12-14T11:45:57.791Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":78646}
+  event {"tMs":91808,"at":"2026-12-14T11:46:10.469Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":90981,"heldJobs":[{"id":"9b3630ce-1a5a-411f-b04c-73e318380f40","state":"committing","attempt":1}],"heldJobsBeforeKill":[{"id":"9b3630ce-1a5a-411f-b04c-73e318380f40","state":"committing","attempt":1}],"issuedAt":"2026-12-14T11:46:09.673Z","returnedAt":"2026-12-14T11:46:10.459Z"}
+dashboard watch: kills 7, recovered crashes >= 4.2, verify decisions >= 1.0, min alive 3
+  event {"tMs":93681,"at":"2026-12-14T11:46:12.342Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":92981}
+  event {"tMs":98717,"at":"2026-12-14T11:46:17.378Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":97697,"heldJobs":[{"id":"9b3630ce-1a5a-411f-b04c-73e318380f40","state":"committing","attempt":1},{"id":"ed8c04ed-fc3a-42ff-ad75-7d07864d20a8","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"9b3630ce-1a5a-411f-b04c-73e318380f40","state":"committing","attempt":1},{"id":"ed8c04ed-fc3a-42ff-ad75-7d07864d20a8","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:46:16.368Z","returnedAt":"2026-12-14T11:46:17.374Z"}
+  event {"tMs":100249,"at":"2026-12-14T11:46:18.910Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":99697}
+credential gate, dashboard page text (1182 chars): none
+dashboard screenshot at 2026-12-14T11:46:21.963Z: {"min_over_time(rote_workers_alive[91s])":3,"sum(increase(rote_worker_crashes_total[137s]))":4.185445191460596,"sum(max_over_time(rote_worker_crashes_total[137s]))":4,"sum(increase(rote_recoveries_total[137s]))":1.0281578947368422,"sum(max_over_time(rote_recoveries_total[137s]))":1}
+  event {"tMs":104478,"at":"2026-12-14T11:46:23.139Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":103674,"heldJobs":[{"id":"9b3630ce-1a5a-411f-b04c-73e318380f40","state":"committing","attempt":1},{"id":"ed8c04ed-fc3a-42ff-ad75-7d07864d20a8","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"9b3630ce-1a5a-411f-b04c-73e318380f40","state":"committing","attempt":1},{"id":"ed8c04ed-fc3a-42ff-ad75-7d07864d20a8","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:46:22.353Z","returnedAt":"2026-12-14T11:46:23.135Z"}
+  event {"tMs":106858,"at":"2026-12-14T11:46:25.519Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":105674}
+  event {"tMs":115581,"at":"2026-12-14T11:46:34.242Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":114761,"heldJobs":[{"id":"fbbb765d-1a72-45ce-b3de-47ddaaa923d7","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"fbbb765d-1a72-45ce-b3de-47ddaaa923d7","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:46:33.450Z","returnedAt":"2026-12-14T11:46:34.236Z"}
+  event {"tMs":117274,"at":"2026-12-14T11:46:35.935Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":116761}
+  event {"tMs":127824,"at":"2026-12-14T11:46:46.485Z","kind":"pause","replica":1,"container":"rote-worker-1","scheduledMs":127605,"heldJobs":[{"id":"a1efa20a-1ea5-4ab3-93ac-1df26c00d803","state":"running","attempt":1},{"id":"fbbb765d-1a72-45ce-b3de-47ddaaa923d7","state":"running","attempt":1}],"heldJobsBeforePause":[{"id":"a1efa20a-1ea5-4ab3-93ac-1df26c00d803","state":"running","attempt":1},{"id":"fbbb765d-1a72-45ce-b3de-47ddaaa923d7","state":"running","attempt":1}]}
+  event {"tMs":129840,"at":"2026-12-14T11:46:48.501Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":129214,"heldJobs":[{"id":"ee3f89f1-483d-4b8d-843b-031e15217780","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"ee3f89f1-483d-4b8d-843b-031e15217780","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:46:47.890Z","returnedAt":"2026-12-14T11:46:48.498Z"}
+  event {"tMs":131775,"at":"2026-12-14T11:46:50.436Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":131214}
+  event {"tMs":135360,"at":"2026-12-14T11:46:54.021Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":134724,"heldJobs":[{"id":"01f991a3-27d2-4607-84e3-2d2709c9a30e","state":"running","attempt":1},{"id":"ee3f89f1-483d-4b8d-843b-031e15217780","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"01f991a3-27d2-4607-84e3-2d2709c9a30e","state":"running","attempt":1},{"id":"ee3f89f1-483d-4b8d-843b-031e15217780","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:46:53.401Z","returnedAt":"2026-12-14T11:46:54.018Z"}
+  event {"tMs":137171,"at":"2026-12-14T11:46:55.832Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":136724}
+  event {"tMs":148586,"at":"2026-12-14T11:47:07.247Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":147947,"heldJobs":[{"id":"225ce4d4-1c8f-4796-939d-65c9baac4ed0","state":"committing","attempt":1}],"heldJobsBeforeKill":[{"id":"225ce4d4-1c8f-4796-939d-65c9baac4ed0","state":"committing","attempt":1}],"issuedAt":"2026-12-14T11:47:06.639Z","returnedAt":"2026-12-14T11:47:07.245Z"}
+  event {"tMs":150439,"at":"2026-12-14T11:47:09.100Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":149947}
+  event {"tMs":163309,"at":"2026-12-14T11:47:21.970Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":162754,"redirectedFrom":1,"heldJobs":[{"id":"225ce4d4-1c8f-4796-939d-65c9baac4ed0","state":"committing","attempt":1},{"id":"eed8e4ba-d7c5-4b24-a9fc-f88d0d1c6e8e","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"225ce4d4-1c8f-4796-939d-65c9baac4ed0","state":"committing","attempt":1},{"id":"eed8e4ba-d7c5-4b24-a9fc-f88d0d1c6e8e","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:47:21.455Z","returnedAt":"2026-12-14T11:47:21.968Z"}
+  event {"tMs":165152,"at":"2026-12-14T11:47:23.813Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":164754}
+  event {"tMs":170862,"at":"2026-12-14T11:47:29.523Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":170272,"redirectedFrom":1,"heldJobs":[{"id":"225ce4d4-1c8f-4796-939d-65c9baac4ed0","state":"committing","attempt":1},{"id":"9935bfcc-1cb7-4136-89f0-392b7e4ac50a","state":"running","attempt":1},{"id":"eed8e4ba-d7c5-4b24-a9fc-f88d0d1c6e8e","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"225ce4d4-1c8f-4796-939d-65c9baac4ed0","state":"committing","attempt":1},{"id":"9935bfcc-1cb7-4136-89f0-392b7e4ac50a","state":"running","attempt":1},{"id":"eed8e4ba-d7c5-4b24-a9fc-f88d0d1c6e8e","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:47:28.946Z","returnedAt":"2026-12-14T11:47:29.519Z"}
+  event {"tMs":172718,"at":"2026-12-14T11:47:31.379Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":172272}
+  event {"tMs":172878,"at":"2026-12-14T11:47:31.539Z","kind":"unpause","replica":1,"container":"rote-worker-1","scheduledMs":172605,"heldJobs":[]}
+  event {"tMs":178521,"at":"2026-12-14T11:47:37.182Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":177980,"heldJobs":[{"id":"e5ae3e2c-95bf-4d4c-81fd-045af4e487b1","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"e5ae3e2c-95bf-4d4c-81fd-045af4e487b1","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:47:36.645Z","returnedAt":"2026-12-14T11:47:37.179Z"}
+  event {"tMs":180435,"at":"2026-12-14T11:47:39.096Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":179980}
+  event {"tMs":187269,"at":"2026-12-14T11:47:45.930Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":186682,"heldJobs":[{"id":"9935bfcc-1cb7-4136-89f0-392b7e4ac50a","state":"running","attempt":1},{"id":"e45df9d7-c24e-46b2-aa47-6e1435e6324e","state":"running","attempt":1},{"id":"eed8e4ba-d7c5-4b24-a9fc-f88d0d1c6e8e","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"9935bfcc-1cb7-4136-89f0-392b7e4ac50a","state":"running","attempt":1},{"id":"e45df9d7-c24e-46b2-aa47-6e1435e6324e","state":"running","attempt":1},{"id":"eed8e4ba-d7c5-4b24-a9fc-f88d0d1c6e8e","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:47:45.351Z","returnedAt":"2026-12-14T11:47:45.927Z"}
+  event {"tMs":189094,"at":"2026-12-14T11:47:47.755Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":188682}
+  event {"tMs":199470,"at":"2026-12-14T11:47:58.131Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":198761,"heldJobs":[{"id":"dd3ca2ec-2204-4c69-9573-611e3c0f8b37","state":"committing","attempt":1}],"heldJobsBeforeKill":[{"id":"dd3ca2ec-2204-4c69-9573-611e3c0f8b37","state":"committing","attempt":1}],"issuedAt":"2026-12-14T11:47:57.457Z","returnedAt":"2026-12-14T11:47:58.129Z"}
+  event {"tMs":201294,"at":"2026-12-14T11:47:59.955Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":200761}
+  event {"tMs":209665,"at":"2026-12-14T11:48:08.326Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":207351,"heldJobs":[{"id":"25eac19e-2973-4149-9184-b4508d1f6db1","state":"committing","attempt":1}],"heldJobsBeforeKill":[{"id":"25eac19e-2973-4149-9184-b4508d1f6db1","state":"committing","attempt":1}],"issuedAt":"2026-12-14T11:48:06.029Z","returnedAt":"2026-12-14T11:48:08.324Z"}
+  event {"tMs":209982,"at":"2026-12-14T11:48:08.643Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":209351}
+  event {"tMs":218913,"at":"2026-12-14T11:48:17.574Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":218162,"heldJobs":[{"id":"e45df9d7-c24e-46b2-aa47-6e1435e6324e","state":"running","attempt":2}],"heldJobsBeforeKill":[{"id":"e45df9d7-c24e-46b2-aa47-6e1435e6324e","state":"running","attempt":2}],"issuedAt":"2026-12-14T11:48:16.836Z","returnedAt":"2026-12-14T11:48:17.559Z"}
+  event {"tMs":220853,"at":"2026-12-14T11:48:19.514Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":220162}
+  event {"tMs":233043,"at":"2026-12-14T11:48:31.704Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":232174,"heldJobs":[{"id":"ba5d5faa-732d-4c18-9dc8-a36fb4493f54","state":"committing","attempt":1},{"id":"e45df9d7-c24e-46b2-aa47-6e1435e6324e","state":"running","attempt":2}],"heldJobsBeforeKill":[{"id":"ba5d5faa-732d-4c18-9dc8-a36fb4493f54","state":"committing","attempt":1},{"id":"e45df9d7-c24e-46b2-aa47-6e1435e6324e","state":"running","attempt":2}],"issuedAt":"2026-12-14T11:48:30.869Z","returnedAt":"2026-12-14T11:48:31.698Z"}
+  event {"tMs":234612,"at":"2026-12-14T11:48:33.273Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":234174}
+  event {"tMs":240062,"at":"2026-12-14T11:48:38.723Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":239448,"heldJobs":[{"id":"6a1c4995-dbdf-4883-910b-b8ef8134a21f","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"6a1c4995-dbdf-4883-910b-b8ef8134a21f","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:48:38.118Z","returnedAt":"2026-12-14T11:48:38.720Z"}
+  event {"tMs":241977,"at":"2026-12-14T11:48:40.638Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":241448}
+  event {"tMs":249917,"at":"2026-12-14T11:48:48.578Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":249274,"heldJobs":[{"id":"6a1c4995-dbdf-4883-910b-b8ef8134a21f","state":"running","attempt":1},{"id":"e45df9d7-c24e-46b2-aa47-6e1435e6324e","state":"committing","attempt":3}],"heldJobsBeforeKill":[{"id":"6a1c4995-dbdf-4883-910b-b8ef8134a21f","state":"running","attempt":1},{"id":"e45df9d7-c24e-46b2-aa47-6e1435e6324e","state":"committing","attempt":3}],"issuedAt":"2026-12-14T11:48:47.950Z","returnedAt":"2026-12-14T11:48:48.576Z"}
+  event {"tMs":251809,"at":"2026-12-14T11:48:50.470Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":251274}
+  event {"tMs":261015,"at":"2026-12-14T11:48:59.676Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":260454,"heldJobs":[{"id":"6a1c4995-dbdf-4883-910b-b8ef8134a21f","state":"running","attempt":1},{"id":"e45df9d7-c24e-46b2-aa47-6e1435e6324e","state":"committing","attempt":3}],"heldJobsBeforeKill":[{"id":"6a1c4995-dbdf-4883-910b-b8ef8134a21f","state":"running","attempt":1},{"id":"e45df9d7-c24e-46b2-aa47-6e1435e6324e","state":"committing","attempt":3}],"issuedAt":"2026-12-14T11:48:59.153Z","returnedAt":"2026-12-14T11:48:59.670Z"}
+  event {"tMs":262917,"at":"2026-12-14T11:49:01.578Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":262454}
+  event {"tMs":267139,"at":"2026-12-14T11:49:05.800Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":266578,"heldJobs":[{"id":"6a1c4995-dbdf-4883-910b-b8ef8134a21f","state":"running","attempt":1},{"id":"d3148a8f-68eb-42f4-9a60-723302f82681","state":"running","attempt":1},{"id":"e45df9d7-c24e-46b2-aa47-6e1435e6324e","state":"committing","attempt":3}],"heldJobsBeforeKill":[{"id":"6a1c4995-dbdf-4883-910b-b8ef8134a21f","state":"running","attempt":1},{"id":"d3148a8f-68eb-42f4-9a60-723302f82681","state":"running","attempt":1},{"id":"e45df9d7-c24e-46b2-aa47-6e1435e6324e","state":"committing","attempt":3}],"issuedAt":"2026-12-14T11:49:05.244Z","returnedAt":"2026-12-14T11:49:05.796Z"}
+  event {"tMs":269044,"at":"2026-12-14T11:49:07.705Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":268578}
+  event {"tMs":280146,"at":"2026-12-14T11:49:18.807Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":279563,"heldJobs":[{"id":"e9e5a9e6-adfd-4dec-ad53-9088b98a726c","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"e9e5a9e6-adfd-4dec-ad53-9088b98a726c","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:49:18.246Z","returnedAt":"2026-12-14T11:49:18.803Z"}
+  event {"tMs":282098,"at":"2026-12-14T11:49:20.759Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":281563}
+  event {"tMs":293293,"at":"2026-12-14T11:49:31.954Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":292642,"heldJobs":[{"id":"05f78dbd-6120-41b2-9cd4-62228080df55","state":"running","attempt":1},{"id":"e9e5a9e6-adfd-4dec-ad53-9088b98a726c","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"05f78dbd-6120-41b2-9cd4-62228080df55","state":"running","attempt":1},{"id":"e9e5a9e6-adfd-4dec-ad53-9088b98a726c","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:49:31.346Z","returnedAt":"2026-12-14T11:49:31.950Z"}
+  event {"tMs":295141,"at":"2026-12-14T11:49:33.802Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":294642}
+  event {"tMs":306180,"at":"2026-12-14T11:49:44.841Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":305510,"heldJobs":[{"id":"4b4c95d0-5064-4ee2-b916-588e30c062cd","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"4b4c95d0-5064-4ee2-b916-588e30c062cd","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:49:44.199Z","returnedAt":"2026-12-14T11:49:44.838Z"}
+  event {"tMs":308058,"at":"2026-12-14T11:49:46.719Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":307510}
+  event {"tMs":315098,"at":"2026-12-14T11:49:53.759Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":314439,"heldJobs":[{"id":"e9e5a9e6-adfd-4dec-ad53-9088b98a726c","state":"committing","attempt":2}],"heldJobsBeforeKill":[{"id":"e9e5a9e6-adfd-4dec-ad53-9088b98a726c","state":"committing","attempt":2}],"issuedAt":"2026-12-14T11:49:53.111Z","returnedAt":"2026-12-14T11:49:53.755Z"}
+  event {"tMs":316876,"at":"2026-12-14T11:49:55.537Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":316439}
+  event {"tMs":327759,"at":"2026-12-14T11:50:06.420Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":325765,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T11:50:04.517Z","returnedAt":"2026-12-14T11:50:06.401Z"}
+  event {"tMs":329200,"at":"2026-12-14T11:50:07.861Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":327765}
+  event {"tMs":338625,"at":"2026-12-14T11:50:17.286Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":337763,"heldJobs":[{"id":"b7082a45-f8b4-4a4b-a15b-425d6586a0ea","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"b7082a45-f8b4-4a4b-a15b-425d6586a0ea","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:50:16.450Z","returnedAt":"2026-12-14T11:50:17.273Z"}
+  event {"tMs":340671,"at":"2026-12-14T11:50:19.332Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":339763}
+  event {"tMs":349857,"at":"2026-12-14T11:50:28.518Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":349217,"heldJobs":[{"id":"b7082a45-f8b4-4a4b-a15b-425d6586a0ea","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"b7082a45-f8b4-4a4b-a15b-425d6586a0ea","state":"running","attempt":1}],"issuedAt":"2026-12-14T11:50:27.907Z","returnedAt":"2026-12-14T11:50:28.515Z"}
+  event {"tMs":351668,"at":"2026-12-14T11:50:30.329Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":351217}
+  event {"tMs":358618,"at":"2026-12-14T11:50:37.279Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":358006,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T11:50:36.679Z","returnedAt":"2026-12-14T11:50:37.277Z"}
+  event {"tMs":360399,"at":"2026-12-14T11:50:39.060Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":360006}
+  event {"tMs":368009,"at":"2026-12-14T11:50:46.670Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":367322,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T11:50:45.994Z","returnedAt":"2026-12-14T11:50:46.666Z"}
+  event {"tMs":369726,"at":"2026-12-14T11:50:48.387Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":369322}
+  event {"tMs":378350,"at":"2026-12-14T11:50:57.011Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":377875,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T11:50:56.546Z","returnedAt":"2026-12-14T11:50:57.010Z"}
+  event {"tMs":380138,"at":"2026-12-14T11:50:58.799Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":379875}
+  event {"tMs":390371,"at":"2026-12-14T11:51:09.032Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":389865,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T11:51:08.564Z","returnedAt":"2026-12-14T11:51:09.030Z"}
+  event {"tMs":392138,"at":"2026-12-14T11:51:10.799Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":391865}
+  event {"tMs":404172,"at":"2026-12-14T11:51:22.833Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":403703,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T11:51:22.400Z","returnedAt":"2026-12-14T11:51:22.831Z"}
+  event {"tMs":405991,"at":"2026-12-14T11:51:24.652Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":405703}
+  event {"tMs":410894,"at":"2026-12-14T11:51:29.555Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":410461,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T11:51:29.133Z","returnedAt":"2026-12-14T11:51:29.554Z"}
+  event {"tMs":412773,"at":"2026-12-14T11:51:31.434Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":412461}
+  event {"tMs":417469,"at":"2026-12-14T11:51:36.130Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":417008,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T11:51:35.674Z","returnedAt":"2026-12-14T11:51:36.129Z"}
+  event {"tMs":419297,"at":"2026-12-14T11:51:37.958Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":419008}
+  event {"tMs":425190,"at":"2026-12-14T11:51:43.851Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":424731,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T11:51:43.410Z","returnedAt":"2026-12-14T11:51:43.849Z"}
+  event {"tMs":426997,"at":"2026-12-14T11:51:45.658Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":426731}
+  event {"tMs":433665,"at":"2026-12-14T11:51:52.326Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":433187,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T11:51:51.866Z","returnedAt":"2026-12-14T11:51:52.324Z"}
+  event {"tMs":435440,"at":"2026-12-14T11:51:54.101Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":435187}
+  event {"tMs":446583,"at":"2026-12-14T11:52:05.244Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":446140,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T11:52:04.829Z","returnedAt":"2026-12-14T11:52:05.242Z"}
+  event {"tMs":448395,"at":"2026-12-14T11:52:07.056Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":448140}
+  event {"tMs":448396,"at":"2026-12-14T11:52:07.057Z","kind":"schedule-done"}
+  event {"tMs":448400,"at":"2026-12-14T11:52:07.061Z","kind":"drain-done","timedOut":false,"ms":4}
+credential values in the 300 Jaeger traces read back: none
+trace read-back (Jaeger): 300/300 job traces, 5563 spans; 0 trace(s) read a second time after 5000 ms (first read: 0 missing, 0 orphan(s))
+orphan spans (D68's after-complete window, D71): 0 on 0 job(s); explained 0, UNEXPLAINED 0; traces missing 0; roots missing 0
+
+kills executed: 42; restarts: 42; errors: 0; kills/pauses whose post-call snapshot differed from the pre-call one: 0
+recovery kinds (decision 8): requeuedAfterCrash x21, claimedToVerify x8, already_done x8
+verify and reconcile phases (job_verifications: decision[lookups] (reason)): already_done[1] (lease_expired_in_committing) x8
+needs_human jobs: 0 (the standard family allows none)
+failed jobs: 0
+crash budget (D57): 29 crash(es) on 26 job(s), at most 3 on one job; 0 job(s) leased past max_attempts (crashes used no attempt); 0 at the crash cap
+reconciler deaths (D59): 0 on 0 job(s); 0 reconcile(s) abandoned by the pass
+circuit breaker: 0 open(s); events: none; final: transfer/tenant-a=closed, transfer/tenant-b=closed, transfer/tenant-c=closed
+attempt outcomes: crashed x28, lease_lost x1, success x292
+final job states: succeeded/already_done x8, succeeded/success x292
+settled: 300/300; drain 11 s
+worker containers at the end: rote-worker-1:running, rote-worker-2:running, rote-worker-3:running, rote-worker-4:running
+OOMKilled checked on all 10 rote-* containers: none
+worker protections fired (container logs): heartbeatLeaseLost x0, fencedCommitIntent x0, completionFencedOut x1, runAbortedOnLostLease x0, verifyPhaseAborted x0, verifyDecisionFencedOut x0, reconcileDecisionFencedOut x0, duplicatesDetected x0, unrecordedCommitsDetected x0, reconcileAbandoned x0
+credential values in jobs/attempts/API responses/container logs: none
+docker stats, peak memory per container:
+  rote-api-1: 187.8 MiB
+  rote-bank-1: 57.9 MiB
+  rote-grafana-1: 411.6 MiB
+  rote-jaeger-1: 31.1 MiB
+  rote-postgres-1: 139.8 MiB
+  rote-prometheus-1: 48.5 MiB
+  rote-worker-1: 217.2 MiB
+  rote-worker-2: 225.0 MiB
+  rote-worker-3: 221.6 MiB
+  rote-worker-4: 236.3 MiB
+docker stats, whole stack (sum over the rote-* containers per sample, D70): peak 1551.9 MiB at 2026-12-14T11:46:07.128Z over 61 samples; the Docker VM has 3920 MiB
+
+Ledger oracle (docs/DECISIONS.md D32): every job judged by the bank's own ledger, matched by memo_key
+jobs: 300; ledger rows: 300; drain timed out: no
+job states: succeeded=300
+verdicts: ok=300, DUPLICATE=0, MISSING_COMMIT=0, UNRECORDED_COMMIT=0, MISMATCH=0, LOST=0, PENDING=0, ORPHAN=0
+duplicates: 0; lost: 0 (of which after commit: 0); orphan rows: 0
+evidence credential gate (D67): 16 file(s) in evidence\proof\observability\chaos scanned for the .env.example ROTE_CRED_* values: none found
+
+family judge (standard; src/chaos/families.ts): every expectation met
+RESULT: PASS
+chaos child exited 0 (PASS)
+trace pick: 6 job(s) qualify by their rows, 6 by their trace too; 2 near job(s) rejected (pick.json)
+picked 3623ebc3-688d-413d-98ba-c8b355766cde: killed 6e57ea55df21-7-e80f (rote-worker-3 at 51978 ms), verified by 4a897608c5c6-7-572c; A's commit.intent shown: true, Submit shown: true; 20 spans, 0 orphans
+credential gate, trace page text (1530 chars): none
+trace screenshot: http://127.0.0.1:16686/trace/f28b2f105d4ddc470ad6d2405b10508f
+credential gate, dashboard-during-chaos.png: 0 PNG text chunk(s), no credential value
+credential gate, trace-recovered-job.png: 0 PNG text chunk(s), no credential value
+evidence credential gate (D67): 25 file(s) under evidence/proof/observability: none found
+RESULT: PASS (both screenshots taken from the run's own data)

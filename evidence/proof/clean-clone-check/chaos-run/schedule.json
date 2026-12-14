@@ -1,0 +1,193 @@
+{
+  "config": {
+    "workers": 4,
+    "durationMs": 150000,
+    "minGapMs": 5000,
+    "maxGapMs": 15000,
+    "pauseMs": 45000,
+    "restartDelayMs": 2000,
+    "seed": 512036322,
+    "kills": true,
+    "bankFaults": false
+  },
+  "pause": {
+    "replica": 4,
+    "fromMs": 85822,
+    "toMs": 130822
+  },
+  "bank": null,
+  "actions": [
+    {
+      "atMs": 6607,
+      "kind": "kill",
+      "replica": 2
+    },
+    {
+      "atMs": 8607,
+      "kind": "start",
+      "replica": 2
+    },
+    {
+      "atMs": 17780,
+      "kind": "kill",
+      "replica": 3
+    },
+    {
+      "atMs": 19780,
+      "kind": "start",
+      "replica": 3
+    },
+    {
+      "atMs": 23948,
+      "kind": "kill",
+      "replica": 4
+    },
+    {
+      "atMs": 25948,
+      "kind": "start",
+      "replica": 4
+    },
+    {
+      "atMs": 32638,
+      "kind": "kill",
+      "replica": 4
+    },
+    {
+      "atMs": 34638,
+      "kind": "start",
+      "replica": 4
+    },
+    {
+      "atMs": 38400,
+      "kind": "kill",
+      "replica": 3
+    },
+    {
+      "atMs": 40400,
+      "kind": "start",
+      "replica": 3
+    },
+    {
+      "atMs": 45412,
+      "kind": "kill",
+      "replica": 2
+    },
+    {
+      "atMs": 47412,
+      "kind": "start",
+      "replica": 2
+    },
+    {
+      "atMs": 57816,
+      "kind": "kill",
+      "replica": 4
+    },
+    {
+      "atMs": 59816,
+      "kind": "start",
+      "replica": 4
+    },
+    {
+      "atMs": 67021,
+      "kind": "kill",
+      "replica": 2
+    },
+    {
+      "atMs": 69021,
+      "kind": "start",
+      "replica": 2
+    },
+    {
+      "atMs": 76724,
+      "kind": "kill",
+      "replica": 3
+    },
+    {
+      "atMs": 78724,
+      "kind": "start",
+      "replica": 3
+    },
+    {
+      "atMs": 85086,
+      "kind": "kill",
+      "replica": 1,
+      "redirectedFrom": 4
+    },
+    {
+      "atMs": 85822,
+      "kind": "pause",
+      "replica": 4
+    },
+    {
+      "atMs": 87086,
+      "kind": "start",
+      "replica": 1
+    },
+    {
+      "atMs": 91640,
+      "kind": "kill",
+      "replica": 2
+    },
+    {
+      "atMs": 93640,
+      "kind": "start",
+      "replica": 2
+    },
+    {
+      "atMs": 97480,
+      "kind": "kill",
+      "replica": 2
+    },
+    {
+      "atMs": 99480,
+      "kind": "start",
+      "replica": 2
+    },
+    {
+      "atMs": 105177,
+      "kind": "kill",
+      "replica": 2
+    },
+    {
+      "atMs": 107177,
+      "kind": "start",
+      "replica": 2
+    },
+    {
+      "atMs": 113606,
+      "kind": "kill",
+      "replica": 2
+    },
+    {
+      "atMs": 115606,
+      "kind": "start",
+      "replica": 2
+    },
+    {
+      "atMs": 127191,
+      "kind": "kill",
+      "replica": 1,
+      "redirectedFrom": 4
+    },
+    {
+      "atMs": 129191,
+      "kind": "start",
+      "replica": 1
+    },
+    {
+      "atMs": 130822,
+      "kind": "unpause",
+      "replica": 4
+    },
+    {
+      "atMs": 139271,
+      "kind": "kill",
+      "replica": 4
+    },
+    {
+      "atMs": 141271,
+      "kind": "start",
+      "replica": 4
+    }
+  ]
+}

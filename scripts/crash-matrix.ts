@@ -5,7 +5,7 @@
 //   npm run crash-matrix -- [--points after-submit,before-submit>verify-after-count] [--drain-timeout 90s]
 //                           [--lease-seconds 30] [--heartbeat-seconds 10] [--expect step-10]
 //                           [--reconcile-margin-seconds 5] [--tenant tenant-a] [--out <dir>]
-//                           [--telemetry off|dead]
+//                           [--telemetry off|dead] [--keep-all-screenshots]
 //
 // Per scenario, isolated: a fresh Postgres test schema (rote_test database), a fresh in-process mock bank
 // on :4100 with an empty ledger, ONE transfer job, then
@@ -23,6 +23,10 @@
 // Writes <out>/matrix.md, <out>/check.txt (RESULT: PASS only if every scenario passes) and one folder
 // per scenario (every worker's log, job.json, attempts.json, verifications.json, ledger.json,
 // oracle.json). Exit 1 if any fails.
+// Step 17 (D88): then the screenshot rule (scripts/lib/screenshotRule.ts): the PNGs of the passing scenarios are
+// deleted except one canonical scenario's (after-submit), every failing scenario keeps all of its, and
+// <out>/screenshots-pruned.txt lists what was kept. --keep-all-screenshots keeps everything (a debugging run; the
+// file says so). `npm run crash-matrix:prune -- <dir>` applies the same rule to an older run.
 //
 // Needs Postgres (`docker compose up -d postgres`) and port 4100 free (stop the Compose bank first).
 // The matrix runs with --lease-seconds 5 --heartbeat-seconds 2 so a point costs seconds, not a 30 s wait
@@ -51,11 +55,13 @@ import { EXPECTATION_PHASES, scenariosFor, judgePoint, type CrashScenario, type 
 import { argValue, parseDuration } from "./lib/compose.js";
 import { BANK, closeBank, listenBank, runFaultWorker, startWorker, TERMINAL, within, workerEnv } from "../src/testing/workerProcess.js";
 import { closedPort } from "../src/testing/collectors.js";
+import { PRUNE_REPORT_FILE, pruneCrashMatrixScreenshots } from "./lib/screenshotRule.js";
 
 const DRAIN_TIMEOUT_MS = argValue("drain-timeout") ? parseDuration(argValue("drain-timeout")!) : 90_000;
 const LEASE_SECONDS = Number(argValue("lease-seconds") ?? 30);
 const HEARTBEAT_SECONDS = Number(argValue("heartbeat-seconds") ?? 10);
 const TENANT = argValue("tenant") ?? "tenant-a";
+const KEEP_ALL_SCREENSHOTS = process.argv.includes("--keep-all-screenshots");
 const PHASE = (argValue("expect") ?? "step-10") as ExpectationPhase;
 const RECONCILE_MARGIN_SECONDS = Number(argValue("reconcile-margin-seconds") ?? 5);
 const TELEMETRY = argValue("telemetry") ?? "off";
@@ -239,6 +245,12 @@ async function main(): Promise<void> {
   ].join("\n");
   await writeFile(path.join(OUT, "matrix.md"), md);
   await writeFile(path.join(OUT, "check.txt"), [...header, ...texts, "", `green: ${rows.filter((r) => r.verdict === "ok").length}/${rows.length}`, allPass ? "RESULT: PASS" : "RESULT: FAIL", ""].join("\n"));
+  if (KEEP_ALL_SCREENSHOTS) {
+    await writeFile(path.join(OUT, PRUNE_REPORT_FILE), "Not pruned: --keep-all-screenshots (a debugging run; the screenshot rule, D88, keeps only failing scenarios plus one canonical run).\n");
+  } else {
+    const { plan } = await pruneCrashMatrixScreenshots(OUT, rows.map((r) => ({ name: r.point, passed: r.verdict === "ok" })));
+    console.log(`screenshots: kept ${plan.keep.length}, deleted ${plan.remove.length} (canonical ${plan.canonical ?? "none"}; ${PRUNE_REPORT_FILE})`);
+  }
   console.log(md);
   if (!allPass) process.exitCode = 1;
 }

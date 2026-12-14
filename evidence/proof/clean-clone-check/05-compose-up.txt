@@ -1,0 +1,144 @@
+ Image rote-fleet:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 530B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.01kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+#3 DONE 0.5s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 107B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [build  1/10] FROM mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+#6 resolve mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 0.1s done
+#6 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 2.69MB 0.4s done
+#5 DONE 0.4s
+
+#7 [build  2/10] WORKDIR /app
+#7 CACHED
+
+#8 [build  3/10] COPY package.json package-lock.json ./
+#8 CACHED
+
+#9 [build  4/10] RUN npm ci
+#9 CACHED
+
+#10 [build  5/10] COPY tsconfig.json ./
+#10 CACHED
+
+#11 [build  6/10] COPY src ./src
+#11 DONE 0.2s
+
+#12 [build  7/10] COPY mock-app ./mock-app
+#12 DONE 0.1s
+
+#13 [build  8/10] COPY scripts ./scripts
+#13 DONE 0.1s
+
+#14 [build  9/10] COPY examples ./examples
+#14 DONE 0.1s
+
+#15 [build 10/10] RUN npm run build
+#15 1.292 
+#15 1.292 > rote@0.1.0 build
+#15 1.292 > tsc -p tsconfig.json
+#15 1.292 
+#15 DONE 2.5s
+
+#16 [stage-1  4/10] RUN npm ci --omit=dev && npm cache clean --force
+#16 CACHED
+
+#17 [stage-1  5/10] COPY --from=build /app/dist ./dist
+#17 DONE 0.1s
+
+#18 [stage-1  6/10] COPY artifacts ./artifacts
+#18 DONE 0.1s
+
+#19 [stage-1  7/10] COPY overrides ./overrides
+#19 DONE 0.1s
+
+#20 [stage-1  8/10] COPY status ./status
+#20 DONE 0.1s
+
+#21 [stage-1  9/10] COPY db ./db
+#21 DONE 0.1s
+
+#22 [stage-1 10/10] RUN mkdir -p /evidence && chown pwuser:pwuser /evidence
+#22 DONE 0.4s
+
+#23 exporting to image
+#23 exporting layers
+#23 exporting layers 0.4s done
+#23 exporting manifest sha256:17497a269bc5ced68e63177500a03033efe8f69184d290a18b2e4a601335f1ab 0.0s done
+#23 exporting config sha256:9a0d1a3fb9345911e7e0dccea19d738a97bb82ac281a05feeb5356c5fe25a2fd 0.0s done
+#23 exporting attestation manifest sha256:f76928af11c35b361de2fa7505c21b7a073e7cee85614289830e71364a503058 0.0s done
+#23 exporting manifest list sha256:8ff39e82975008524166133e566502ac8dc60bb6fddcbe5efd6c122b8a211602
+#23 exporting manifest list sha256:8ff39e82975008524166133e566502ac8dc60bb6fddcbe5efd6c122b8a211602 0.0s done
+#23 naming to docker.io/library/rote-fleet:local done
+#23 unpacking to docker.io/library/rote-fleet:local
+#23 unpacking to docker.io/library/rote-fleet:local 0.2s done
+#23 DONE 0.8s
+
+#24 resolving provenance for metadata file
+#24 DONE 0.0s
+ Image rote-fleet:local Built 
+ Network rote_default Creating 
+ Network rote_default Creating 
+ Network rote_default Created 
+ Network rote_default Created 
+ Container rote-postgres-1 Creating 
+ Container rote-grafana-1 Creating 
+ Container rote-prometheus-1 Creating 
+ Container rote-jaeger-1 Creating 
+ Container rote-bank-1 Creating 
+ Container rote-grafana-1 Created 
+ Container rote-bank-1 Created 
+ Container rote-jaeger-1 Created 
+ Container rote-prometheus-1 Created 
+ Container rote-postgres-1 Created 
+ Container rote-worker-4 Creating 
+ Container rote-worker-1 Creating 
+ Container rote-worker-2 Creating 
+ Container rote-worker-3 Creating 
+ Container rote-api-1 Creating 
+ Container rote-api-1 Created 
+ Container rote-worker-1 Created 
+ Container rote-worker-3 Created 
+ Container rote-worker-4 Created 
+ Container rote-worker-2 Created 
+ Container rote-bank-1 Starting 
+ Container rote-postgres-1 Starting 
+ Container rote-grafana-1 Starting 
+ Container rote-prometheus-1 Starting 
+ Container rote-jaeger-1 Starting 
+ Container rote-bank-1 Started 
+ Container rote-bank-1 Waiting 
+ Container rote-grafana-1 Started 
+ Container rote-postgres-1 Started 
+ Container rote-postgres-1 Waiting 
+ Container rote-jaeger-1 Started 
+ Container rote-prometheus-1 Started 
+ Container rote-bank-1 Healthy 
+ Container rote-postgres-1 Healthy 
+ Container rote-worker-1 Starting 
+ Container rote-api-1 Starting 
+ Container rote-worker-1 Started 
+ Container rote-worker-2 Starting 
+ Container rote-worker-2 Started 
+ Container rote-worker-3 Starting 
+ Container rote-api-1 Started 
+ Container rote-worker-3 Started 
+ Container rote-worker-4 Starting 
+ Container rote-worker-4 Started 
+exit=0 wall_seconds=19.2

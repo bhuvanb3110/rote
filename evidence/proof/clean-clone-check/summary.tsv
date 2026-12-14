@@ -1,0 +1,9 @@
+#	command	exit	wall_seconds
+1	git clone --branch feat/day4-17-polish https://github.com/bhuvanb3110/rote.git	0	20.9
+2	cd rote	0	0
+3	npm ci	0	9.1
+4a	cp .env.example .env (under cmd.exe, which has no cp)	1	0
+4	cp .env.example .env	0	0
+5	docker compose up -d --build	0	19.2
+6	npm run chaos -- --observability --keep-up	0	216.9
+8	docker compose down	0	7.4

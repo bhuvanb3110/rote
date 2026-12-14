@@ -1,0 +1,27 @@
+Observability proof, seed 1174209424, out evidence/proof/observability (started 2026-12-14T11:43:33.290Z)
+stack up and empty: Grafana, Prometheus and Jaeger answer; Prometheus holds no rote_ series and no workers in the last hour
+dashboard watch: 4 workers alive at 2026-12-14T11:44:40.632Z
+dashboard watch: kills 0, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 0, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 4
+dashboard watch: kills 1, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 4
+dashboard watch: kills 1, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 2, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 3, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 3, recovered crashes >= 1.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 4, recovered crashes >= 2.1, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 4, recovered crashes >= 2.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 5, recovered crashes >= 2.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 5, recovered crashes >= 3.1, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 6, recovered crashes >= 3.1, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 7, recovered crashes >= 4.2, verify decisions >= 1.0, min alive 3
+credential gate, dashboard page text (1182 chars): none
+dashboard screenshot at 2026-12-14T11:46:21.963Z: {"min_over_time(rote_workers_alive[91s])":3,"sum(increase(rote_worker_crashes_total[137s]))":4.185445191460596,"sum(max_over_time(rote_worker_crashes_total[137s]))":4,"sum(increase(rote_recoveries_total[137s]))":1.0281578947368422,"sum(max_over_time(rote_recoveries_total[137s]))":1}
+chaos child exited 0 (PASS)
+trace pick: 6 job(s) qualify by their rows, 6 by their trace too; 2 near job(s) rejected (pick.json)
+picked 3623ebc3-688d-413d-98ba-c8b355766cde: killed 6e57ea55df21-7-e80f (rote-worker-3 at 51978 ms), verified by 4a897608c5c6-7-572c; A's commit.intent shown: true, Submit shown: true; 20 spans, 0 orphans
+credential gate, trace page text (1530 chars): none
+trace screenshot: http://127.0.0.1:16686/trace/f28b2f105d4ddc470ad6d2405b10508f
+credential gate, dashboard-during-chaos.png: 0 PNG text chunk(s), no credential value
+credential gate, trace-recovered-job.png: 0 PNG text chunk(s), no credential value
+evidence credential gate (D67): 25 file(s) under evidence/proof/observability: none found
+RESULT: PASS (both screenshots taken from the run's own data)
