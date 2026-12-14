@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "completed": true,
+  "seed": 590105642,
+  "family": "standard",
+  "jobs": 100,
+  "workers": 4,
+  "durationMs": 150000,
+  "pauseMs": 45000,
+  "drainTimeoutMs": 600000,
+  "commit": "6627bcb",
+  "startedAt": "2026-12-14T13:35:26.614Z",
+  "wallMs": 260641,
+  "workMs": 183683,
+  "drainMs": 46210,
+  "drainTimedOut": false,
+  "kills": 16,
+  "restarts": 16,
+  "actionErrors": 0,
+  "pause": {
+    "replica": 2,
+    "fromMs": 57962,
+    "toMs": 102962
+  },
+  "bank": null,
+  "bankControlsApplied": 0,
+  "oracle": {
+    "pass": true,
+    "counts": {
+      "ok": 100,
+      "DUPLICATE": 0,
+      "MISSING_COMMIT": 0,
+      "UNRECORDED_COMMIT": 0,
+      "MISMATCH": 0,
+      "LOST": 0,
+      "PENDING": 0,
+      "ORPHAN": 0
+    },
+    "ledgerRows": 100
+  },
+  "finals": {
+    "succeeded/success": 98,
+    "succeeded/already_done": 2
+  },
+  "needsHuman": [],
+  "failed": [],
+  "notSettled": 0,
+  "recoveries": {
+    "requeuedAfterCrash": 13,
+    "requeuedAfterFailure": 0,
+    "failedByRecovery": 0,
+    "claimedToVerify": 2,
+    "reclaimedVerify": 0,
+    "resumedVerify": 0,
+    "escalatedByRecovery": 0,
+    "ownVerify": 0,
+    "already_done": 2,
+    "resubmitted": 0,
+    "exhausted": 0,
+    "not_committed_final": 0,
+    "deferred": 0,
+    "escalated": 0,
+    "reconciled": 0,
+    "duplicate_suspected": 0,
+    "unrecorded_commit_suspected": 0,
+    "reconcile_unreadable": 0,
+    "reconcile_deferred": 0
+  },
+  "crashBudget": {
+    "jobsWithCrashes": 12,
+    "totalCrashes": 15,
+    "maxCrashesOnOneJob": 3,
+    "jobsLeasedPastMaxAttempts": 1,
+    "crashLimit": 0
+  },
+  "escalatedByCrashCapAttributed": [],
+  "reconcileAbandoned": [],
+  "breaker": {
+    "opens": 0,
+    "events": [],
+    "final": {
+      "transfer/tenant-a": "closed",
+      "transfer/tenant-b": "closed",
+      "transfer/tenant-c": "closed"
+    }
+  },
+  "observability": {
+    "up": true,
+    "stoppedAtMs": null,
+    "orphans": {
+      "measured": true,
+      "count": 15,
+      "explained": 15,
+      "unexplained": 0,
+      "jobs": [
+        "5a22f15a-064b-4696-a31d-ed1e43946a50"
+      ],
+      "tracesMissing": [],
+      "rootsMissing": []
+    },
+    "memory": {
+      "peakTotalMiB": 1802.7,
+      "peakTotalAt": "2026-12-14T13:37:47.800Z",
+      "vmMemTotalMiB": 3920,
+      "samples": 23
+    },
+    "degradedAfterStop": null
+  },
+  "workerProtections": {
+    "heartbeatLeaseLost": 0,
+    "fencedCommitIntent": 0,
+    "completionFencedOut": 1,
+    "runAbortedOnLostLease": 0,
+    "verifyPhaseAborted": 0,
+    "verifyDecisionFencedOut": 0,
+    "reconcileDecisionFencedOut": 0,
+    "duplicatesDetected": 0,
+    "unrecordedCommitsDetected": 0,
+    "reconcileAbandoned": 0
+  },
+  "leaks": [],
+  "oom": [],
+  "problems": [],
+  "pass": true
+}

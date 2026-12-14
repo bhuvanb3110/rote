@@ -79,3 +79,35 @@ through `docs/history/MOVES.md` (the most specific row wins, `scripts/lib/tidy.t
 
 Then the PR into `main` ("chore: follow-ups: orphan rule, synthesized replica, pruning, comment paths"), its four
 required checks reported. Not merged.
+
+## Built (2026-12-14)
+
+All four items, in the planned order. Where the build left the plan:
+
+- **Item 1, the real data.** Without the recovering worker's kill, attempt 10 fails on 28 orphans, not 13. That one
+  kill also explained 15 orphans of that worker's own job under D71: its `success` write was 15 ms before the recovery
+  write. The test states both. Step 17's "killed 751 ms after" was when chaos logged the kill; it was issued 155 ms
+  after the write (D91 amendment).
+- **Item 4, the parser.** `typescript` 7.0.2 has no JS API. The proof became the compiler's own emit
+  (`tsc --removeComments`, whole tree, before and after), and a small lexer finds the comments. `oxc-parser` and
+  `esbuild` are only transitive dependencies here, and adding one is a dependency step.
+- **Item 4, live lines.** The first dry run would have rewritten 12 paths in comments that state what the code does
+  today (an `--out` default the code still builds, a usage line, `collect()`'s behaviour). Rewritten, each would
+  contradict the code beside it. A reviewed `LIVE` list keeps them (commit `a95c996`).
+- **Item 3, a claim corrected before commit.** Seven crash matrices from before the screenshot rule still hold 3,284
+  PNGs. They were not in the request, so they are left and raised as a question.
+- **D92 plus amendments**, rather than new numbers, for items 2–4: each changes an existing decision (D83, D88,
+  D90). Next free: D93, mutant 20 (no mutant was added).
+
+**Proof.**
+- `test:fast` before every code commit (logs 01–05, all green).
+- The full `npm test` once before pushing: 97 files, 1081 passed (log 06).
+- `typecheck` clean, `npm audit` 0 vulnerabilities, `check:links` OK, `deadcode` unchanged.
+- The chaos run with `--observability`: PASS, 100/100 ok, 15 orphans all explained.
+- Evidence: `evidence/history/step-17b/README.md`.
+
+**Open questions for the reviewer.**
+1. Prune the seven pre-rule crash matrices too (3,284 PNGs, `evidence/proof/crash-matrix-30s-10s/` among them)?
+2. `verify-scenarios`, `mutation-check` and `evidence-day1-exit` still default `--out` to pre-tidy top-level folders
+   (e.g. `evidence/settle-vs-history-lag`), so a rerun recreates them beside `proof/` and `history/`. Move those
+   defaults (code outside the fleet core)?

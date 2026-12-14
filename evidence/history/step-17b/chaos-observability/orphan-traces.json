@@ -1,0 +1,1046 @@
+{
+  "5a22f15a-064b-4696-a31d-ed1e43946a50": {
+    "data": [
+      {
+        "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+        "spans": [
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "5ba28a1e9e98e322",
+            "flags": 1,
+            "operationName": "job.enqueue",
+            "references": [],
+            "startTime": 1797255391712000,
+            "duration": 96000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "capability_id",
+                "type": "string",
+                "value": "transfer"
+              },
+              {
+                "key": "deduplicated",
+                "type": "bool",
+                "value": false
+              },
+              {
+                "key": "job_id",
+                "type": "string",
+                "value": "5a22f15a-064b-4696-a31d-ed1e43946a50"
+              },
+              {
+                "key": "tenant",
+                "type": "string",
+                "value": "tenant-b"
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p1",
+            "warnings": null
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "376f9b64465cc3ed",
+            "flags": 1,
+            "operationName": "job.dequeue",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255392178000,
+            "duration": 68000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "attempt",
+                "type": "int64",
+                "value": 1
+              },
+              {
+                "key": "capability_id",
+                "type": "string",
+                "value": "transfer"
+              },
+              {
+                "key": "job_id",
+                "type": "string",
+                "value": "5a22f15a-064b-4696-a31d-ed1e43946a50"
+              },
+              {
+                "key": "queue_wait_ms",
+                "type": "int64",
+                "value": 453
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "tenant",
+                "type": "string",
+                "value": "tenant-b"
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "b01f56fa2ec34669",
+            "flags": 1,
+            "operationName": "browser.acquire",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255392249000,
+            "duration": 1000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "pool_size",
+                "type": "int64",
+                "value": 1
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "wait_ms",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "191a4aa93ea64941",
+            "flags": 1,
+            "operationName": "capability.step",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255393933000,
+            "duration": 3700000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "ended",
+                "type": "string",
+                "value": "completed"
+              },
+              {
+                "key": "irreversible",
+                "type": "bool",
+                "value": false
+              },
+              {
+                "key": "locator_strategy",
+                "type": "string",
+                "value": "roleName"
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "retries",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "step_id",
+                "type": "string",
+                "value": "step-01"
+              },
+              {
+                "key": "step_index",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "d540b548d43b7e06",
+            "flags": 1,
+            "operationName": "capability.step",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255397636000,
+            "duration": 932000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "ended",
+                "type": "string",
+                "value": "completed"
+              },
+              {
+                "key": "irreversible",
+                "type": "bool",
+                "value": false
+              },
+              {
+                "key": "locator_strategy",
+                "type": "string",
+                "value": "roleName"
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "retries",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "step_id",
+                "type": "string",
+                "value": "step-02"
+              },
+              {
+                "key": "step_index",
+                "type": "int64",
+                "value": 1
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "adf2cfe0591033bb",
+            "flags": 1,
+            "operationName": "capability.step",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255398569000,
+            "duration": 1483000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "ended",
+                "type": "string",
+                "value": "completed"
+              },
+              {
+                "key": "irreversible",
+                "type": "bool",
+                "value": false
+              },
+              {
+                "key": "locator_strategy",
+                "type": "string",
+                "value": "roleName"
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "retries",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "step_id",
+                "type": "string",
+                "value": "step-03"
+              },
+              {
+                "key": "step_index",
+                "type": "int64",
+                "value": 2
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "29fe1437c742824d",
+            "flags": 1,
+            "operationName": "capability.step",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255400052000,
+            "duration": 557000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "ended",
+                "type": "string",
+                "value": "completed"
+              },
+              {
+                "key": "irreversible",
+                "type": "bool",
+                "value": false
+              },
+              {
+                "key": "locator_strategy",
+                "type": "string",
+                "value": "roleName"
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "retries",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "step_id",
+                "type": "string",
+                "value": "step-04"
+              },
+              {
+                "key": "step_index",
+                "type": "int64",
+                "value": 3
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "0ab5f373c9645a30",
+            "flags": 1,
+            "operationName": "capability.step",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255400609000,
+            "duration": 1393000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "ended",
+                "type": "string",
+                "value": "completed"
+              },
+              {
+                "key": "irreversible",
+                "type": "bool",
+                "value": false
+              },
+              {
+                "key": "locator_strategy",
+                "type": "string",
+                "value": "roleName"
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "retries",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "step_id",
+                "type": "string",
+                "value": "step-05"
+              },
+              {
+                "key": "step_index",
+                "type": "int64",
+                "value": 4
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "8e3045df44be98eb",
+            "flags": 1,
+            "operationName": "capability.step",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255402004000,
+            "duration": 1421000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "ended",
+                "type": "string",
+                "value": "completed"
+              },
+              {
+                "key": "irreversible",
+                "type": "bool",
+                "value": false
+              },
+              {
+                "key": "locator_strategy",
+                "type": "string",
+                "value": "roleName"
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "retries",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "step_id",
+                "type": "string",
+                "value": "step-06"
+              },
+              {
+                "key": "step_index",
+                "type": "int64",
+                "value": 5
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "04b535856d13c005",
+            "flags": 1,
+            "operationName": "capability.step",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255403425000,
+            "duration": 401000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "ended",
+                "type": "string",
+                "value": "completed"
+              },
+              {
+                "key": "irreversible",
+                "type": "bool",
+                "value": false
+              },
+              {
+                "key": "locator_strategy",
+                "type": "string",
+                "value": "roleName"
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "retries",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "step_id",
+                "type": "string",
+                "value": "step-07"
+              },
+              {
+                "key": "step_index",
+                "type": "int64",
+                "value": 6
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "e7590b5408164a37",
+            "flags": 1,
+            "operationName": "capability.step",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255403826000,
+            "duration": 344000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "ended",
+                "type": "string",
+                "value": "completed"
+              },
+              {
+                "key": "irreversible",
+                "type": "bool",
+                "value": false
+              },
+              {
+                "key": "locator_strategy",
+                "type": "string",
+                "value": "roleName"
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "retries",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "step_id",
+                "type": "string",
+                "value": "step-08"
+              },
+              {
+                "key": "step_index",
+                "type": "int64",
+                "value": 7
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "679570ee3fdd9ccd",
+            "flags": 1,
+            "operationName": "capability.step",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255404171000,
+            "duration": 265000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "ended",
+                "type": "string",
+                "value": "completed"
+              },
+              {
+                "key": "irreversible",
+                "type": "bool",
+                "value": false
+              },
+              {
+                "key": "locator_strategy",
+                "type": "string",
+                "value": "roleName"
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "retries",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "step_id",
+                "type": "string",
+                "value": "step-09"
+              },
+              {
+                "key": "step_index",
+                "type": "int64",
+                "value": 8
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "152d754b5fba77c1",
+            "flags": 1,
+            "operationName": "capability.step",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255404437000,
+            "duration": 933000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "ended",
+                "type": "string",
+                "value": "completed"
+              },
+              {
+                "key": "irreversible",
+                "type": "bool",
+                "value": false
+              },
+              {
+                "key": "locator_strategy",
+                "type": "string",
+                "value": "roleName"
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "retries",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "step_id",
+                "type": "string",
+                "value": "step-10"
+              },
+              {
+                "key": "step_index",
+                "type": "int64",
+                "value": 9
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "ae0e3d7ba632fbe1",
+            "flags": 1,
+            "operationName": "commit.intent",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255405373000,
+            "duration": 15000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "fencing_token",
+                "type": "int64",
+                "value": 1
+              },
+              {
+                "key": "idempotency_key",
+                "type": "string",
+                "value": "sha256:969c04e09f2450b8"
+              },
+              {
+                "key": "memo_key",
+                "type": "string",
+                "value": "rote-5a22f15a-064b-4696-a31d-ed1e43946a50"
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "result",
+                "type": "string",
+                "value": "written"
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "7399d5c57e05968f",
+            "flags": 1,
+            "operationName": "capability.step",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255405371000,
+            "duration": 973000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "ended",
+                "type": "string",
+                "value": "completed"
+              },
+              {
+                "key": "irreversible",
+                "type": "bool",
+                "value": true
+              },
+              {
+                "key": "locator_strategy",
+                "type": "string",
+                "value": "roleName"
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "retries",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "step_id",
+                "type": "string",
+                "value": "step-11"
+              },
+              {
+                "key": "step_index",
+                "type": "int64",
+                "value": 10
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          },
+          {
+            "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+            "spanID": "3c225acc905fbe7f",
+            "flags": 1,
+            "operationName": "capability.step",
+            "references": [
+              {
+                "refType": "CHILD_OF",
+                "traceID": "c36c9b3a0e421a8f52eb7cd50a8a6fe1",
+                "spanID": "f7b581e7709c068b"
+              }
+            ],
+            "startTime": 1797255406344000,
+            "duration": 418000,
+            "tags": [
+              {
+                "key": "otel.scope.name",
+                "type": "string",
+                "value": "rote"
+              },
+              {
+                "key": "ended",
+                "type": "string",
+                "value": "completed"
+              },
+              {
+                "key": "irreversible",
+                "type": "bool",
+                "value": false
+              },
+              {
+                "key": "locator_strategy",
+                "type": "string",
+                "value": "tableCell"
+              },
+              {
+                "key": "replica",
+                "type": "string",
+                "value": "7abcfbf26904"
+              },
+              {
+                "key": "retries",
+                "type": "int64",
+                "value": 0
+              },
+              {
+                "key": "step_id",
+                "type": "string",
+                "value": "step-12"
+              },
+              {
+                "key": "step_index",
+                "type": "int64",
+                "value": 11
+              },
+              {
+                "key": "span.kind",
+                "type": "string",
+                "value": "internal"
+              }
+            ],
+            "logs": [],
+            "processID": "p2",
+            "warnings": [
+              "parent span ID=f7b581e7709c068b is not in the trace; skipping clock skew adjustment"
+            ]
+          }
+        ],
+        "processes": {
+          "p1": {
+            "serviceName": "rote-api",
+            "tags": []
+          },
+          "p2": {
+            "serviceName": "rote-worker",
+            "tags": [
+              {
+                "key": "service.instance.id",
+                "type": "string",
+                "value": "7abcfbf26904-6-a745"
+              }
+            ]
+          }
+        },
+        "warnings": null
+      }
+    ],
+    "total": 0,
+    "limit": 0,
+    "offset": 0,
+    "errors": null
+  }
+}

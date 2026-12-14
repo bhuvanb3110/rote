@@ -4142,7 +4142,11 @@ was *issued* 155 ms after the recovery write; 751 ms is when chaos logged the ev
     issued 155 ms after the recovery write (11:20:03.993Z) and returned 746 ms after it.
   - Without that kill, 28 fail: the 13, and 15 on job `717a0aa8` that the same kill explained under D71 (that
     worker's own `success` write, 15 ms before).
-- **This step's standard chaos run with `--observability`:** in `evidence/history/step-17b/`.
+- **This step's standard chaos run with `--observability`** (seed 590105642,
+  `evidence/history/step-17b/chaos-observability/`): PASS.
+  - The oracle: 100/100 ok, 0 duplicates; the traces: 100/100.
+  - 15 orphans on 1 job, all explained by the after-complete window (a kill 234 ms after the holder's `success`
+    write). No recovering worker was killed in its own window in this run.
 
 **Alternatives considered.**
 - **The rule alone, without a kill, for a `crashed` row:** a recovering worker that never emitted the holder (a bug)
