@@ -1,0 +1,14 @@
+[
+  {
+    "file": "dashboard-during-chaos.png",
+    "alt": "Grafana \"rote fleet\" dashboard during chaos run seed 1174209424, taken after 7 kills, at least 4 recovered crashes and 1 verify decision(s): workers alive dips below 4 at each kill and restart, and the crash budget and recoveries panels rise.",
+    "url": "http://127.0.0.1:3000/d/rote-fleet?from=1797248574833&to=now&kiosk",
+    "takenAt": "2026-12-14T11:46:21.963Z"
+  },
+  {
+    "file": "trace-recovered-job.png",
+    "alt": "Jaeger trace of one job from chaos run seed 1174209424: worker A wrote its commit intent and clicked Submit, then was killed (its attempt recovered and synthesized); worker B's verify found the transfer already done in the bank's history, and the job completed without resubmitting.",
+    "url": "http://127.0.0.1:16686/trace/f28b2f105d4ddc470ad6d2405b10508f",
+    "jobId": "3623ebc3-688d-413d-98ba-c8b355766cde"
+  }
+]

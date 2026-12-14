@@ -1,0 +1,51 @@
+Chaos run, started 2026-12-14T11:43:56.329Z (code b7904b8)
+family: standard -- kills every 5-15 s and one 45 s pause; no bank faults; expected final states: succeeded/success, succeeded/already_done, failed/crash_limit, failed/not_committed_attempts_exhausted (src/chaos/families.ts)
+seed: 1174209424  (reproduce: npm run chaos -- --seed 1174209424 --jobs 300 --duration 450s --observability)
+jobs: 300, workers: 4, schedule 450000 ms: 42 kills (gap 5000-15000 ms), pause replica 1 127605-172605 ms, bank no faults, restart after 2000 ms; drain (until settled) timeout 600000 ms
+observability: jaeger, prometheus, grafana up (Jaeger UI http://127.0.0.1:16686, Prometheus http://127.0.0.1:9090, Grafana http://127.0.0.1:3000)
+database: postgres://rote:***@127.0.0.1:55432/rote
+database clock - host clock: 0.5 ms (+/- 1 ms)
+reset: queue tables truncated; bank ledger rows: 0; bank knobs: errors: off, latency: 0ms, history lag: 0ms, ui-break: off
+replicas: rote-worker-1=c667decc3f01, rote-worker-2=0d0815687bc2, rote-worker-3=6e57ea55df21, rote-worker-4=4a897608c5c6
+enqueued: 300/300 x 201
+credential values in the 300 Jaeger traces read back: none
+trace read-back (Jaeger): 300/300 job traces, 5563 spans; 0 trace(s) read a second time after 5000 ms (first read: 0 missing, 0 orphan(s))
+orphan spans (D68's after-complete window, D71): 0 on 0 job(s); explained 0, UNEXPLAINED 0; traces missing 0; roots missing 0
+
+kills executed: 42; restarts: 42; errors: 0; kills/pauses whose post-call snapshot differed from the pre-call one: 0
+recovery kinds (decision 8): requeuedAfterCrash x21, claimedToVerify x8, already_done x8
+verify and reconcile phases (job_verifications: decision[lookups] (reason)): already_done[1] (lease_expired_in_committing) x8
+needs_human jobs: 0 (the standard family allows none)
+failed jobs: 0
+crash budget (D57): 29 crash(es) on 26 job(s), at most 3 on one job; 0 job(s) leased past max_attempts (crashes used no attempt); 0 at the crash cap
+reconciler deaths (D59): 0 on 0 job(s); 0 reconcile(s) abandoned by the pass
+circuit breaker: 0 open(s); events: none; final: transfer/tenant-a=closed, transfer/tenant-b=closed, transfer/tenant-c=closed
+attempt outcomes: crashed x28, lease_lost x1, success x292
+final job states: succeeded/already_done x8, succeeded/success x292
+settled: 300/300; drain 11 s
+worker containers at the end: rote-worker-1:running, rote-worker-2:running, rote-worker-3:running, rote-worker-4:running
+OOMKilled checked on all 10 rote-* containers: none
+worker protections fired (container logs): heartbeatLeaseLost x0, fencedCommitIntent x0, completionFencedOut x1, runAbortedOnLostLease x0, verifyPhaseAborted x0, verifyDecisionFencedOut x0, reconcileDecisionFencedOut x0, duplicatesDetected x0, unrecordedCommitsDetected x0, reconcileAbandoned x0
+credential values in jobs/attempts/API responses/container logs: none
+docker stats, peak memory per container:
+  rote-api-1: 187.8 MiB
+  rote-bank-1: 57.9 MiB
+  rote-grafana-1: 411.6 MiB
+  rote-jaeger-1: 31.1 MiB
+  rote-postgres-1: 139.8 MiB
+  rote-prometheus-1: 48.5 MiB
+  rote-worker-1: 217.2 MiB
+  rote-worker-2: 225.0 MiB
+  rote-worker-3: 221.6 MiB
+  rote-worker-4: 236.3 MiB
+docker stats, whole stack (sum over the rote-* containers per sample, D70): peak 1551.9 MiB at 2026-12-14T11:46:07.128Z over 61 samples; the Docker VM has 3920 MiB
+
+Ledger oracle (docs/DECISIONS.md D32): every job judged by the bank's own ledger, matched by memo_key
+jobs: 300; ledger rows: 300; drain timed out: no
+job states: succeeded=300
+verdicts: ok=300, DUPLICATE=0, MISSING_COMMIT=0, UNRECORDED_COMMIT=0, MISMATCH=0, LOST=0, PENDING=0, ORPHAN=0
+duplicates: 0; lost: 0 (of which after commit: 0); orphan rows: 0
+evidence credential gate (D67): 16 file(s) in evidence\proof\observability\chaos scanned for the .env.example ROTE_CRED_* values: none found
+
+family judge (standard; src/chaos/families.ts): every expectation met
+RESULT: PASS
