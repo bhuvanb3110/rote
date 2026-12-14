@@ -7,11 +7,12 @@
 //               processes: { p1: { serviceName, tags: [...] } } } ] }
 // The OTLP resource's attributes are the process tags, so `service.instance.id` (the worker id) is there.
 //
-// An orphan (a span whose parent is not in its trace) counts as EXPLAINED only when both hold:
-//   1. the rule of src/telemetry/orphans.ts: its missing parent is the holder id of a row that the same worker held
-//      and closed itself (the after-complete window of D68);
-//   2. the timing: a `kill` of that worker's replica overlaps [the row's ended_at, ended_at + window], the row's time
-//      moved to the host clock by the database clock offset measured at the start of the run.
+// An orphan (a span whose parent is not in its trace) counts as EXPLAINED only when both hold (D71, D92):
+//   1. the rule of src/telemetry/orphans.ts: its missing parent is the holder id of a row that the same worker held,
+//      closed by a write whose worker emits that holder: the holder's own closing write (the after-complete window
+//      of D68), or a recovery's `crashed` write (the recovering worker synthesizes it);
+//   2. the timing: a `kill` of THAT emitting worker's replica overlaps [the write's time (the row's ended_at),
+//      + window], moved to the host clock by the database clock offset measured at the start of the run.
 // Anything else is unexplained, and an unexplained orphan, or a job whose trace Jaeger does not have, fails the run.
 import { explainOrphans, findOrphans, holderRowsFrom, type HolderRow, type TraceSpanLike } from "../../src/telemetry/index.js";
 
@@ -110,9 +111,10 @@ export function clockOffset(samples: ReadonlyArray<{ hostBeforeMs: number; dbMs:
 }
 
 /**
- * The kill that explains an after-complete orphan: a `kill` of the replica whose hostname prefixes the row's worker id,
- * with [issuedAt, returnedAt] overlapping [ended_at, ended_at + windowMs] on the host clock. `offsetMs` is
- * database − host; `toleranceMs` widens both ends (the offset's error bound). Null: no such kill.
+ * The kill that explains an orphan: a `kill` of the replica whose hostname prefixes `row.workerId` (the worker that
+ * should have emitted the holder), with [issuedAt, returnedAt] overlapping [endedAt, endedAt + windowMs] on the host
+ * clock (`endedAt`: the write after which it emits). `offsetMs` is database − host; `toleranceMs` widens both ends (the
+ * offset's error bound). Null: no such kill.
  */
 export function killInWindow(
   row: Pick<HolderRow, "workerId" | "endedAt">,
@@ -198,9 +200,15 @@ export function measureOrphans(input: OrphanInputs): OrphanReport {
     for (const { orphan, why } of unexplained) {
       findings.push({ jobId: job.id, traceId: orphan.traceId, span: orphan.name, spanId: orphan.spanId, parentSpanId: orphan.parentSpanId, instanceId: orphan.instanceId, explained: false, explanation: why });
     }
-    for (const { orphan, row } of explained) {
-      const kill = killInWindow(row, input.events, input.hostnameOfReplica, { offsetMs: input.offsetMs, windowMs: input.windowMs, toleranceMs: input.toleranceMs });
-      const rule = `${row.kind} token ${row.fencingToken} of ${row.workerId}, closed ${row.closing} at ${row.endedAt?.toISOString()}`;
+    for (const { orphan, row, emitter } of explained) {
+      const kill = killInWindow({ workerId: emitter.workerId, endedAt: emitter.at }, input.events, input.hostnameOfReplica, {
+        offsetMs: input.offsetMs,
+        windowMs: input.windowMs,
+        toleranceMs: input.toleranceMs,
+      });
+      const closed = `${row.kind} token ${row.fencingToken} of ${row.workerId}, closed ${row.closing} at ${row.endedAt?.toISOString()}`;
+      const rule = emitter.by === "holder" ? closed : `${closed} by the recovery of ${emitter.workerId}, which synthesizes the holder`;
+      const window = emitter.by === "holder" ? "after-complete window" : "recovery window";
       findings.push({
         jobId: job.id,
         traceId: orphan.traceId,
@@ -210,8 +218,8 @@ export function measureOrphans(input: OrphanInputs): OrphanReport {
         instanceId: orphan.instanceId,
         explained: kill !== null,
         explanation: kill
-          ? `after-complete window: ${rule}; killed by the kill of ${kill.container ?? `replica ${kill.replica}`} issued ${kill.issuedAt}, returned ${kill.returnedAt}`
-          : `the holder rule holds (${rule}) but no kill of that worker's replica overlaps [ended_at, ended_at + ${input.windowMs} ms]`,
+          ? `${window}: ${rule}; killed by the kill of ${kill.container ?? `replica ${kill.replica}`} issued ${kill.issuedAt}, returned ${kill.returnedAt}`
+          : `the holder rule holds (${rule}) but no kill of ${emitter.workerId}'s replica overlaps [ended_at, ended_at + ${input.windowMs} ms]`,
       });
     }
   }

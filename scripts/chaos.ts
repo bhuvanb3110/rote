@@ -471,7 +471,7 @@ async function main(): Promise<void> {
   }
   if (orphanReport) {
     log(
-      `orphan spans (D68's after-complete window, D71): ${orphanReport.count} on ${orphanReport.orphanJobs.length} job(s)` +
+      `orphan spans (D71, D92: the export window of the worker that emits the missing parent): ${orphanReport.count} on ${orphanReport.orphanJobs.length} job(s)` +
         `${orphanReport.orphanJobs.length ? ` (${orphanReport.orphanJobs.join(", ")})` : ""}; explained ${orphanReport.explained}, UNEXPLAINED ${orphanReport.unexplained}; ` +
         `traces missing ${orphanReport.tracesMissing.length}; roots missing ${orphanReport.rootsMissing.length}`,
     );

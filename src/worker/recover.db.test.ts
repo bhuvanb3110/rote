@@ -9,6 +9,7 @@ import { createTestSchema, resetQueueTables, testDatabaseUrl, type TestSchema } 
 import { writeCommitIntent } from "./intent.js";
 import { CLAIM_EXPIRED_SQL, CLAIM_TO_VERIFY_SQL, createRecoverySweep, recoverExpired, recoverOne, RECOVER_JOB_SQL } from "./recover.js";
 import { readVerifyCycle } from "./verifySql.js";
+import { recovererOf } from "../telemetry/orphans.js";
 
 const CAP = {
   id: "cap",
@@ -81,6 +82,7 @@ describe("T6: one row per line of the recovery table", () => {
     expect(a).toMatchObject({ outcome: "crashed", fencing_token: 1 });
     expect(a.ended_at).toBeInstanceOf(Date);
     expect(a.error).toBe("lease expired in running; recovered by rescuer (T6.1 requeue)");
+    expect(recovererOf(a.error), "the orphan rule reads the recoverer from this text (D92)").toBe("rescuer");
     const again = await dequeue(pool, { workerId: "w2", leaseSeconds: LEASE });
     expect(again).toMatchObject({ id: job.id, attempt: 2, crashes: 1, fencing_token: 3 }); // dequeue bumps it again
   });
@@ -134,7 +136,9 @@ describe("T6: one row per line of the recovery table", () => {
     const remaining = (await pool.query("SELECT EXTRACT(EPOCH FROM lease_expires_at - now())::float8 AS s FROM jobs WHERE id = $1", [job.id])).rows[0].s;
     expect(remaining).toBeGreaterThan(LEASE - 2);
     expect(after.commit_intent_at).toBeInstanceOf(Date); // kept: evidence that an intent was written
-    expect((await attemptRows(job.id))[0]).toMatchObject({ outcome: "crashed" });
+    const [dead] = await attemptRows(job.id);
+    expect(dead).toMatchObject({ outcome: "crashed" });
+    expect(recovererOf(dead.error), "the orphan rule reads the recoverer from this text (D92)").toBe("rescuer");
     expect(await phases(job.id)).toEqual([
       expect.objectContaining({ fencing_token: 2, worker_id: "rescuer", reason: "lease_expired_in_committing", prior_status: null, decision: null, ended_at: null }),
     ]);
@@ -155,6 +159,7 @@ describe("T6: one row per line of the recovery table", () => {
       [3, "v2", "lease_expired_in_verifying", null],
     ]);
     expect(p[0].error).toBe("lease expired in verifying; recovered by v2 (T6.5 verify)");
+    expect(recovererOf(p[0].error), "the orphan rule reads the recoverer from this text (D92)").toBe("v2");
   });
 
   it("the death that reaches the crash cap after the intent -> T6.6 escalate: needs_human / crash_limit (D58); 3 dead verifiers alone no longer escalate", async () => {
