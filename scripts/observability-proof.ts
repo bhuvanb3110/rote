@@ -1,11 +1,13 @@
 // The two proof screenshots of Step 13c (docs/plans/step-13c.md section 5, D72), made from a canonical chaos run:
 //
 //   npm run observability-proof -- [--seed <n>] [--out <dir>] [--dashboard-min-kills 4] [--dashboard-min-recoveries 3]
-//                                     [--dashboard-min-verify 1] [--accept-partial-trace]
+//                                     [--dashboard-min-verify 1] [--accept-partial-trace] [--jobs <n>] [--duration <d>]
 //   (default --out evidence/observability-proof-seed-<n>; the README's pictures: evidence/proof/observability/)
 //
 //   1. Jaeger, Prometheus and Grafana removed with their anonymous volumes and brought up empty (checked); the chaos run
-//      (`scripts/chaos.ts --observability --keep-up`) as a child.
+//      (`scripts/chaos.ts --observability --keep-up`) as a child, with --jobs and --duration passed through when given
+//      (chaos.ts's defaults otherwise: 100 jobs, 150 s). A trace candidate needs a kill between a job's commit intent and
+//      its completion, a second or two per job; scaling both together gives a run more such kills (D91).
 //   2. DURING the run: Prometheus is polled until the fleet has been at 4 workers and then dipped below (a kill showed)
 //      AND, since Step 17 (D91), at least --dashboard-min-kills kills, --dashboard-min-recoveries recovered crashes and
 //      --dashboard-min-verify verify decisions happened (4, 3 and 1 by default: several kills on the picture, not the
@@ -145,7 +147,9 @@ async function main(): Promise<void> {
   log("stack up and empty: Grafana, Prometheus and Jaeger answer; Prometheus holds no rote_ series and no workers in the last hour");
   const startedAt = Date.now();
   const tsxCli = path.resolve("node_modules", "tsx", "dist", "cli.mjs");
-  const child = spawn(process.execPath, [tsxCli, "scripts/chaos.ts", "--seed", String(seed), "--observability", "--keep-up", "--out", CHAOS_OUT], {
+  const passThrough = (["jobs", "duration"] as const).flatMap((name) => (argValue(name) !== undefined ? [`--${name}`, argValue(name)!] : []));
+  const chaosArgs = ["scripts/chaos.ts", "--seed", String(seed), ...passThrough, "--observability", "--keep-up", "--out", CHAOS_OUT];
+  const child = spawn(process.execPath, [tsxCli, ...chaosArgs], {
     stdio: ["inherit", "pipe", "inherit"],
     env: process.env,
   });

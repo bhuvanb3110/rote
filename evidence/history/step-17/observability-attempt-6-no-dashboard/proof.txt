@@ -1,0 +1,29 @@
+Observability proof, seed 555055509, out evidence/proof/observability (started 2026-12-14T10:51:21.206Z)
+stack up and empty: Grafana, Prometheus and Jaeger answer; Prometheus holds no rote_ series and no workers in the last hour
+dashboard watch: 4 workers alive at 2026-12-14T10:52:06.713Z
+dashboard watch: kills 0, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 1
+dashboard watch: kills 0, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 4
+dashboard watch: kills 1, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 2, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 3, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 3, recovered crashes >= 1.1, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 4, recovered crashes >= 1.1, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 5, recovered crashes >= 2.1, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 6, recovered crashes >= 2.1, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 7, recovered crashes >= 3.1, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 8, recovered crashes >= 4.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 8, recovered crashes >= 5.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 9, recovered crashes >= 6.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 9, recovered crashes >= 6.1, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 10, recovered crashes >= 7.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 10, recovered crashes >= 8.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 11, recovered crashes >= 8.1, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 12, recovered crashes >= 8.1, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 12, recovered crashes >= 9.1, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 13, recovered crashes >= 9.3, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 13, recovered crashes >= 9.1, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 14, recovered crashes >= 9.1, verify decisions >= 0.0, min alive 2
+ERROR: Error: the run ended before the dashboard showed a kill (workers alive < 4), 4 kills, 3 recovered crashes and 1 verify decision(s): no dashboard screenshot
+    at main (C:\Users\hp\Downloads\rote\scripts\observability-proof.ts:213:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+RESULT: FAIL

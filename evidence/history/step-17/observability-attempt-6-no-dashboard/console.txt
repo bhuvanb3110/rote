@@ -1,0 +1,146 @@
+
+> rote@0.1.0 observability-proof
+> tsx scripts/observability-proof.ts --out evidence/proof/observability
+
+Observability proof, seed 555055509, out evidence/proof/observability (started 2026-12-14T10:51:21.206Z)
+stack up and empty: Grafana, Prometheus and Jaeger answer; Prometheus holds no rote_ series and no workers in the last hour
+Chaos run, started 2026-12-14T10:51:42.714Z (code beb3305)
+family: standard -- kills every 5-15 s and one 45 s pause; no bank faults; expected final states: succeeded/success, succeeded/already_done, failed/crash_limit, failed/not_committed_attempts_exhausted (src/chaos/families.ts)
+seed: 555055509  (reproduce: npm run chaos -- --seed 555055509 --jobs 100 --duration 150s --observability)
+jobs: 100, workers: 4, schedule 150000 ms: 14 kills (gap 5000-15000 ms), pause replica 4 37957-82957 ms, bank no faults, restart after 2000 ms; drain (until settled) timeout 600000 ms
+observability: jaeger, prometheus, grafana up (Jaeger UI http://127.0.0.1:16686, Prometheus http://127.0.0.1:9090, Grafana http://127.0.0.1:3000)
+database: postgres://rote:***@127.0.0.1:55432/rote
+database clock - host clock: 0.5 ms (+/- 1 ms)
+reset: queue tables truncated; bank ledger rows: 0; bank knobs: errors: off, latency: 0ms, history lag: 0ms, ui-break: off
+replicas: rote-worker-1=de622cc9280d, rote-worker-2=8f62514344a8, rote-worker-3=1a843750e21e, rote-worker-4=a65378aa432c
+  event {"tMs":0,"at":"2026-12-14T10:52:05.875Z","kind":"clock-start"}
+dashboard watch: 4 workers alive at 2026-12-14T10:52:06.713Z
+dashboard watch: kills 0, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 1
+  event {"tMs":1961,"at":"2026-12-14T10:52:07.836Z","kind":"enqueue-done","created":100,"of":100}
+enqueued: 100/100 x 201
+dashboard watch: kills 0, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 4
+  event {"tMs":11704,"at":"2026-12-14T10:52:17.579Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":10865,"heldJobs":[{"id":"96d076da-9674-44a1-b8f6-288a43909ce8","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"96d076da-9674-44a1-b8f6-288a43909ce8","state":"running","attempt":1}],"issuedAt":"2026-12-14T10:52:16.779Z","returnedAt":"2026-12-14T10:52:17.562Z"}
+  event {"tMs":13370,"at":"2026-12-14T10:52:19.245Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":12865}
+dashboard watch: kills 1, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+  event {"tMs":19325,"at":"2026-12-14T10:52:25.200Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":18704,"heldJobs":[{"id":"7102bf94-3a4c-4abc-8424-d87e1157c2fc","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"7102bf94-3a4c-4abc-8424-d87e1157c2fc","state":"running","attempt":1}],"issuedAt":"2026-12-14T10:52:24.588Z","returnedAt":"2026-12-14T10:52:25.198Z"}
+  event {"tMs":21072,"at":"2026-12-14T10:52:26.947Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":20704}
+dashboard watch: kills 2, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+  event {"tMs":32396,"at":"2026-12-14T10:52:38.271Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":31655,"heldJobs":[{"id":"27fccf6b-13f3-440c-8234-a0f185c67366","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"27fccf6b-13f3-440c-8234-a0f185c67366","state":"running","attempt":1}],"issuedAt":"2026-12-14T10:52:37.558Z","returnedAt":"2026-12-14T10:52:38.263Z"}
+  event {"tMs":34036,"at":"2026-12-14T10:52:39.911Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":33655}
+dashboard watch: kills 3, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+  event {"tMs":38100,"at":"2026-12-14T10:52:43.975Z","kind":"pause","replica":4,"container":"rote-worker-4","scheduledMs":37957,"heldJobs":[{"id":"0cfed96e-9431-40be-a895-47fde4c14951","state":"running","attempt":1},{"id":"7102bf94-3a4c-4abc-8424-d87e1157c2fc","state":"running","attempt":1}],"heldJobsBeforePause":[{"id":"0cfed96e-9431-40be-a895-47fde4c14951","state":"running","attempt":1},{"id":"7102bf94-3a4c-4abc-8424-d87e1157c2fc","state":"running","attempt":1}]}
+dashboard watch: kills 3, recovered crashes >= 1.1, verify decisions >= 0.0, min alive 3
+  event {"tMs":44576,"at":"2026-12-14T10:52:50.451Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":43496,"heldJobs":[{"id":"27fccf6b-13f3-440c-8234-a0f185c67366","state":"running","attempt":1},{"id":"e64f4a74-6449-4ceb-bd9e-360427e79a7a","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"27fccf6b-13f3-440c-8234-a0f185c67366","state":"running","attempt":1},{"id":"e64f4a74-6449-4ceb-bd9e-360427e79a7a","state":"running","attempt":1}],"issuedAt":"2026-12-14T10:52:49.407Z","returnedAt":"2026-12-14T10:52:50.448Z"}
+  event {"tMs":46094,"at":"2026-12-14T10:52:51.969Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":45496}
+dashboard watch: kills 4, recovered crashes >= 1.1, verify decisions >= 0.0, min alive 3
+  event {"tMs":51173,"at":"2026-12-14T10:52:57.048Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":50559,"heldJobs":[{"id":"0eb9c210-a008-4329-9372-b2e07a1022a0","state":"running","attempt":1},{"id":"27fccf6b-13f3-440c-8234-a0f185c67366","state":"running","attempt":1},{"id":"e64f4a74-6449-4ceb-bd9e-360427e79a7a","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"0eb9c210-a008-4329-9372-b2e07a1022a0","state":"running","attempt":1},{"id":"27fccf6b-13f3-440c-8234-a0f185c67366","state":"running","attempt":1},{"id":"e64f4a74-6449-4ceb-bd9e-360427e79a7a","state":"running","attempt":1}],"issuedAt":"2026-12-14T10:52:56.447Z","returnedAt":"2026-12-14T10:52:57.045Z"}
+dashboard watch: kills 5, recovered crashes >= 2.1, verify decisions >= 0.0, min alive 3
+  event {"tMs":52896,"at":"2026-12-14T10:52:58.771Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":52559}
+  event {"tMs":56755,"at":"2026-12-14T10:53:02.630Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":56203,"heldJobs":[{"id":"e2cc3bea-869e-43e1-aeaa-237d67024668","state":"running","attempt":1}],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T10:53:02.094Z","returnedAt":"2026-12-14T10:53:02.628Z"}
+  event {"tMs":58481,"at":"2026-12-14T10:53:04.356Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":58203}
+dashboard watch: kills 6, recovered crashes >= 2.1, verify decisions >= 0.0, min alive 2
+  event {"tMs":69080,"at":"2026-12-14T10:53:14.955Z","kind":"kill","replica":2,"container":"rote-worker-2","scheduledMs":68492,"heldJobs":[{"id":"803878b4-7ba4-41df-9d88-39b552498c70","state":"running","attempt":1},{"id":"e2cc3bea-869e-43e1-aeaa-237d67024668","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"803878b4-7ba4-41df-9d88-39b552498c70","state":"running","attempt":1},{"id":"e2cc3bea-869e-43e1-aeaa-237d67024668","state":"running","attempt":1}],"issuedAt":"2026-12-14T10:53:14.389Z","returnedAt":"2026-12-14T10:53:14.953Z"}
+  event {"tMs":70831,"at":"2026-12-14T10:53:16.706Z","kind":"start","replica":2,"container":"rote-worker-2","scheduledMs":70492}
+dashboard watch: kills 7, recovered crashes >= 3.1, verify decisions >= 0.0, min alive 2
+  event {"tMs":74948,"at":"2026-12-14T10:53:20.823Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":74424,"heldJobs":[{"id":"0eb9c210-a008-4329-9372-b2e07a1022a0","state":"running","attempt":1},{"id":"d2a9591f-a71e-4416-adb2-1fd0234206e5","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"0eb9c210-a008-4329-9372-b2e07a1022a0","state":"running","attempt":1},{"id":"d2a9591f-a71e-4416-adb2-1fd0234206e5","state":"running","attempt":1}],"issuedAt":"2026-12-14T10:53:20.304Z","returnedAt":"2026-12-14T10:53:20.819Z"}
+  event {"tMs":76759,"at":"2026-12-14T10:53:22.634Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":76424}
+dashboard watch: kills 8, recovered crashes >= 4.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 8, recovered crashes >= 5.2, verify decisions >= 0.0, min alive 2
+  event {"tMs":83084,"at":"2026-12-14T10:53:28.959Z","kind":"unpause","replica":4,"container":"rote-worker-4","scheduledMs":82957,"heldJobs":[]}
+  event {"tMs":88676,"at":"2026-12-14T10:53:34.551Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":88088,"heldJobs":[{"id":"d2a9591f-a71e-4416-adb2-1fd0234206e5","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"d2a9591f-a71e-4416-adb2-1fd0234206e5","state":"running","attempt":1}],"issuedAt":"2026-12-14T10:53:33.967Z","returnedAt":"2026-12-14T10:53:34.549Z"}
+  event {"tMs":90497,"at":"2026-12-14T10:53:36.372Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":90088}
+dashboard watch: kills 9, recovered crashes >= 6.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 9, recovered crashes >= 6.1, verify decisions >= 0.0, min alive 2
+  event {"tMs":100342,"at":"2026-12-14T10:53:46.217Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":99800,"heldJobs":[{"id":"a35e4ebf-b2d0-40f4-821e-90afc5344dae","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"a35e4ebf-b2d0-40f4-821e-90afc5344dae","state":"running","attempt":1}],"issuedAt":"2026-12-14T10:53:45.700Z","returnedAt":"2026-12-14T10:53:46.214Z"}
+dashboard watch: kills 10, recovered crashes >= 7.2, verify decisions >= 0.0, min alive 2
+  event {"tMs":102178,"at":"2026-12-14T10:53:48.053Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":101800}
+dashboard watch: kills 10, recovered crashes >= 8.2, verify decisions >= 0.0, min alive 2
+  event {"tMs":111534,"at":"2026-12-14T10:53:57.409Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":111038,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T10:53:56.940Z","returnedAt":"2026-12-14T10:53:57.404Z"}
+dashboard watch: kills 11, recovered crashes >= 8.1, verify decisions >= 0.0, min alive 2
+  event {"tMs":113351,"at":"2026-12-14T10:53:59.226Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":113038}
+  event {"tMs":125440,"at":"2026-12-14T10:54:11.315Z","kind":"kill","replica":1,"container":"rote-worker-1","scheduledMs":124968,"heldJobs":[{"id":"a35e4ebf-b2d0-40f4-821e-90afc5344dae","state":"running","attempt":1}],"heldJobsBeforeKill":[{"id":"a35e4ebf-b2d0-40f4-821e-90afc5344dae","state":"running","attempt":1}],"issuedAt":"2026-12-14T10:54:10.856Z","returnedAt":"2026-12-14T10:54:11.314Z"}
+dashboard watch: kills 12, recovered crashes >= 8.1, verify decisions >= 0.0, min alive 2
+  event {"tMs":127212,"at":"2026-12-14T10:54:13.087Z","kind":"start","replica":1,"container":"rote-worker-1","scheduledMs":126968}
+dashboard watch: kills 12, recovered crashes >= 9.1, verify decisions >= 0.0, min alive 2
+  event {"tMs":134807,"at":"2026-12-14T10:54:20.682Z","kind":"kill","replica":4,"container":"rote-worker-4","scheduledMs":134257,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T10:54:20.148Z","returnedAt":"2026-12-14T10:54:20.680Z"}
+  event {"tMs":136551,"at":"2026-12-14T10:54:22.426Z","kind":"start","replica":4,"container":"rote-worker-4","scheduledMs":136257}
+dashboard watch: kills 13, recovered crashes >= 9.3, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 13, recovered crashes >= 9.1, verify decisions >= 0.0, min alive 2
+  event {"tMs":148181,"at":"2026-12-14T10:54:34.056Z","kind":"kill","replica":3,"container":"rote-worker-3","scheduledMs":147692,"heldJobs":[],"heldJobsBeforeKill":[],"issuedAt":"2026-12-14T10:54:33.604Z","returnedAt":"2026-12-14T10:54:34.054Z"}
+  event {"tMs":149983,"at":"2026-12-14T10:54:35.858Z","kind":"start","replica":3,"container":"rote-worker-3","scheduledMs":149692}
+  event {"tMs":149983,"at":"2026-12-14T10:54:35.858Z","kind":"schedule-done"}
+  event {"tMs":149987,"at":"2026-12-14T10:54:35.862Z","kind":"drain-done","timedOut":false,"ms":4}
+dashboard watch: kills 14, recovered crashes >= 9.1, verify decisions >= 0.0, min alive 2
+credential values in the 100 Jaeger traces read back: none
+trace read-back (Jaeger): 100/100 job traces, 1863 spans; 2 trace(s) read a second time after 5000 ms (first read: 0 missing, 28 orphan(s))
+orphan spans (D68's after-complete window, D71): 28 on 2 job(s) (0090a5a6-a0e2-4964-bc2c-349f2dd6988c, 60c8618b-0c58-4a25-97a0-8aedb864e2b1); explained 28, UNEXPLAINED 0; traces missing 0; roots missing 0
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c job.dequeue (8984acf8fc30e5bf, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c browser.acquire (e5fd8b3a9b956ac4, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c capability.step (0e73a5ee77838607, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c capability.step (6d1bf2392ce9e22a, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c capability.step (48ad8cdfc15a348f, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c capability.step (b505da90da20a292, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c capability.step (0c41e8bb7feb2ed5, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c capability.step (1c54944ef1905c8f, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c capability.step (fab6e4df46f7559c, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c capability.step (a5254aff5a1886bd, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c capability.step (48a459726b17da91, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c capability.step (c56ae705a7ecf80a, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c commit.intent (053c872f1badd78d, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c capability.step (9ee38784ec07836d, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 0090a5a6-a0e2-4964-bc2c-349f2dd6988c capability.step (4e5d1f5c90764a44, parent 5b8b48c51e1ffe40, from a65378aa432c-7-0d06): after-complete window: attempt token 1 of a65378aa432c-7-0d06, closed success at 2026-12-14T10:52:24.442Z; killed by the kill of rote-worker-4 issued 2026-12-14T10:52:24.588Z, returned 2026-12-14T10:52:25.198Z
+  explained 60c8618b-0c58-4a25-97a0-8aedb864e2b1 job.dequeue (5c75ee0dfe737aea, parent 0fa450dd6b805f27, from 8f62514344a8-7-e8d3): after-complete window: attempt token 1 of 8f62514344a8-7-e8d3, closed success at 2026-12-14T10:53:02.078Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:53:02.094Z, returned 2026-12-14T10:53:02.628Z
+  explained 60c8618b-0c58-4a25-97a0-8aedb864e2b1 browser.acquire (86f302e237dcae83, parent 0fa450dd6b805f27, from 8f62514344a8-7-e8d3): after-complete window: attempt token 1 of 8f62514344a8-7-e8d3, closed success at 2026-12-14T10:53:02.078Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:53:02.094Z, returned 2026-12-14T10:53:02.628Z
+  explained 60c8618b-0c58-4a25-97a0-8aedb864e2b1 capability.step (19490f5504fc5c4e, parent 0fa450dd6b805f27, from 8f62514344a8-7-e8d3): after-complete window: attempt token 1 of 8f62514344a8-7-e8d3, closed success at 2026-12-14T10:53:02.078Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:53:02.094Z, returned 2026-12-14T10:53:02.628Z
+  explained 60c8618b-0c58-4a25-97a0-8aedb864e2b1 capability.step (4a025bacb198c666, parent 0fa450dd6b805f27, from 8f62514344a8-7-e8d3): after-complete window: attempt token 1 of 8f62514344a8-7-e8d3, closed success at 2026-12-14T10:53:02.078Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:53:02.094Z, returned 2026-12-14T10:53:02.628Z
+  explained 60c8618b-0c58-4a25-97a0-8aedb864e2b1 capability.step (e7dff7d97d4c82da, parent 0fa450dd6b805f27, from 8f62514344a8-7-e8d3): after-complete window: attempt token 1 of 8f62514344a8-7-e8d3, closed success at 2026-12-14T10:53:02.078Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:53:02.094Z, returned 2026-12-14T10:53:02.628Z
+  explained 60c8618b-0c58-4a25-97a0-8aedb864e2b1 capability.step (1b6fc65648fff3f1, parent 0fa450dd6b805f27, from 8f62514344a8-7-e8d3): after-complete window: attempt token 1 of 8f62514344a8-7-e8d3, closed success at 2026-12-14T10:53:02.078Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:53:02.094Z, returned 2026-12-14T10:53:02.628Z
+  explained 60c8618b-0c58-4a25-97a0-8aedb864e2b1 capability.step (ebcff33da1377981, parent 0fa450dd6b805f27, from 8f62514344a8-7-e8d3): after-complete window: attempt token 1 of 8f62514344a8-7-e8d3, closed success at 2026-12-14T10:53:02.078Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:53:02.094Z, returned 2026-12-14T10:53:02.628Z
+  explained 60c8618b-0c58-4a25-97a0-8aedb864e2b1 capability.step (3aff25be1e8d74d5, parent 0fa450dd6b805f27, from 8f62514344a8-7-e8d3): after-complete window: attempt token 1 of 8f62514344a8-7-e8d3, closed success at 2026-12-14T10:53:02.078Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:53:02.094Z, returned 2026-12-14T10:53:02.628Z
+  explained 60c8618b-0c58-4a25-97a0-8aedb864e2b1 capability.step (6f1fc40091a1487f, parent 0fa450dd6b805f27, from 8f62514344a8-7-e8d3): after-complete window: attempt token 1 of 8f62514344a8-7-e8d3, closed success at 2026-12-14T10:53:02.078Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:53:02.094Z, returned 2026-12-14T10:53:02.628Z
+  explained 60c8618b-0c58-4a25-97a0-8aedb864e2b1 capability.step (c982827ee071df62, parent 0fa450dd6b805f27, from 8f62514344a8-7-e8d3): after-complete window: attempt token 1 of 8f62514344a8-7-e8d3, closed success at 2026-12-14T10:53:02.078Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:53:02.094Z, returned 2026-12-14T10:53:02.628Z
+  explained 60c8618b-0c58-4a25-97a0-8aedb864e2b1 capability.step (48c0769beda3de8f, parent 0fa450dd6b805f27, from 8f62514344a8-7-e8d3): after-complete window: attempt token 1 of 8f62514344a8-7-e8d3, closed success at 2026-12-14T10:53:02.078Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:53:02.094Z, returned 2026-12-14T10:53:02.628Z
+  explained 60c8618b-0c58-4a25-97a0-8aedb864e2b1 capability.step (22da6d8ce68c1e60, parent 0fa450dd6b805f27, from 8f62514344a8-7-e8d3): after-complete window: attempt token 1 of 8f62514344a8-7-e8d3, closed success at 2026-12-14T10:53:02.078Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:53:02.094Z, returned 2026-12-14T10:53:02.628Z
+  explained 60c8618b-0c58-4a25-97a0-8aedb864e2b1 commit.intent (63e0cb7b273eb53a, parent 0fa450dd6b805f27, from 8f62514344a8-7-e8d3): after-complete window: attempt token 1 of 8f62514344a8-7-e8d3, closed success at 2026-12-14T10:53:02.078Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:53:02.094Z, returned 2026-12-14T10:53:02.628Z
+
+kills executed: 14; restarts: 14; errors: 0; kills/pauses whose post-call snapshot differed from the pre-call one: 1
+recovery kinds (decision 8): requeuedAfterCrash x10
+verify and reconcile phases (job_verifications: decision[lookups] (reason)): none
+needs_human jobs: 0 (the standard family allows none)
+failed jobs: 0
+crash budget (D57): 10 crash(es) on 10 job(s), at most 1 on one job; 0 job(s) leased past max_attempts (crashes used no attempt); 0 at the crash cap
+reconciler deaths (D59): 0 on 0 job(s); 0 reconcile(s) abandoned by the pass
+circuit breaker: 0 open(s); events: none; final: transfer/tenant-a=closed, transfer/tenant-b=closed, transfer/tenant-c=closed
+attempt outcomes: crashed x9, lease_lost x1, success x100
+final job states: succeeded/success x100
+settled: 100/100; drain 14 s
+worker containers at the end: rote-worker-1:running, rote-worker-2:running, rote-worker-3:running, rote-worker-4:running
+OOMKilled checked on all 10 rote-* containers: none
+worker protections fired (container logs): heartbeatLeaseLost x0, fencedCommitIntent x0, completionFencedOut x1, runAbortedOnLostLease x0, verifyPhaseAborted x0, verifyDecisionFencedOut x0, reconcileDecisionFencedOut x0, duplicatesDetected x0, unrecordedCommitsDetected x0, reconcileAbandoned x0
+credential values in jobs/attempts/API responses/container logs: none
+docker stats, peak memory per container:
+  rote-api-1: 137.3 MiB
+  rote-bank-1: 34.7 MiB
+  rote-grafana-1: 367.3 MiB
+  rote-jaeger-1: 24.5 MiB
+  rote-postgres-1: 118.3 MiB
+  rote-prometheus-1: 44.1 MiB
+  rote-worker-1: 227.6 MiB
+  rote-worker-2: 218.9 MiB
+  rote-worker-3: 202.5 MiB
+  rote-worker-4: 197.3 MiB
+docker stats, whole stack (sum over the rote-* containers per sample, D70): peak 1462.6 MiB at 2026-12-14T10:52:36.792Z over 21 samples; the Docker VM has 3920 MiB
+
+Ledger oracle (docs/DECISIONS.md D32): every job judged by the bank's own ledger, matched by memo_key
+jobs: 100; ledger rows: 100; drain timed out: no
+job states: succeeded=100
+verdicts: ok=100, DUPLICATE=0, MISSING_COMMIT=0, UNRECORDED_COMMIT=0, MISMATCH=0, LOST=0, PENDING=0, ORPHAN=0
+duplicates: 0; lost: 0 (of which after commit: 0); orphan rows: 0
+evidence credential gate (D67): 17 file(s) in evidence\proof\observability\chaos scanned for the .env.example ROTE_CRED_* values: none found
+
+family judge (standard; src/chaos/families.ts): every expectation met
+RESULT: PASS
+ERROR: Error: the run ended before the dashboard showed a kill (workers alive < 4), 4 kills, 3 recovered crashes and 1 verify decision(s): no dashboard screenshot
+    at main (C:\Users\hp\Downloads\rote\scripts\observability-proof.ts:213:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+RESULT: FAIL

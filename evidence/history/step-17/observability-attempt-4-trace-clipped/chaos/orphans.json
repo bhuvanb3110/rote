@@ -1,0 +1,438 @@
+{
+  "measured": true,
+  "jobs": 100,
+  "tracesMissing": [],
+  "rootsMissing": [],
+  "spans": 1838,
+  "count": 42,
+  "explained": 42,
+  "unexplained": 0,
+  "orphanJobs": [
+    "5da9a640-7761-4158-91e7-db613ae6a229",
+    "c7046357-87da-420b-a026-8be73f6bde2f",
+    "6d6ba311-48cf-4f79-bbb1-6e208f38d69d"
+  ],
+  "findings": [
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "job.dequeue",
+      "spanId": "7b6627ceb28ce639",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "browser.acquire",
+      "spanId": "7e18a6253f6e95f4",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "capability.step",
+      "spanId": "4320dcf8a3263493",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "capability.step",
+      "spanId": "5953991598044ff7",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "capability.step",
+      "spanId": "b4bf28506a522572",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "capability.step",
+      "spanId": "30322e6930690ba4",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "capability.step",
+      "spanId": "6df69b97d7bd4bc5",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "capability.step",
+      "spanId": "68fa3d2ac5c0f868",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "capability.step",
+      "spanId": "d89127f5ca7ecdb2",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "capability.step",
+      "spanId": "7fb419857215fb6a",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "capability.step",
+      "spanId": "c15cd37352393e3b",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "capability.step",
+      "spanId": "4a0db8a94769e423",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "commit.intent",
+      "spanId": "d76da4c296a78146",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "5da9a640-7761-4158-91e7-db613ae6a229",
+      "traceId": "6f10646d6746441665516096b66136e5",
+      "span": "capability.step",
+      "spanId": "3322e10a2f1b3392",
+      "parentSpanId": "2f0dd17438221927",
+      "instanceId": "1a843750e21e-7-d53b",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 1a843750e21e-7-d53b, closed success at 2026-12-14T10:38:22.683Z; killed by the kill of rote-worker-3 issued 2026-12-14T10:38:22.915Z, returned 2026-12-14T10:38:23.605Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "job.dequeue",
+      "spanId": "3c7e8f19c5ac7394",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "browser.acquire",
+      "spanId": "163458df63702d5a",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "capability.step",
+      "spanId": "c6a8edc3aa9320da",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "capability.step",
+      "spanId": "5efdd659147ab184",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "capability.step",
+      "spanId": "871c57abbbe8b95e",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "capability.step",
+      "spanId": "204cc2fe41dec0f9",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "capability.step",
+      "spanId": "75bf413121abc658",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "capability.step",
+      "spanId": "8f34ba30fea87a14",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "capability.step",
+      "spanId": "c9c11e3c590b5142",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "capability.step",
+      "spanId": "cc0a04520c06c1fb",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "capability.step",
+      "spanId": "24e0c7c99879d576",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "capability.step",
+      "spanId": "b1368f774df9d193",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "commit.intent",
+      "spanId": "e22fec36d0a8f3ed",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "c7046357-87da-420b-a026-8be73f6bde2f",
+      "traceId": "0b694d3f3e0a691197dc6c41d1455f73",
+      "span": "capability.step",
+      "spanId": "eec1fdcb761f4b63",
+      "parentSpanId": "0286257698c489f7",
+      "instanceId": "8f62514344a8-7-dd84",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 5 of 8f62514344a8-7-dd84, closed success at 2026-12-14T10:39:30.668Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:30.936Z, returned 2026-12-14T10:39:31.507Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "job.dequeue",
+      "spanId": "11bb1e1f7d6afebc",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "browser.acquire",
+      "spanId": "ac1ff11dea4fa1ae",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "capability.step",
+      "spanId": "68e3a7d6e53ef091",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "capability.step",
+      "spanId": "8efdecd3d9980b90",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "capability.step",
+      "spanId": "19767fa0796b59e0",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "capability.step",
+      "spanId": "a54743f4d821bb5a",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "capability.step",
+      "spanId": "848fb10faed5866f",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "capability.step",
+      "spanId": "22cc50ce6bf2bce3",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "capability.step",
+      "spanId": "8a6f7ad36f6c5991",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "capability.step",
+      "spanId": "f7cc436eeb0efbb2",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "capability.step",
+      "spanId": "b8c5989a0dfaa747",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "capability.step",
+      "spanId": "e242812d2d56cbf3",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "commit.intent",
+      "spanId": "776ac9a510d50676",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    },
+    {
+      "jobId": "6d6ba311-48cf-4f79-bbb1-6e208f38d69d",
+      "traceId": "e1c37e2dc1fe5f21cdf61c93384c9bc8",
+      "span": "capability.step",
+      "spanId": "59b2f7b31d3371b2",
+      "parentSpanId": "2c449460b3a70a8f",
+      "instanceId": "8f62514344a8-7-ddbb",
+      "explained": true,
+      "explanation": "after-complete window: attempt token 1 of 8f62514344a8-7-ddbb, closed success at 2026-12-14T10:39:24.337Z; killed by the kill of rote-worker-2 issued 2026-12-14T10:39:24.583Z, returned 2026-12-14T10:39:25.191Z"
+    }
+  ],
+  "problems": []
+}

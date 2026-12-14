@@ -1,0 +1,34 @@
+Observability proof, seed 1964563238, out evidence/proof/observability (started 2026-12-14T10:37:33.698Z)
+stack up and empty: Grafana, Prometheus and Jaeger answer; Prometheus holds no rote_ series and no workers in the last hour
+dashboard watch: 4 workers alive at 2026-12-14T10:38:16.140Z
+dashboard watch: kills 0, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 1
+dashboard watch: kills 0, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 4
+dashboard watch: kills 1, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 2, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 3, recovered crashes >= 0.0, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 4, recovered crashes >= 1.1, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 5, recovered crashes >= 1.1, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 6, recovered crashes >= 1.1, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 6, recovered crashes >= 2.1, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 7, recovered crashes >= 2.2, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 8, recovered crashes >= 2.1, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 9, recovered crashes >= 3.1, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 9, recovered crashes >= 4.1, verify decisions >= 0.0, min alive 3
+dashboard watch: kills 10, recovered crashes >= 4.1, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 11, recovered crashes >= 5.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 11, recovered crashes >= 6.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 12, recovered crashes >= 6.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 12, recovered crashes >= 7.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 13, recovered crashes >= 7.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 14, recovered crashes >= 7.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 15, recovered crashes >= 7.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 16, recovered crashes >= 7.2, verify decisions >= 0.0, min alive 2
+dashboard watch: kills 16, recovered crashes >= 8.2, verify decisions >= 1.0, min alive 2
+credential gate, dashboard page text (1182 chars): none
+dashboard screenshot at 2026-12-14T10:41:06.888Z: {"min_over_time(rote_workers_alive[162s])":2,"sum(increase(rote_worker_crashes_total[187s]))":8.167892613636363,"sum(max_over_time(rote_worker_crashes_total[187s]))":6,"sum(increase(rote_recoveries_total[187s]))":1.019369696969697,"sum(max_over_time(rote_recoveries_total[187s]))":1}
+chaos child exited 0 (PASS)
+trace pick: 1 job(s) qualify by their rows, 1 by their trace too; 0 near job(s) rejected (pick.json)
+picked ab0fd549-bb3e-43e9-8e4d-5210b22c7649: killed a65378aa432c-7-dabd (rote-worker-4 at 125394 ms), verified by 8f62514344a8-7-eb00; A's commit.intent shown: true, Submit shown: false; 19 spans, 0 orphans
+ERROR: Error: no qualifying job's trace shows both worker A's commit.intent and its Submit (the kill took that export batch): rerun with a new drawn seed, or pass --accept-partial-trace
+    at main (C:\Users\hp\Downloads\rote\scripts\observability-proof.ts:282:13)
+RESULT: FAIL
