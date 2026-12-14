@@ -9,7 +9,7 @@
 import { readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-export const CANONICAL_SCENARIO = "after-submit";
+const CANONICAL_SCENARIO = "after-submit";
 export const PRUNE_REPORT_FILE = "screenshots-pruned.txt";
 
 /** One scenario of a run: its name as the matrix prints it, whether it passed, and its PNGs (paths under the run). */

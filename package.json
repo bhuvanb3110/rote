@@ -39,6 +39,7 @@
     "check:playwright-pin": "tsx scripts/check-playwright-pin.ts",
     "check:evidence-creds": "tsx scripts/check-evidence-credentials.ts",
     "check:links": "tsx scripts/check-links.ts",
+    "deadcode": "knip --config knip.json",
     "worker": "tsx src/worker/main.ts",
     "db:migrate": "tsx src/cli/index.ts db migrate",
     "test": "vitest run",
@@ -68,6 +69,7 @@
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
     "fast-check": "^4.11.0",
+    "knip": "6.52.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^4.1.12"
