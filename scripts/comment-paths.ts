@@ -18,16 +18,34 @@
 //     code with its comments removed is identical.
 //   - `#` files: the same number of lines, and every changed line is a full-line `#` comment, outside any YAML block
 //     scalar, PowerShell here-string or Dockerfile heredoc, before and after.
-// Refuses a dirty tree, so the before is the commit.
+// --write refuses a dirty tree, so the before is the commit. Lines listed in LIVE are kept: their paths say what the
+// code does today (a default, a usage line), not where a record was.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { lexComments, parseMoves, proveHashCommentsOnly, rewriteHashComments, rewriteTsComments, type FileRewrite } from "./lib/commentPaths.js";
+import { lexComments, parseMoves, proveHashCommentsOnly, rewriteHashComments, rewriteTsComments, type FileRewrite, type LiveLines } from "./lib/commentPaths.js";
 
 const WRITE = process.argv.includes("--write");
 const reportArg = process.argv.indexOf("--report");
 const REPORT = reportArg === -1 ? null : process.argv[reportArg + 1];
+
+/**
+ * Comment lines whose old paths describe what the code does TODAY, not where a record was: kept (reviewed by hand in
+ * Step 17b; the report lists each as "live"). An `--out` default the code still builds, a usage line that names it,
+ * a function's own behaviour.
+ */
+const LIVE: Record<string, LiveLines> = {
+  "scripts/chaos.ts": ["(default evidence/chaos/"], // the --out default: path.join("evidence", "chaos", ...)
+  "scripts/evidence-day1-exit.ts": ["(default evidence/fleet-day1-exit/)", "[-- --out evidence/fleet-day1-exit-oracle]"], // OUT's default; the usage line
+  "scripts/evidence-transfer-replay.ts": ["Moves the run's evidence folder from evidence/<runId>/"], // collect()'s own behaviour
+  "scripts/load-report.ts": ["npm run load-report -- --out evidence/load-test"], // usage; load-test.ts's message gives the same example
+  "scripts/load-test.ts": ["npm run load-test -- --out evidence/load-test"], // usage, as its --out error message
+  "scripts/mutation-check.ts": ["[--out evidence/mutation-check]"], // usage = the --out default
+  "scripts/verify-scenarios.ts": ["[--out evidence/"], // usage = the three --out defaults (OUT)
+  "scripts/npm-test-log.ps1": ["# Usage:"], // a usage example
+  "scripts/measure-test-run.ps1": ["# Usage:"], // a usage example
+};
 
 const EXCLUDED = new Set(["scripts/tidy.ts", "scripts/lib/tidy.ts", "scripts/lib/tidy.test.ts", "scripts/comment-paths.ts", "scripts/lib/commentPaths.ts", "scripts/lib/commentPaths.test.ts"]);
 const isTs = (f: string) => /\.(ts|mts|cts|tsx|js|mjs|cjs)$/.test(f);
@@ -54,7 +72,7 @@ function emit(): Map<string, string> {
 }
 
 function main(): void {
-  if (git(["status", "--porcelain"]).trim() !== "") throw new Error("the tree is not clean: commit or stash first, so the before is a commit");
+  if (WRITE && git(["status", "--porcelain"]).trim() !== "") throw new Error("the tree is not clean: commit or stash first, so the before is a commit");
   const tracked = git(["ls-files"]).split("\n").filter((f) => f !== "");
   const trackedSet = new Set(tracked);
   const folders = new Set<string>();
@@ -67,7 +85,8 @@ function main(): void {
   const rewrites = new Map<string, { before: string; r: FileRewrite }>();
   for (const f of candidates) {
     const before = readFileSync(f, "utf8");
-    const r = isTs(f) ? rewriteTsComments(before, moves, exists) : rewriteHashComments(before, moves, exists);
+    const live = LIVE[f] ?? [];
+    const r = isTs(f) ? rewriteTsComments(before, moves, exists, live) : rewriteHashComments(before, moves, exists, live);
     if (r.comments.length > 0 || r.kept.length > 0) rewrites.set(f, { before, r });
   }
   const changedFiles = [...rewrites].filter(([, { r }]) => r.comments.length > 0);
@@ -76,6 +95,7 @@ function main(): void {
   const lexerProblems: string[] = [];
   const hashProblems: string[] = [];
   const emitProblems: string[] = [];
+  const listProblems: string[] = [];
   for (const [f, { before, r }] of changedFiles) {
     if (isTs(f)) {
       if (lexComments(before).code !== lexComments(r.text).code) lexerProblems.push(`${f}: the code outside comments changed (lexer check)`);
@@ -94,14 +114,20 @@ function main(): void {
   const kept = [...rewrites].flatMap(([f, { r }]) => r.kept.map((k) => ({ f, ...k })));
   lines.push("");
   lines.push(`kept in comments: ${kept.length} path(s)`);
-  for (const k of kept) lines.push(`  ${k.f}:${k.line}  ${k.path}  (${k.why === "exists" ? "exists today: a current path" : k.why === "no move" ? "no row of MOVES.md maps it" : "the mapped path does not exist"})`);
+  const why = { exists: "exists today: a current path", "no move": "no row of MOVES.md maps it", "target missing": "the mapped path does not exist", live: "live: the line describes what the code does today (a default, a usage line)" } as const;
+  for (const k of kept) lines.push(`  ${k.f}:${k.line}  ${k.path}  (${why[k.why]})`);
+  // A LIVE entry that matched nothing is a stale list: refuse.
+  for (const [f, subs] of Object.entries(LIVE)) {
+    const text = existsSync(f) ? readFileSync(f, "utf8") : "";
+    for (const s of subs) if (!text.includes(s)) listProblems.push(`${f}: the live line "${s}" is not in the file (stale LIVE list)`);
+  }
 
   lines.push("");
   lines.push(`proof (lexer): each changed file's code outside its comments identical: ${lexerProblems.length === 0 ? "ok" : "FAILED"}`);
   lines.push(
     `proof (# files): ${changedFiles.filter(([f]) => isHash(f)).length} file(s); line counts equal, every changed line a full-line comment outside any block: ${hashProblems.length === 0 ? "ok" : "FAILED"}`,
   );
-  if (lexerProblems.length === 0 && hashProblems.length === 0 && WRITE && changedFiles.length > 0) {
+  if (lexerProblems.length === 0 && hashProblems.length === 0 && listProblems.length === 0 && WRITE && changedFiles.length > 0) {
     const tsChanged = changedFiles.filter(([f]) => isTs(f)).map(([f]) => f);
     const before = emit();
     for (const [f, { r }] of changedFiles) writeFileSync(f, r.text);
@@ -117,7 +143,7 @@ function main(): void {
     );
     if (emitProblems.length > 0) for (const [f, { before: original }] of changedFiles) writeFileSync(f, original);
   } else lines.push("proof (TypeScript): the emit runs with --write");
-  const problems = [...lexerProblems, ...hashProblems, ...emitProblems];
+  const problems = [...listProblems, ...lexerProblems, ...hashProblems, ...emitProblems];
   const proven = problems.length === 0;
   if (!proven) {
     lines.push("");

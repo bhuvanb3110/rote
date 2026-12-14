@@ -81,10 +81,22 @@ describe("rewriteTsComments", () => {
     ]);
     expect(lexComments(r.text).code).toBe(lexComments(src).code);
   });
+
+  it("keeps a live line (a default the code still builds), and still rewrites the record on the next line", () => {
+    const src = `// --out (default evidence/step-14/x/)\n// Step 14's run is in evidence/step-14/.\nconst OUT = path.join("evidence", "step-14");\n`;
+    const r = rewriteTsComments(src, MOVES, exists, ["(default evidence/step-14/"]);
+    expect(r.text).toBe(`// --out (default evidence/step-14/x/)\n// Step 14's run is in evidence/history/step-14/.\nconst OUT = path.join("evidence", "step-14");\n`);
+    expect(r.kept).toEqual([{ line: 1, path: "evidence/step-14/x/", why: "live" }]);
+  });
 });
 
 describe("the `#` files", () => {
   const yaml = ["# from docs/plans/step-14.md", "steps:", "  - run: |", "      # evidence/step-14 (a shell comment: YAML content)", "      echo hi", "  # evidence/step-14 again", "  - run: echo"].join("\n");
+
+  it("keeps a live `#` line (a usage example)", () => {
+    const r = rewriteHashComments("# Usage: x -Log evidence/step-14/<n>.txt\n# see evidence/step-14", MOVES, exists, ["# Usage:"]);
+    expect(r.text).toBe("# Usage: x -Log evidence/step-14/<n>.txt\n# see evidence/history/step-14");
+  });
 
   it("rewrites full-line comments, never a `#` line inside a YAML block scalar", () => {
     const r = rewriteHashComments(yaml, MOVES, exists);

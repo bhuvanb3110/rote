@@ -144,11 +144,17 @@ export interface PathChange {
   to: string;
 }
 
-/** One path left as it was, and why. */
+/** One path left as it was, and why. "live": its line describes what the code does today (a default, a usage line). */
 export interface PathKept {
   path: string;
-  why: "exists" | "no move" | "target missing";
+  why: "exists" | "no move" | "target missing" | "live";
 }
+
+/**
+ * Lines of a file whose paths describe what the code does TODAY (an `--out` default, a usage line, a function's
+ * behaviour), not a record of where something was: the line's text contains one of these. Kept as they are.
+ */
+export type LiveLines = readonly string[];
 
 // A pre-tidy path: under docs/plans/, docs/REPO_NOTES.md, or under evidence/. Not preceded by a word character, `.`
 // or `-` (so `docs/history/plans/` and `my-evidence/` never match).
@@ -159,13 +165,17 @@ const OLD_PATH_RE = /(?<![\w.-])(?:docs\/plans(?:\/[\w.\-/]*)?|docs\/REPO_NOTES\
  * (`exists`: a tracked file, or a folder holding one) and the path the move table gives does; anything else is kept and
  * reported. Trailing `.` (a sentence's full stop) is not part of a path.
  */
-export function rewritePaths(text: string, moves: readonly Move[], exists: (p: string) => boolean): { text: string; changed: PathChange[]; kept: PathKept[] } {
+export function rewritePaths(text: string, moves: readonly Move[], exists: (p: string) => boolean, live = false): { text: string; changed: PathChange[]; kept: PathKept[] } {
   const changed: PathChange[] = [];
   const kept: PathKept[] = [];
   const out = text.replace(OLD_PATH_RE, (whole) => {
     const p = whole.replace(/\.+$/, "");
     const tail = whole.slice(p.length);
     const bare = p.replace(/\/+$/, "");
+    if (live && mapPath(p, moves) !== p) {
+      kept.push({ path: p, why: "live" });
+      return whole;
+    }
     if (exists(bare)) {
       kept.push({ path: p, why: "exists" });
       return whole;
@@ -194,20 +204,30 @@ export interface FileRewrite {
 
 const lineOf = (src: string, offset: number) => src.slice(0, offset).split("\n").length;
 
-/** Rewrites the paths in a TypeScript / JavaScript file's comments, and only there. */
-export function rewriteTsComments(src: string, moves: readonly Move[], exists: (p: string) => boolean): FileRewrite {
+/** Is this line one of the file's live lines (LiveLines)? */
+const isLive = (line: string, live: LiveLines) => live.some((s) => line.includes(s));
+
+/** Rewrites the paths in a TypeScript / JavaScript file's comments, and only there; line by line, so a live line is kept. */
+export function rewriteTsComments(src: string, moves: readonly Move[], exists: (p: string) => boolean, live: LiveLines = []): FileRewrite {
   const { comments } = lexComments(src);
   let text = "";
   let at = 0;
   const changes: FileRewrite["comments"] = [];
   const kept: FileRewrite["kept"] = [];
+  // The full source line of each of a comment's lines decides "live" (a `//` comment's line can hold code too).
+  const srcLines = src.split("\n");
   for (const c of comments) {
-    const r = rewritePaths(src.slice(c.start, c.end), moves, exists);
-    text += src.slice(at, c.start) + r.text;
+    const first = lineOf(src, c.start);
+    const parts = src.slice(c.start, c.end).split("\n");
+    const out = parts.map((part, k) => {
+      const line = first + k;
+      const r = rewritePaths(part, moves, exists, isLive(srcLines[line - 1] ?? "", live));
+      if (r.changed.length > 0) changes.push({ line, changed: r.changed });
+      for (const kp of r.kept) kept.push({ line, ...kp });
+      return r.text;
+    });
+    text += src.slice(at, c.start) + out.join("\n");
     at = c.end;
-    const line = lineOf(src, c.start);
-    if (r.changed.length > 0) changes.push({ line, changed: r.changed });
-    for (const k of r.kept) kept.push({ line, ...k });
   }
   return { text: text + src.slice(at), comments: changes, kept };
 }
@@ -217,14 +237,14 @@ export function rewriteTsComments(src: string, moves: readonly Move[], exists: (
  * inside a YAML block scalar (`key: |`), a PowerShell here-string (`@'` ... `'@`) or a Dockerfile heredoc (`<<WORD`) is
  * content, not a comment, and is never touched.
  */
-export function rewriteHashComments(src: string, moves: readonly Move[], exists: (p: string) => boolean): FileRewrite {
+export function rewriteHashComments(src: string, moves: readonly Move[], exists: (p: string) => boolean, live: LiveLines = []): FileRewrite {
   const lines = src.split("\n");
   const changes: FileRewrite["comments"] = [];
   const kept: FileRewrite["kept"] = [];
   const content = hashContentLines(lines);
   const out = lines.map((line, idx) => {
     if (content.has(idx) || !/^\s*#/.test(line)) return line;
-    const r = rewritePaths(line, moves, exists);
+    const r = rewritePaths(line, moves, exists, isLive(line, live));
     if (r.changed.length > 0) changes.push({ line: idx + 1, changed: r.changed });
     for (const k of r.kept) kept.push({ line: idx + 1, ...k });
     return r.text;
