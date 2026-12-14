@@ -5,9 +5,14 @@
 # PLAYWRIGHT_VERSION and refuses to run on a mismatch.
 #
 #   docker compose build            # or: docker build -t rote .
+#
+# Pinned by digest too (D82): the multi-arch index of v1.65.1-noble (pushed 2026-11-13). A tag can be
+# re-pushed, a digest cannot. A Playwright bump changes both ARGs; `npm run check:playwright-pin` checks
+# the form offline, and `-- --online` asks the registry whether the tag still points at this digest.
 ARG PLAYWRIGHT_VERSION=1.65.1
+ARG PLAYWRIGHT_DIGEST=sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
 
-FROM mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble AS build
+FROM mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble@${PLAYWRIGHT_DIGEST} AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -18,7 +23,7 @@ COPY scripts ./scripts
 COPY examples ./examples
 RUN npm run build
 
-FROM mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble
+FROM mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble@${PLAYWRIGHT_DIGEST}
 ARG PLAYWRIGHT_VERSION
 WORKDIR /app
 ENV NODE_ENV=production \

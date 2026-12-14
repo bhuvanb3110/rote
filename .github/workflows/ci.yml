@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:17
+        image: postgres:17@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f # D82: the same pin as docker-compose.yml
         env:
           POSTGRES_USER: rote
           POSTGRES_PASSWORD: rote_dev_only
@@ -62,6 +62,8 @@ jobs:
       - run: npm ci
       # The lockfile's playwright / playwright-core must equal the Dockerfile's PLAYWRIGHT_VERSION, the worker image's
       # base tag (D28, Step 12c amendment). First, so a bump that forgets the image fails before any browser install.
+      # It also checks the digest pins offline (D82): both FROMs carry PLAYWRIGHT_DIGEST, and every postgres image is
+      # the same postgres:<major>@sha256 (this file's service containers included).
       - run: npm run check:playwright-pin
       # Every relative link in README.md and docs/*.md (not docs/plans/) points at a file that exists (scripts/check-links.ts).
       - run: npm run check:links
@@ -123,7 +125,7 @@ jobs:
     timeout-minutes: 40
     services:
       postgres:
-        image: postgres:17
+        image: postgres:17@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f # D82: the same pin as docker-compose.yml
         env:
           POSTGRES_USER: rote
           POSTGRES_PASSWORD: rote_dev_only
@@ -173,7 +175,7 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:17
+        image: postgres:17@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f # D82: the same pin as docker-compose.yml
         env:
           POSTGRES_USER: rote
           POSTGRES_PASSWORD: rote_dev_only

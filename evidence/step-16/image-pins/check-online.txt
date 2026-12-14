@@ -1,0 +1,9 @@
+
+> rote@0.1.0 check:playwright-pin
+> tsx scripts/check-playwright-pin.ts --online
+
+playwright pin: package-lock.json playwright 1.65.1, playwright-core 1.65.1; Dockerfile mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+postgres pin: postgres:17@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f in 5 place(s): docker-compose.yml:35, .github/workflows/ci.yml:39, .github/workflows/ci.yml:128, .github/workflows/ci.yml:178, .github/workflows/crash-matrix-telemetry-dead.yml:34
+online: mcr.microsoft.com/playwright:v1.65.1-noble still points at the pinned sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+online: postgres:17 has MOVED: it now points at sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9; pinned sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f (reported, not failed)
+image pins: OK
