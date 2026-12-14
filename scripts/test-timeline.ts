@@ -6,7 +6,7 @@
 //   npx tsx scripts/test-timeline.ts <report.json> [<report.json> ...]
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { BROWSER_TEST_FILES, SLOW_TEST_FILES } from "../vitest.browser-files.js";
+import { BANK_PORT_TEST_FILES, BROWSER_TEST_FILES, SLOW_TEST_FILES } from "../vitest.browser-files.js";
 
 interface FileResult {
   name: string;
@@ -16,7 +16,14 @@ interface FileResult {
   assertionResults: unknown[];
 }
 
-const projectOf = (rel: string) => ((SLOW_TEST_FILES as readonly string[]).includes(rel) ? "slow" : (BROWSER_TEST_FILES as readonly string[]).includes(rel) ? "browser" : "unit-db");
+const projectOf = (rel: string) =>
+  (BANK_PORT_TEST_FILES as readonly string[]).includes(rel)
+    ? "bank-port"
+    : (SLOW_TEST_FILES as readonly string[]).includes(rel)
+      ? "slow"
+      : (BROWSER_TEST_FILES as readonly string[]).includes(rel)
+        ? "browser"
+        : "unit-db";
 
 for (const file of process.argv.slice(2)) {
   const report = JSON.parse(await readFile(file, "utf8")) as { testResults: FileResult[]; numTotalTests: number; numFailedTests: number };

@@ -658,6 +658,11 @@ The check's target becomes 17/17.
 | `667d497` | fix: the state timeline's value mappings read closed / half-open / open | `test:fast`; the full run below before it was pushed |
 | (docs commit) | D74–D77, the amendments, the D18 note, `FLEET_DESIGN`, `OPERATING`, README, REPO_NOTES, this section | `check:links` |
 | (evidence) | `evidence/step-14/` | — |
+| (fix commit) | D78: the `bank-port` vitest project and its guard | `npm test` once (reviewer's proof level) |
+
+**CI caught a race on PR #9's first run:** `breakerProbe.db.test.ts` and `crashSubmit.db.test.ts` both start the mock
+bank on :4100 and overlapped in the shared slow pool ("port 4100 is in use"); the laptop's four runs never ordered
+them together. Fixed by D78 (reviewer option A).
 
 Commits 2–11 were tested in the second worktree before each commit, as section 9 says. Those per-commit logs were not
 kept as files, so their counts are not quoted here. The runs below were kept, all on `667d497`:

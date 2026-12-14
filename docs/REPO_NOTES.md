@@ -138,6 +138,9 @@ amendments to D65, D69 and D71, and a note on D18.
 - **`npm run breaker-demo -- --mode hard|drift [--no-breaker] [--screenshot] --out <dir>`**: about 6–8 minutes, the
   stack stopped at the end. Its judge is `src/chaos/breakerJudge.ts`.
 - **Mutant 17** (`17-half-open-admits-any-job.patch`): the mutation check's target is 17/17.
+- **A test that starts the mock bank on :4100 (`listenBank()`) belongs in `BANK_PORT_TEST_FILES`** (the `bank-port`
+  project, one file at a time, last; D78). The guard test fails otherwise. Two such files in the shared slow pool
+  raced on CI.
 - **Running the demo:**
   - In `hard` and `drift` the break has no fixed length: it goes off once one probe has failed, at about the open plus
     the 60 s cooldown plus the probe's run (74.0 s and 72.6 s here).

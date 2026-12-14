@@ -7,7 +7,9 @@
 // scripts/verify-scenarios.ts.
 //
 // The bank binds :4100 because the committed transfer artifacts and tenant overrides point there; stop
-// the Compose bank first (docker compose stop bank), and never run two of these at once.
+// the Compose bank first (docker compose stop bank), and never run two of these at once. A test file
+// that calls listenBank() goes in BANK_PORT_TEST_FILES (vitest.browser-files.ts: the "bank-port" project,
+// one file at a time; D78), which src/testing/browserProject.test.ts enforces.
 import { spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
 import { readFile } from "node:fs/promises";

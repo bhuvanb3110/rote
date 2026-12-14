@@ -35,12 +35,14 @@ npm run db:migrate                # apply db/migrations to the dev database (ROT
 
 - **Isolation.** The tests use a separate `rote_test` database, created on demand, with one schema per test file.
   They never touch the dev `rote` database. `docker compose down -v` deletes the data volume.
-- **Three vitest projects.** `unit-db` holds every file that does not launch Chromium and runs fully parallel. Then
+- **Four vitest projects.** `unit-db` holds every file that does not launch Chromium and runs fully parallel. Then
   `browser` and `slow` (the integration files that mostly wait: leases, a slow bank, a 30 s outage, worker child
   processes) share one pool of at most 3 files, in one longest-first queue (`vitest.browser-files.ts`,
   `vitest.sequencer.ts`; a guard test keeps the file lists complete). More parallel Chromium instances on one
-  laptop caused resource errors.
-- **Never run the suite while the 4-worker fleet is up** on an 8 GB machine. `crashSubmit.db.test.ts` binds the mock
+  laptop caused resource errors. Last, `bank-port` runs the files that start the mock bank on the fixed :4100
+  (`crashSubmit.db.test.ts`, `breakerProbe.db.test.ts`) one at a time, because only one process can hold the port.
+  The guard test fails if a file that starts the bank on :4100 is anywhere else.
+- **Never run the suite while the 4-worker fleet is up** on an 8 GB machine. The `bank-port` files bind the mock
   bank's port :4100, so the Compose bank must be stopped too.
 - **A flaky test is rerun to confirm and reported, never hidden.**
 

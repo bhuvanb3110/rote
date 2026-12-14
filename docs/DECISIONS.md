@@ -3495,3 +3495,48 @@ after a crash. The lost-probe rule keeps the breaker live through every way a pr
 approved" on every tenant, which is what the breaker needs to read.
 
 **Date.** 2026-12-12
+
+## D78: The test files that start the mock bank on :4100 run in their own vitest project, one at a time, last (amends D31, D48)
+
+(Step 14; the reviewer's decision on PR #9's red `test` check, 2026-12-13, option A.)
+
+**Context.** `listenBank()` (`src/testing/workerProcess.ts`) starts the mock bank on the fixed port 4100, because the
+committed transfer artifacts and tenant overrides point there. Its header already said "never run two of these at
+once". Step 14 added a second file that calls it, `breakerProbe.db.test.ts`, next to `crashSubmit.db.test.ts`, and
+both sat in the `slow` project, which shares a pool of 3 files with `browser`.
+- On the laptop the longest-first queue happened to keep the two apart in four full runs.
+- On CI they overlapped. `breakerProbe.db.test.ts` failed in setup with "port 4100 is in use" (PR #9's first run:
+  973 passed, the one file failed).
+
+It was a race the change introduced, not a flake.
+
+**Decision.**
+- **A fourth project, `bank-port`** (`BANK_PORT_TEST_FILES` in `vitest.browser-files.ts`): exactly the test files
+  that start the bank on :4100, today `crashSubmit.db.test.ts` and `breakerProbe.db.test.ts`.
+  - It has `maxWorkers: 1` and `sequence.groupOrder: 2`. vitest gives each group its own pool and runs the groups in
+    order, so these files run one at a time, after `unit-db` (group 0) and after `browser` and `slow` (group 1).
+  - `unit-db` excludes them, so `npm run test:fast` leaves them out, as it did when they were `slow`.
+- **The guard** (`src/testing/browserProject.test.ts`):
+  - It scans every test file, with comments stripped, for `listenBank(` or a `.listen(` on `BANK_PORT` or `4100`,
+    and requires the result to equal `BANK_PORT_TEST_FILES` exactly. It skips itself, because its detector fixtures
+    name `listenBank()` as strings.
+  - It checks that the real `vitest.config.ts` gives `bank-port` those files, `maxWorkers` 1, and a `groupOrder`
+    above every other project's.
+  - The three file lists must be disjoint. Every Chromium-launching file must be in one of them, as before.
+  - Checked by hand: with `crashSubmit.db.test.ts` moved back into `SLOW_TEST_FILES`, the guard fails.
+- No fleet code changed. `scripts/test-timeline.ts` knows the new project name.
+
+**Alternatives considered.**
+- **A Postgres advisory lock around `listenBank`:** no file moves, but the waiting file holds one of the 3 browser
+  slots idle for up to about 150 s (`crashSubmit` takes 144 s on CI), and the lock is invisible in the config.
+- **Folding the probe test into `crashSubmit.db.test.ts`:** fixes today's pair, but the next file that needs the
+  bank on :4100 brings the race back, with nothing to stop it.
+- **An ephemeral port for the bank:** the committed artifacts, overrides and approvals (D30's digest) name :4100.
+  Changing them is far beyond a test fix.
+
+**Why.** Only one process can hold the port, so the files that need it must never overlap. A project with one
+worker says so in the config, where the scheduler enforces it. The guard makes the next such file land there
+automatically, or fail. The cost is wall time: the two files no longer overlap the browser files (about 2–3 minutes
+on CI).
+
+**Date.** 2026-12-13
