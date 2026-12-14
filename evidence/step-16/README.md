@@ -25,7 +25,7 @@ The one failure (run 08) is named, explained and fixed in `flakes.md` (D86). No 
 
 | What | Command | Result |
 | --- | --- | --- |
-| `crash-matrix/` | `npm run crash-matrix -- --lease-seconds 5 --heartbeat-seconds 2 --expect step-10 --reconcile-margin-seconds 5 --drain-timeout 90s` on `aa9233b` (the matrix stamps no commit; the tree differed only by untracked evidence) | `matrix.md`: **23/23, RESULT: PASS**, 1 ledger row everywhere; `stdout.txt` |
+| `crash-matrix/` | `npm run crash-matrix -- --lease-seconds 5 --heartbeat-seconds 2 --expect step-10 --reconcile-margin-seconds 5 --drain-timeout 90s` on `aa9233b` (the matrix stamps no commit; the tree differed only by untracked evidence) | `matrix.md`: **23/23, RESULT: PASS**, 1 ledger row everywhere; `stdout.txt`. Its 594 screenshots were pruned in Step 17 to the screenshot rule (the reviewer's answer 5): 20 kept, `after-submit`'s; `screenshots-pruned.txt` |
 | `mutation-check/` | `npm run mutation-check -- --out evidence/step-16/mutation-check` on `aa9233b` | `report.md`: **18/18 caught, RESULT: PASS**; mutant 18 (the screenshot mask dropped) by 8 tests in `webSurface.test.ts`, `mask.test.ts`, `replay.test.ts`; the tree unchanged afterwards |
 | `chaos-standard-seed-16/` | `npm run chaos -- --seed 16 --out evidence/step-16/chaos-standard-seed-16` on clean `57c72d7` | `check.txt`: **RESULT: PASS**, 100/100 succeeded, 14 kills and the 45 s pause, 0 DUPLICATE, 0 LOST, no OOM; the stack peaked at 1,373.6 MiB |
 | `typecheck.txt` | `npm run typecheck` | clean |
