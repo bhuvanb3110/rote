@@ -298,7 +298,7 @@ oracle**, gives every verdict for every harness:
   and 60 s of slowness. The seed fixes the schedule, not the interleaving.
 - **The mutation check** plants known bugs one at a time and requires each to turn its named tests red.
 
-Results, each with its evidence, are in the [README](../README.md#results) and the [evidence index](../evidence/history/README.md).
+Results, each with its evidence, are in the [README](../README.md#results) and the [evidence index](../evidence/README.md).
 
 ## What is guaranteed, and what is not
 
@@ -520,21 +520,27 @@ depends on them.
 Counters go through `rate` / `increase` because a killed worker's counter resets.
 
 **The proof run.** A script ([`scripts/observability-proof.ts`](../scripts/observability-proof.ts)) makes the README's
-two screenshots from a chaos run's own data: it takes the dashboard only after Prometheus reports both a kill and a
-recovery, and it picks the traced job by rules from the run's rows, never by hand. In the
-[canonical run](../evidence/history/step-13c/README.md) (seed 2079684057, 13 kills and a 45 s freeze) the oracle read
-100/100 ok and 0 duplicates, all 100 traces were read back (1,846 spans, 0 orphans), and the whole stack of
-10 containers peaked at 1,504 MiB with nothing killed for memory. With Jaeger and Prometheus stopped 75 s into
-[the same seed](../evidence/proof/telemetry-failure/chaos-telemetry-stopped-seed-2079684057/check.txt), the workers logged
-`telemetry: degraded` 7 times and carried on: 100/100 ok, 0 duplicates.
+two screenshots from a chaos run's own data: it takes the dashboard during the run, only after several kills,
+recovered crashes and a verify decision have shown, and it picks the traced job by rules from the run's rows, never
+by hand. In the [proof run](../evidence/proof/observability/README.md) (seed 1174209424: 300 transfers, 42 kills and
+a 45 s freeze) the oracle read 300/300 ok and 0 duplicates, all 300 traces were read back (5,563 spans, 0 orphans),
+and the whole stack of 10 containers peaked at 1,552 MiB with nothing killed for memory. With Jaeger and Prometheus
+stopped 75 s into [another run](../evidence/proof/telemetry-failure/chaos-telemetry-stopped-seed-2079684057/check.txt),
+the workers logged `telemetry: degraded` 7 times and carried on: 100/100 ok, 0 duplicates.
 
 **Limits.**
 - **Orphan spans, from one window only.** A worker killed in the export window right after its own closing write
   loses its holder span, so its exported children show a missing parent. Nothing can synthesize it: the row is
   closed and the process that would emit it is dead. Every chaos run with the stack up measures this, and each
   orphan must be explained by a kill of that worker within 3 s of its close, or the run fails. Measured: 0 in the
-  canonical run, and 30 on 2 jobs in an earlier attempt of the same seed, each explained by a kill 0.16 s and 0.06 s
-  after the worker's own `success` write.
+  proof run, and 30 on 2 jobs in an earlier 100-job run, each explained by a kill 0.16 s and 0.06 s after the
+  worker's own `success` write.
+- **The same window, on the worker that recovers.** A recovery emits the dead worker's holder span itself, right
+  after its transaction, so a recovering worker killed inside its own export window loses that span too. The rule
+  never explains an orphan under a `crashed` row, so such a run fails. It happened once: in a 300-job run the
+  recovering worker was killed 751 ms after its recovery write, leaving 13 orphan spans on one job, while the ledger
+  read 300/300 ok ([the account](../evidence/proof/observability/README.md#earlier-attempts)). Whether the rule
+  should explain this case, by the recovering worker's kill, is open.
 - **Grafana is anonymous and read-only, for local use only.** No login and no admin user, on 127.0.0.1. Never publish
   this configuration on a network.
 - **Jaeger keeps traces in memory**, so a stop loses them. Prometheus keeps its data in an anonymous volume that

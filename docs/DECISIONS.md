@@ -3898,3 +3898,166 @@ visibility, and narrowing it costs nothing at run time and makes each module's r
 value that depends on how fast a process starts.
 
 **Date.** 2026-12-14
+
+## D87: Discovery masks the credentials it is given, from its first screenshot
+
+(Step 17; `docs/history/plans/step-17.md` section 1; the reviewer's answer 2 on Step 16.)
+
+**Decision.**
+- Discovery's login becomes `DiscoveryOptions.credentials` (`{ username, password }`), defaulting to the mock bank's
+  `operator` / `operator`, which its system prompt hard-coded before. The prompt is built from it.
+- Both values go to `WebSurface.launch({ maskValues })`, so every screenshot discovery takes is masked by D81's code:
+  the same per-element masks, the same fail-closed solid image. The surface is launched with them, so the first
+  screenshot is masked too. Nothing new in `WebSurface`.
+- The masked screenshot is also the image sent to the model. The model already holds the values (its prompt), so it
+  loses nothing it needs; the accessibility snapshot and visible text it is sent are unchanged.
+- Discovery's final evidence entry records `screenshotFullMasks` when any screenshot fell back to the solid image, like
+  replay's `result` entry.
+- `DiscoveryOptions.client`, optional, replaces the Anthropic client, so a test scripts the model's turns with no API
+  key. The CLI passes neither option.
+- Tests: `src/agent/discoverMask.test.ts`. Mutant 19 drops `maskValues` from discovery's launch; the test catches it.
+
+**Alternatives considered.**
+- **Masking only the password:** the username is a credential too, and the home page prints it ("Signed in as …").
+- **Masking only what the model marks `redact: true`:** the marks come after the first screenshots, and from the
+  model; the values given up front are known before any page loads.
+- **Keeping the credentials hard-coded in the prompt and masking the same literals:** two copies of one secret that
+  can drift apart.
+
+**Why.** The reviewer's answer: discovery is given the credentials up front, so it can mask them from the start, and it
+must fail closed the same way replay does.
+
+**Date.** 2026-12-14
+
+## D88: The crash-matrix script enforces the screenshot rule
+
+(Step 17; `docs/history/plans/step-17.md` section 2; the reviewer's answer 5 on Step 16.)
+
+**Decision.**
+- Committed crash-matrix evidence keeps the PNGs of every failing scenario plus one canonical passing scenario's,
+  `after-submit` (12c's choice: the crash-after-Submit path), or the first passing scenario in run order when the run
+  did not include it or it failed. Every `run.jsonl`, log and JSON file is kept.
+- `scripts/crash-matrix.ts` applies it at the end of every run (`scripts/lib/screenshotRule.ts`) and writes
+  `screenshots-pruned.txt`. `--keep-all-screenshots` keeps everything for a debugging run, and the file says so.
+- `npm run crash-matrix:prune -- <dir>` applies the same code to a run already on disk, reading the verdicts from its
+  `matrix.md`. It pruned `evidence/step-16/crash-matrix/` (now `evidence/proof/crash-matrix-5s-2s/`): 594 PNGs to 20.
+
+**Alternatives considered.**
+- **Pruning by hand after each run (12c to 16):** Step 16 forgot. A rule a person must remember is the one that slips.
+- **A CI check over committed evidence:** it would flag older matrices committed before the rule (Step 14's still
+  holds 594, an open question), and it catches the slip after the commit, not before.
+- **Not copying screenshots at all:** a failing scenario's screenshots are what a reader needs.
+
+**Why.** The rule existed but was applied by hand; the script now cannot forget it.
+
+**Date.** 2026-12-14
+
+## D89: knip is a pinned devDependency, run by `npm run deadcode`; not a CI gate
+
+(Step 17; `docs/history/plans/step-17.md` section 3; the reviewer's answer 4 on Step 16.)
+
+**Decision.**
+- `knip@6.52.0`, exact, installed with `--before=2026-12-07` (D61's 7-day cooling-off; published 2026-12-05; the
+  version Step 16's audit ran). The lockfile adds knip and its own dependencies, all dev, and moves one existing dev
+  transitive, `tinyexec` 1.3.0 → 1.5.1 (`evidence/history/step-17/knip/lockdiff.txt`). `npm audit`: 0.
+- `npm run deadcode` = `knip --config knip.json`. It lists the 15 exports and 32 types D84 kept, and so exits 1; a
+  reader compares the list with D84's. It is a periodic audit, run by hand.
+
+**Alternatives considered.**
+- **A CI gate:** knip exits 1 on the kept findings, so a gate needs an ignore list kept in step with D84, and a false
+  positive would block an unrelated change. The reviewer chose an audit.
+- **`npx knip@<version>` each time (Step 16):** resolves knip's own dependencies fresh on every run, outside the
+  lockfile and the cooling-off.
+
+**Why.** The reviewer's answer: pinned and repeatable, but not a gate.
+
+**Date.** 2026-12-14
+
+## D90: The repo tidy: evidence/proof/, evidence/history/, docs/history/, by a script, moves only
+
+(Step 17; `docs/history/plans/step-17.md` section 4; planned in D85.)
+
+**Decision.**
+- **`evidence/proof/`** holds only what the README and `docs/FLEET_DESIGN.md` cite, renamed without step or day
+  names (`chaos-20-seeds/`, `crash-matrix-5s-2s/`, `breaker/demo-hard/`, …), plus this step's new runs
+  (`observability/`, `mutation-check/`, `clean-clone-check/`). `evidence/README.md` is a new, short index of it.
+- **`evidence/history/`** holds every other top-level entry, names unchanged, the old index as its `README.md`.
+- **`docs/history/`** holds `plans/` and `REPO_NOTES.md`. `DECISIONS.md` stays in `docs/`.
+- **`scripts/tidy.ts`**, committed, did it: `git mv` only (58 moves, 11,225 files; nothing deleted), then every
+  relative link in every tracked `.md` file resolved from its file's old place, mapped, and written relative to its new
+  place (71 links in 8 files), and `docs/history/MOVES.md`, the whole table.
+- **`check:links`** reads `README.md`, `REPORT.md`, everything under `docs/` (the history included) and the evidence
+  indexes. On the public docs (`README.md`, `REPORT.md`, `docs/FLEET_DESIGN.md`, `docs/OPERATING.md`,
+  `docs/CAPABILITIES.md`) it also fails a linked path with a step or day name in it.
+- **Not rewritten:** paths written as code (`evidence/step-14/…` in backticks, as in this file) and the ~135 code
+  comments citing `docs/plans/…` or `docs/REPO_NOTES.md` (107 files, many in the fleet core, where even a comment
+  change carries the full proof). `MOVES.md` maps each; an open question asks whether to rewrite them.
+- **What else followed:** two tests that read committed evidence by path; four scripts whose default output was a step
+  folder; the chaos tally's pointer text; `CLAUDE.md`. And a latent bug the staged tidy exposed: the evidence commit
+  stamp's `git status` overflowed its 1 MiB buffer on 11,230 staged renames and stamped a dirty tree "unknown"; it
+  now has 256 MiB.
+
+**Alternatives considered.**
+- **Moving by hand and fixing links by hand:** 11,225 files and 71 links; a script is repeatable and reviewable.
+- **One `git mv` per file:** the same history, a far longer table; `git mv` of a folder records each file's rename.
+- **Rewriting links in the evidence's own text files too (`check.txt`, logs):** those are records of a run, and
+  their paths are the paths of their time.
+
+**Why.** A reader opening `evidence/` sees the few runs behind the README's numbers first, and every link still
+resolves, checked.
+
+**Date.** 2026-12-14
+
+**Amendment (2026-12-14): the evidence credential gate reads what a branch wrote, not what it moved.** Its git mode
+listed every evidence file added, copied, modified or renamed since main, so the tidy's renames brought in the 37
+`worker-inspect.json` files committed before D67 with the public `.env.example` fakes (kept as recorded), and the
+gate failed on files nobody wrote. A pure rename (R100) is now skipped; a rename with a change is still read
+(`writtenEvidenceFromNameStatus`, tested). Alternatives: rewriting those 37 files breaks "past evidence stays as
+recorded"; an allowlist of paths would need updating on every move.
+
+## D91: The proof pictures: the trace shows A's intent (and its Submit when it survives); the dashboard is taken later in the run
+
+(Step 17; `docs/history/plans/step-17.md` section 5; 13c reviewer decisions 6 and 10.)
+
+**Decision.**
+- **The trace picker** (`scripts/lib/proofPick.ts`) ranks first the jobs whose trace still holds both worker A's
+  `commit.intent` and its Submit `capability.step`, then those holding the intent, then the Submit. The proof script
+  **requires the intent** (else: rerun with a new drawn seed; `--accept-partial-trace` waives it) and **prefers** the
+  Submit; `pick.json` records what was required, what was preferred, and what the pick showed.
+- **The dashboard** is taken while the chaos run is still going, once it has shown at least 4 kills, 3 recovered
+  crashes and 1 verify decision (`--dashboard-min-kills`, `--dashboard-min-recoveries`, `--dashboard-min-verify`), not
+  at the first kill. Kills are counted from the chaos child's own `kill` event lines. Recovered crashes are
+  `rote_worker_crashes_total` (counted by the worker that recovered the job: the "Crash budget in use" panel); verify
+  decisions are `rote_recoveries_total` (already_done / resubmitted / escalated: the "Recoveries" panel). Each counter
+  is read as the larger of its `increase()` and `max_over_time()` lower bounds: a restarted worker's series first
+  appears already at 1, which `increase()` cannot see, and a killed worker's series resets, which `max_over_time()`
+  cannot see.
+- **`--jobs` and `--duration`** are passed through to the chaos run (defaults unchanged: 100 and 150 s). The proof
+  run used 300 transfers over 450 s.
+- **The run** is on the committed final code, so its stamp is clean, straight into `evidence/proof/observability/`.
+
+**Alternatives considered.**
+- **Requiring the full story (intent and Submit):** what the plan first did. The Submit's span ends only when the
+  confirmation page shows; step-12 (median 139 ms) and the completion follow inside the 500 ms export delay, so a
+  kill late enough for the Submit to have been exported is almost always after the job completed. 0 of the first 4
+  qualifying traces showed it. The request was that the picker *prefer* it.
+- **Requiring the full story in `rowCandidates`:** it is a property of what Jaeger received, not of the rows; the
+  ranking is where it belongs, and the script decides how strict to be.
+- **Recoveries from `rote_recoveries_total` alone:** it counts verify decisions only, a few per run (3 in attempt 2,
+  of which Prometheus saw 2): the trigger never fired.
+- **Re-drawing seeds at 100 jobs:** a trace candidate needs a kill between a job's commit intent and its completion,
+  a second or two per job; a 150 s run holds one or two. Attempts 5 to 9 had none that qualified.
+- **The dashboard after the run:** the time range would show every kill, but the picture would no longer be "during"
+  a run, and workers alive would read 4.
+
+**Why.** 13c's trace lacked A's Submit (the kill took that export batch), and its dashboard was taken at the first
+kill. The README's two pictures should show the fleet's central story as it happened. Twelve attempts, each kept in
+`evidence/history/step-17/`, taught the thresholds and the run length; the twelfth (seed 1174209424, 300 transfers,
+42 kills, 300/300 ok) picked a job whose trace shows both the intent and the Submit, among 6 that qualified.
+
+**Finding, for the reviewer.** Attempt 10 failed its chaos run on 13 unexplained orphan spans while the ledger read
+300/300 ok: the worker that recovered a job was killed 751 ms after its recovery write, so the holder span it had
+just emitted for the dead worker was lost too. D71's rule never explains an orphan under a `crashed` row. Unchanged
+here; whether to explain it by the recovering worker's kill is an open question (FLEET_DESIGN.md, "Limits").
+
+**Date.** 2026-12-14

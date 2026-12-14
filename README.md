@@ -12,6 +12,11 @@ it runs unattended. A fleet of workers then replays that artifact deterministica
 time. Irreversible actions, such as a money transfer, run crash-safely: a worker can die at any moment, and before
 anything is retried the fleet reads the bank's own history to learn whether the transfer already happened.
 
+**Resume summary:** Built rote, a crash-safe automation fleet for bank back-office web apps with no API (TypeScript,
+Playwright, Postgres, Docker, OpenTelemetry): an LLM records each task once and workers replay it with no model calls;
+across [10,000 chaos-tested transfers with 1,582 worker kills](evidence/proof/chaos-20-seeds/tally.md) it made 0
+duplicate and 0 lost transfers, and its tests catch [19/19 planted bugs](evidence/proof/mutation-check/report.md).
+
 ## Results
 
 Every number is read from a committed, script-written run. Correctness is judged only by the mock bank's own ledger.
@@ -19,8 +24,8 @@ Every number is read from a committed, script-written run. Correctness is judged
 | What was tested | Result | Evidence |
 | --- | --- | --- |
 | Chaos: 20 seeded runs × 500 transfers on 4 workers, a worker killed every 5–15 s, plus one 45 s freeze per run | 10,000 transfers, 1,582 kills: **0 duplicate transfers, 0 lost jobs**. 1 job went to a person by design (it hit the 5-death crash cap); the ledger shows no money moved for it | [tally](evidence/proof/chaos-20-seeds/tally.md), [write-up](evidence/proof/chaos-20-seeds/README.md), [independent recount](evidence/proof/chaos-20-seeds-recount/recount.txt) |
-| Crash-point matrix: a worker killed at each of 16 points in a transfer, plus 7 two-fault recovery scenarios | **23/23**, exactly 1 ledger row each, at production timing (30 s lease, 10 s heartbeat) and at 5 s / 2 s | [production timing](evidence/proof/crash-matrix-30s-10s/README.md), [current code](evidence/proof/crash-matrix-5s-2s/matrix.md) |
-| Mutation check: known bugs planted one at a time, including a screenshot taken without its credential mask | **18/18** caught by the tests | [report](evidence/history/step-16/mutation-check/report.md) |
+| Crash-point matrix: a worker killed at each of 16 points in a transfer, plus 7 two-fault recovery scenarios | **23/23**, exactly 1 ledger row each, at production timing (30 s lease, 10 s heartbeat) and at 5 s / 2 s | [production timing](evidence/proof/crash-matrix-30s-10s/README.md), [the shipped code](evidence/proof/crash-matrix-5s-2s/matrix.md) |
+| Mutation check: known bugs planted one at a time, including screenshots taken without their credential mask (in replay and in discovery) | **19/19** caught by the tests | [report](evidence/proof/mutation-check/report.md) |
 | Circuit breaker: one bank's Transfer button renamed for 74 s, 4 workers, 200 transfers over three banks | A broken locator stopped after **6 failed attempts and 0 failed jobs**, against **75 failed attempts and 16 failed jobs** without the breaker. The other banks kept running; 0 duplicates, 0 lost in both | [with the breaker](evidence/proof/breaker/demo-hard/check.txt), [without](evidence/proof/breaker/demo-hard-no-breaker/check.txt) |
 | A fresh clone, running the Quickstart below verbatim (at commit `d6c3cc8`) | PASS: every command exit 0; the chaos run 100/100 ok, 0 duplicates, 0 lost; Grafana and Jaeger up | [log](evidence/history/clean-clone-check/2026-12-10-quickstart/README.md) |
 | Telemetry does not change outcomes | Jaeger and Prometheus stopped mid-run: 100/100 ok, 0 duplicates. Crash matrix with every export failing: 23/23 | [chaos](evidence/proof/telemetry-failure/chaos-telemetry-stopped-seed-2079684057/check.txt), [matrix](evidence/proof/telemetry-failure/crash-matrix-telemetry-dead/matrix.md) |
@@ -87,20 +92,21 @@ stateDiagram-v2
 
 ## What it looks like
 
-![Grafana "rote fleet" dashboard during chaos run seed 2079684057: workers alive dips below 4 as workers are killed and restarted, and recoveries by result and kind rise.](evidence/history/step-13c/observability-proof-seed-2079684057/dashboard-during-chaos.png)
+![Grafana "rote fleet" dashboard during chaos run seed 1174209424, taken after 7 kills, at least 4 recovered crashes and 1 verify decision(s): workers alive dips below 4 at each kill and restart, and the crash budget and recoveries panels rise.](evidence/proof/observability/dashboard-during-chaos.png)
 
-The Grafana dashboard during a chaos run: workers alive dips as workers are killed, and a recovery is counted.
+The Grafana dashboard during a chaos run, after 7 kills: workers alive dips at each kill and restart, the crash
+budget rises, and a recovery is counted. The must-be-zero counters read 0.
 
-![Jaeger trace of one job from chaos run seed 2079684057: worker A was killed after Submit (its attempt recovered and synthesized), worker B's verify found the transfer already done, and the job completed without resubmitting.](evidence/history/step-13c/observability-proof-seed-2079684057/trace-recovered-job.png)
+![Jaeger trace of one job from chaos run seed 1174209424: worker A wrote its commit intent and clicked Submit, then was killed (its attempt recovered and synthesized); worker B's verify found the transfer already done in the bank's history, and the job completed without resubmitting.](evidence/proof/observability/trace-recovered-job.png)
 
-One job's trace: worker A was killed after Submit; worker B found the transfer in the bank's history and finished
-the job without paying again. Both pictures are made by a script from the run's own data
-([how](evidence/history/step-13c/README.md)).
+One job's trace: worker A wrote its commit intent, clicked Submit and was killed; worker B found the transfer in the
+bank's history and finished the job without paying again. Both pictures are made by a script from the run's own
+data, a run of 300 transfers and 42 kills with 0 duplicates ([how](evidence/proof/observability/README.md)).
 
 ## Quickstart
 
-Prerequisites: Node 22+ and Docker with Compose. The whole stack of 10 containers peaked at 1,504 MiB in a
-[measured run](evidence/history/step-13c/README.md).
+Prerequisites: Node 22+ and Docker with Compose. The whole stack of 10 containers peaked at 1,552 MiB in a
+[measured run](evidence/proof/observability/README.md).
 
 ```
 git clone https://github.com/bhuvanb3110/rote.git
@@ -152,7 +158,7 @@ The chaos run takes a few minutes and ends with `RESULT: PASS` or `RESULT: FAIL`
 | [artifacts/](artifacts/) | The approved capability artifacts |
 | [scripts/](scripts/) | Chaos, the crash matrix, the mutation check, the proof scripts |
 | [observability/](observability/) | Jaeger, Prometheus and Grafana configuration, the dashboard |
-| [evidence/](evidence/history/README.md) | Every committed run behind every number |
+| [evidence/](evidence/README.md) | `proof/`: the runs behind every number here; `history/`: every other run of the build |
 
 ## Further reading
 
@@ -160,6 +166,7 @@ The chaos run takes a few minutes and ends with `RESULT: PASS` or `RESULT: FAIL`
 - [docs/OPERATING.md](docs/OPERATING.md): setup, tests, CI, chaos, the crash matrix, operating commands, observability.
 - [docs/CAPABILITIES.md](docs/CAPABILITIES.md): discovery, the capability artifact, the catalog API and approval.
 - [docs/DECISIONS.md](docs/DECISIONS.md): every design decision, with the alternatives considered.
-- [evidence/README.md](evidence/history/README.md): the index of every saved run.
+- [evidence/README.md](evidence/README.md): the index of the proof runs, and of the build's other runs.
+- [docs/history/](docs/history/MOVES.md): the build's plans and notes, in order, and where each file moved.
 - [REPORT.md](REPORT.md): the replay engine's report: artifact schema, determinism, tenants, escalation, safety, and
   the design for desktop apps.

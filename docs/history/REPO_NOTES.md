@@ -59,8 +59,10 @@ Recorded as found; each names its planned fix or the step that owns it.
    every value of the capability's `redact: true` inputs out of every screenshot (Playwright's `mask`, magenta
    `#FF00FF`), fail closed: if the mask cannot be shown to cover the value, the screenshot is a solid magenta image of
    the viewport. Not covered, each a solid image or a known gap: text in a `<canvas>`, CSS `::before`/`::after`
-   content, closed shadow roots (gaps); an ancestor that clips the value's overflow (solid image). Discovery's
-   screenshots are not masked (no capability yet, so no redacted inputs): an open question in Step 16.
+   content, closed shadow roots (gaps); an ancestor that clips the value's overflow (solid image). ~~Discovery's
+   screenshots are not masked (no capability yet, so no redacted inputs): an open question in Step 16.~~ **Discovery
+   too since Step 17 (D87):** it masks the login it is given (`DiscoveryOptions.credentials`) from its first
+   screenshot, and the model is sent the masked image.
 2. **The artifact input schema has no non-empty / min-length constraint.** `TypedParamSchema` is
    `{name, type, required, description, redact}`, and `inputsToZodSchema` maps `string` to a plain
    `z.string()`. So `""` passes validation and reaches the browser. Measured (Step 4): an empty
@@ -102,6 +104,35 @@ Recorded as found; each names its planned fix or the step that owns it.
    interval. ~~The Day-3 load test measures whether it matters.~~ **Measured in Step 15 (D80):** it does not, at
    up to 8 workers. A worker's gap between jobs is 9–28 ms at p50, about 0.5 % of a job. (This was with the cap at
    8, not the default 2; the gap is the poll plus the dequeue either way.)
+
+## Fleet Step 17: final polish, the repo tidy (2026-12-14)
+
+Branch `feat/day4-17-polish`. The plan: `docs/history/plans/step-17.md`. D87–D91; mutant 19. Next free: D92, mutant 20.
+- **The layout moved (D90).** `evidence/proof/` holds only what README.md and docs/FLEET_DESIGN.md cite;
+  `evidence/history/` everything else under its old name; `docs/history/` the plans and this file. A path written
+  before the tidy (in a code comment, a commit message, a log) is in `docs/history/MOVES.md`. `npm run tidy` was a
+  one-off: it refuses to run again (every source is gone). New runs: a step's evidence goes in
+  `evidence/history/step-NN/`; a run the README cites goes in `evidence/proof/<name>/`, named without step or day.
+- **`check:links` reads more** (README, REPORT, all of `docs/` including the history, the evidence indexes) and fails a
+  public doc (README, REPORT, FLEET_DESIGN, OPERATING, CAPABILITIES) that links a path with a step or day name in it.
+- **The crash matrix prunes its own screenshots** (D88): failing scenarios plus `after-submit`. Use
+  `--keep-all-screenshots` for a debugging run, never for committed evidence. `npm run crash-matrix:prune -- <dir>`
+  for an older run. Step 14's matrix (`evidence/history/step-14/crash-matrix/`) still holds 594: an open question.
+- **Discovery masks its credentials** (D87); a test drives it with a scripted model (`DiscoveryOptions.client`), so
+  discovery is now tested without an API key.
+- **`npm run deadcode`** (knip 6.52.0, D89) exits 1 on purpose: it lists the 15 exports and 32 types D84 keeps.
+  Compare, don't "fix".
+- **The commit stamp** (`scripts/lib/git.ts`) read a huge staged change as "unknown"; it reads it as `+dirty` now.
+- **The proof pictures** (D91): `observability-proof` requires a job whose trace shows A's `commit.intent` and
+  prefers one that also shows its Submit (rare: see D91); it takes the dashboard after 4 kills, 3 recovered crashes
+  (`rote_worker_crashes_total`) and 1 verify decision (`rote_recoveries_total`, which counts verify decisions only).
+  Run it with `--jobs 300 --duration 450s`: at 100 jobs a run seldom has a qualifying job. It took 12 attempts, all
+  in `evidence/history/step-17/`.
+- **The credential gate skips pure renames** (`check:evidence-creds`, git mode): the tidy moved 37 pre-D67
+  `worker-inspect.json` files holding the public fakes, and the gate had read every rename as new evidence. A
+  rename with a content change is still read.
+- **An open finding** (D91, FLEET_DESIGN "Limits"): a recovering worker killed inside its own export window loses the
+  holder span it just synthesized, and D71's orphan rule fails the run (attempt 10: 13 orphans, ledger 300/300 ok).
 
 ## Fleet Step 16: hardening (2026-12-13/14)
 

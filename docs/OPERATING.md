@@ -232,26 +232,27 @@ npm run load-test -- --out <dir>                      # throughput at 1, 2, 4, 6
 | Prometheus | <http://127.0.0.1:9090> | The raw series and the `rote_workers_alive` recording rule; every worker and the API scraped every 5 s |
 
 - To watch chaos happen: `npm run chaos -- --observability --keep-up`.
-- To regenerate the README's two screenshots: `npm run observability-proof -- --seed 2079684057` (about 6 minutes). A run
-  may produce no job that qualifies for the trace picture; then rerun it.
+- To regenerate the README's two screenshots: `npm run observability-proof -- --seed 1174209424 --jobs 300 --duration 450s`
+  (about 10 minutes). A run may produce no job that qualifies for the trace picture; then rerun it with a new seed
+  (leave `--seed` out).
 - For a clean dashboard, remove Prometheus's data first: `docker compose rm --stop --force --volumes prometheus`.
 - Stop everything after: `docker compose stop worker api bank jaeger prometheus grafana`.
 
 ## Memory
 
-The builder's laptop has 8 GB, and Docker's VM 3,920 MiB. In the [canonical observability run](../evidence/history/step-13c/README.md)
-`docker stats` was sampled every 5 s over all 10 containers; the whole stack peaked at **1,504 MiB**, and nothing was
-killed for memory.
+The builder's laptop has 8 GB, and Docker's VM 3,920 MiB. In the [observability proof run](../evidence/proof/observability/README.md)
+(300 transfers, 42 kills) `docker stats` was sampled every 5 s over all 10 containers; the whole stack peaked at
+**1,552 MiB**, and nothing was killed for memory.
 
 | Container | Limit | Peak |
 | --- | --- | --- |
-| 4 workers | 700m each | 211–230 MiB each |
-| Grafana | 512m | 406 MiB |
-| API | none | 150 MiB |
-| Postgres | none | 72 MiB |
-| Prometheus | 256m | 52 MiB |
-| bank | none | 43 MiB |
-| Jaeger | 200m | 24 MiB |
+| 4 workers | 700m each | 217–236 MiB each |
+| Grafana | 512m | 412 MiB |
+| API | none | 188 MiB |
+| Postgres | none | 140 MiB |
+| bank | none | 58 MiB |
+| Prometheus | 256m | 49 MiB |
+| Jaeger | 200m | 31 MiB |
 
 The limits add up to 3,768 MiB with 4 workers, inside the VM, and a config test checks the sum.
 
