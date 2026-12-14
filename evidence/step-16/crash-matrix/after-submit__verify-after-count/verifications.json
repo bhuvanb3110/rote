@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "job_id": "c8f9d609-4171-44a7-92bc-7efee7331362",
+    "fencing_token": 2,
+    "worker_id": "fault-verify-after-count",
+    "reason": "lease_expired_in_committing",
+    "prior_status": null,
+    "started_at": "2026-12-14T06:20:06.511Z",
+    "ended_at": "2026-12-14T06:20:11.803Z",
+    "lookups": null,
+    "decision": "crashed",
+    "error": "lease expired in verifying; recovered by clean-after-submit>verify-after-count (T6.5 verify)"
+  },
+  {
+    "id": 2,
+    "job_id": "c8f9d609-4171-44a7-92bc-7efee7331362",
+    "fencing_token": 3,
+    "worker_id": "clean-after-submit>verify-after-count",
+    "reason": "lease_expired_in_verifying",
+    "prior_status": null,
+    "started_at": "2026-12-14T06:20:11.803Z",
+    "ended_at": "2026-12-14T06:20:12.971Z",
+    "lookups": [
+      1
+    ],
+    "decision": "already_done",
+    "error": null
+  }
+]
