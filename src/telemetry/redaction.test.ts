@@ -36,8 +36,10 @@ describe("span attributes: the allowlist", () => {
     ).toEqual({ step_index: 2, step_id: "step-02", irreversible: true });
   });
 
-  it("a caller cannot set the instance's own `replica` attribute (D83): it is on no span's allowlist", () => {
+  it("a caller cannot set the instance's own `replica` / `emitted_by_replica` attributes (D83 and its amendment): they are on no span's allowlist", () => {
     expect(allowedAttributes("job.attempt", { replica: "spoofed", attempt: 1 })).toEqual({ attempt: 1 });
+    expect(allowedAttributes("job.attempt.recovered", { emitted_by_replica: "spoofed", replica: "spoofed", attempt: 1 })).toEqual({ attempt: 1 });
+    expect(PROCESS_SPAN_ATTRIBUTES).toEqual(["replica", "emitted_by_replica"]);
     for (const name of Object.keys(SPAN_ATTRIBUTES) as Array<keyof typeof SPAN_ATTRIBUTES>) {
       for (const key of PROCESS_SPAN_ATTRIBUTES) expect(SPAN_ATTRIBUTES[name] as readonly string[], name).not.toContain(key);
     }

@@ -152,8 +152,10 @@ export type SpanName = keyof typeof SPAN_ATTRIBUTES;
  * caller (allowedAttributes drops them like any other unlisted key). `replica`: the emitting process's replica, the
  * container's hostname (13c reviewer decision 7, D83), so a reader can tell "another process on the same replica"
  * (same replica, another service.instance.id) from "another replica". Set by the worker only.
+ * On a synthesized span (StartSpanOptions.synthesizedFor, Step 17b), `replica` is the DEAD worker's replica, the one the
+ * span describes, and `emitted_by_replica` the recovering process's own.
  */
-export const PROCESS_SPAN_ATTRIBUTES = ["replica"] as const;
+export const PROCESS_SPAN_ATTRIBUTES = ["replica", "emitted_by_replica"] as const;
 
 /** Span events (step-13.md section 4): names only, never attributes. */
 export const SPAN_EVENTS = ["lease.lost", "illegal_transition", "screenshot.retry", "breaker.probe", "breaker.opened", "breaker.closed"] as const;

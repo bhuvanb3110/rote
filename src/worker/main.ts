@@ -98,6 +98,7 @@ async function main(): Promise<void> {
   const faultPoint = parseFaultConfig(process.env);
   const fault = createFaultInjector(faultPoint, { stallMs: parseStallMs(process.env, faultPoint) });
   const playwrightVersion = checkPlaywrightVersion(process.env.PLAYWRIGHT_VERSION);
+  // The shape <hostname>-<pid>-<4 hex> is read back by telemetryEvents.ts replicaOfWorkerId (a synthesized span's replica).
   const workerId = process.env.ROTE_WORKER_ID || `${os.hostname()}-${process.pid}-${randomBytes(2).toString("hex")}`;
   const leaseSeconds = intEnv("ROTE_LEASE_SECONDS", DEFAULT_LEASE_SECONDS);
   const heartbeatSeconds = intEnv("ROTE_HEARTBEAT_SECONDS", DEFAULT_HEARTBEAT_SECONDS);

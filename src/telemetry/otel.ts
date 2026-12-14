@@ -81,8 +81,9 @@ export interface OtelTelemetryConfig {
   /** service.instance.id: the worker id. */
   instanceId?: string;
   /**
-   * The `replica` attribute on every span (names.ts PROCESS_SPAN_ATTRIBUTES, D83): the container's hostname. Ignored
-   * unless it is a plain identifier (ATTRIBUTE_STRING_RE), like any attribute value.
+   * The `replica` attribute on every span (names.ts PROCESS_SPAN_ATTRIBUTES, D83): the container's hostname; on a
+   * synthesized span it is `emitted_by_replica` instead (StartSpanOptions.synthesizedFor). Ignored unless it is a plain
+   * identifier (ATTRIBUTE_STRING_RE), like any attribute value.
    */
   replica?: string;
   traces: TraceSinkConfig | null;
@@ -405,6 +406,20 @@ export class OtelTelemetry implements Telemetry {
     });
   }
 
+  /**
+   * The process attributes for one span: `{ replica }` (this process's), or, on a synthesized span, the dead worker's
+   * replica as `replica` (omitted when unknown or not an identifier) and this process's as `emitted_by_replica`.
+   */
+  private processAttributesFor(synthesizedFor: StartSpanOptions["synthesizedFor"]): Attributes {
+    if (!synthesizedFor) return this.processAttributes;
+    const dead = synthesizedFor.replica;
+    const own = this.processAttributes.replica;
+    return {
+      ...(typeof dead === "string" && ATTRIBUTE_STRING_RE.test(dead) ? { replica: dead } : {}),
+      ...(own === undefined ? {} : { emitted_by_replica: own }),
+    };
+  }
+
   startSpan(name: SpanName, options: StartSpanOptions): TelemetrySpan {
     let span: ReturnType<NonNullable<OtelTelemetry["tracer"]>["startSpan"]> | null = null;
     this.guarded(() => {
@@ -420,7 +435,7 @@ export class OtelTelemetry implements Telemetry {
       }
       this.ids.next = { traceId: traceOk && options.root ? options.traceId : undefined, spanId: isSpanId(options.spanId) ? options.spanId : undefined };
       try {
-        const attributes = { ...allowedAttributes(name, options.attributes), ...this.processAttributes };
+        const attributes = { ...allowedAttributes(name, options.attributes), ...this.processAttributesFor(options.synthesizedFor) };
         span = this.tracer.startSpan(name, { attributes, startTime: options.startTime, root: options.root === true }, parent);
       } finally {
         this.ids.next = null;

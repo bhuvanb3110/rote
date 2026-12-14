@@ -322,6 +322,30 @@ describe("spans", () => {
     }
   });
 
+  it("a synthesized span (synthesizedFor): `replica` is the dead worker's, the process's own is `emitted_by_replica`; an unknown one is omitted, never guessed", async () => {
+    const t = new OtelTelemetry({ serviceName: "rote-worker", instanceId: "w-1", replica: "fb4e3c8f3192", traces: { kind: "memory" }, metrics: false });
+    t.startSpan("job.attempt.recovered", { traceId: TRACE, rootSpanId: ROOT, attributes: { attempt: 1 }, synthesizedFor: { replica: "766e328ebc03" } }).end();
+    t.startSpan("job.attempt.recovered", { traceId: TRACE, rootSpanId: ROOT, attributes: { attempt: 2 }, synthesizedFor: { replica: null } }).end();
+    t.startSpan("job.attempt.recovered", { traceId: TRACE, rootSpanId: ROOT, attributes: { attempt: 3 }, synthesizedFor: { replica: "has spaces" } }).end();
+    // A caller can set neither through `attributes`.
+    t.startSpan("job.recover", { traceId: TRACE, rootSpanId: ROOT, attributes: { crashes: 1, replica: "spoofed", emitted_by_replica: "spoofed" } }).end();
+    await t.flush(1000);
+    expect(t.finishedSpans().map((s) => s.attributes)).toEqual([
+      { attempt: 1, replica: "766e328ebc03", emitted_by_replica: "fb4e3c8f3192" },
+      { attempt: 2, emitted_by_replica: "fb4e3c8f3192" },
+      { attempt: 3, emitted_by_replica: "fb4e3c8f3192" },
+      { crashes: 1, replica: "fb4e3c8f3192" },
+    ]);
+    await t.shutdown(100);
+
+    // A process with no replica configured (the API, a test): the dead worker's replica only.
+    const u = new OtelTelemetry({ serviceName: "rote-worker", traces: { kind: "memory" }, metrics: false });
+    u.startSpan("job.attempt.recovered", { traceId: TRACE, rootSpanId: ROOT, attributes: { attempt: 1 }, synthesizedFor: { replica: "766e328ebc03" } }).end();
+    await u.flush(1000);
+    expect(u.finishedSpans()[0]!.attributes).toEqual({ attempt: 1, replica: "766e328ebc03" });
+    await u.shutdown(100);
+  });
+
   it("the worker's settings carry the replica to the telemetry it creates", () => {
     const { settings } = telemetrySettingsFromEnv({ OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4318" }, { serviceName: "rote-worker", instanceId: "w-1", replica: "a1b2c3d4e5f6" });
     expect(settings.replica).toBe("a1b2c3d4e5f6");
