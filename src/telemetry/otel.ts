@@ -1,4 +1,4 @@
-// The OpenTelemetry implementation of Telemetry (step-13.md section 2; docs/plans/step-13a.md section 3). THE ONLY
+// The OpenTelemetry implementation of Telemetry (step-13.md section 2; docs/history/plans/step-13a.md section 3). THE ONLY
 // FILE THAT IMPORTS @opentelemetry/* (rule 1). Wired by hand: no sdk-node, no auto-instrumentation, no global
 // registration (no global tracer/meter provider, no context manager, no diag logger), so nothing outside this
 // object is patched or changed (rule 7).

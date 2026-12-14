@@ -1,4 +1,4 @@
-// Chaos scenario families and what each must end in (step-10 reviewer decision 7; docs/plans/step-10.md
+// Chaos scenario families and what each must end in (step-10 reviewer decision 7; docs/history/plans/step-10.md
 // sections 4-5; D56). A family states its expected outcomes EXPLICITLY, and the judge checks exactly those:
 // a job that ends anywhere else fails the run, whatever the oracle says.
 //
@@ -33,7 +33,7 @@
 //
 // The zombie WINDOW itself (a frozen worker clicking after another verified [0, 0]) is not a chaos family:
 // a pause cannot be aimed between the intent and the click. It is `verify-scenarios --family zombie`
-// (evidence/zombie-window-limit/, D52), whose judge states its one expected duplicate and its detection.
+// (evidence/proof/zombie-window-limit/, D52), whose judge states its one expected duplicate and its detection.
 
 import type { CrashLimitVerdict } from "./attribution.js";
 

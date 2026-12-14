@@ -1,4 +1,4 @@
-// T2: the heartbeat (docs/plans/step-08.md section 2; reviewer decision 2: it never revives an expired
+// T2: the heartbeat (docs/history/plans/step-08.md section 2; reviewer decision 2: it never revives an expired
 // lease). While a worker holds a job, in any active state, every `intervalMs` it runs ONE autocommit
 // statement that extends the lease on the database clock (D22), only if the token and owner still
 // match AND the lease has not already expired:

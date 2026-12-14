@@ -1,4 +1,4 @@
-// The worker's poll loop (docs/plans/step-06.md sections 1 and 6; Day 2: docs/plans/step-08.md):
+// The worker's poll loop (docs/history/plans/step-06.md sections 1 and 6; Day 2: docs/history/plans/step-08.md):
 //
 //   while not stopping:
 //     claim = beforeDequeue()         # seam 4: expired-lease recovery (T6) runs HERE, then R1 (a due reconcile)

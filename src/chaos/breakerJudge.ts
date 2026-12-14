@@ -1,4 +1,4 @@
-// The breaker demo's judge (docs/plans/step-14.md section 7; D74, D75; scripts/breaker-demo.ts). Pure: it reads the
+// The breaker demo's judge (docs/history/plans/step-14.md section 7; D74, D75; scripts/breaker-demo.ts). Pure: it reads the
 // run's rows (jobs, job_attempts, breaker_events, the breakers' final states), the harness's 1 s samples of the
 // active count per tenant, and the oracle's verdict. It never reads logs. Each item fails the run if it does not hold:
 //

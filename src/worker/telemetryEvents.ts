@@ -1,4 +1,4 @@
-// Where the worker's Day-3 metrics are counted (docs/plans/step-13a.md section 3; step-13.md section 5), in one
+// Where the worker's Day-3 metrics are counted (docs/history/plans/step-13a.md section 3; step-13.md section 5), in one
 // place so each call site is one line. Every function here only CALLS telemetry (never awaited, never throws:
 // the Telemetry contract) and returns nothing: no decision reads anything from it (rule 8).
 //
@@ -11,7 +11,7 @@
 //                         recordTerminal
 //   recordReconcileClaim  a reconcile claim that closed a dead reconciler: worker_crashes_total{kind="reconciler"}
 //
-// Step 13b (docs/plans/step-13b.md, D68, D69): the job's spans, one trace per job across attempts and workers.
+// Step 13b (docs/history/plans/step-13b.md, D68, D69): the job's spans, one trace per job across attempts and workers.
 //   AttemptSpans    job.dequeue, browser.acquire, commit.intent, job.complete (T4) under job.attempt, then job.attempt
 //                   itself: its deterministic id when THIS worker's T4 / T5 closed the attempt row, a fresh id otherwise
 //                   (Step 14: job.dequeue carries a probe claim, job.attempt the breaker transition its write caused)

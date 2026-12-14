@@ -1,4 +1,4 @@
-// One trace per job, across attempts and workers (docs/plans/step-13b.md section 2, D68). Pure functions, no
+// One trace per job, across attempts and workers (docs/history/plans/step-13b.md section 2, D68). Pure functions, no
 // OpenTelemetry: the ids every worker that touches a job computes the same way from data it already has.
 //
 //   the root            jobs.root_span_id (0009): the API's job.enqueue span adopts it. NULL (a row from before 0009):

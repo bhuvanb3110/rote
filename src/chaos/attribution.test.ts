@@ -1,7 +1,7 @@
 // The standard family's attributed escalation (D58; the reviewer decision during 10b, decision 3): every death in a
 // needs_human / crash_limit job's history must match a scheduled kill or pause of that worker, and the ledger must
 // show at most 1 row. Tested on the real case first: chaos seed 2080386450's job 1ba81fdf, read from the committed
-// evidence (evidence/chaos/day2-exit/seed-01-2080386450/, written by scripts/chaos.ts on 0a30ac0).
+// evidence (evidence/history/chaos/day2-exit/seed-01-2080386450/, written by scripts/chaos.ts on 0a30ac0).
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

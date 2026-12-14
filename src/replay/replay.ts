@@ -179,7 +179,7 @@ export async function runReplay(options: ReplayOptions): Promise<ReplayResult> {
   let hookFailure: { error: unknown } | null = null;
   let currentStepId = capability.steps[0]!.id;
 
-  // --- observe (telemetry; docs/plans/step-13a.md section 3) ------------------------------------------------
+  // --- observe (telemetry; docs/history/plans/step-13a.md section 3) ------------------------------------------------
   // Synchronous, inside try/catch, never awaited; a returned promise's rejection is swallowed too. Nothing below
   // reads anything back from it, and without options.observe none of this does anything.
   let openStep: {

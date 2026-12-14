@@ -1,4 +1,4 @@
-// The one seam all fleet telemetry goes through (step-13.md section 2 rule 1, docs/plans/step-13a.md section 3).
+// The one seam all fleet telemetry goes through (step-13.md section 2 rule 1, docs/history/plans/step-13a.md section 3).
 // Like WorkerMetrics/NO_METRICS: the default is a no-op, and the OpenTelemetry implementation (otel.ts) is chosen
 // at startup by configuration (config.ts).
 //

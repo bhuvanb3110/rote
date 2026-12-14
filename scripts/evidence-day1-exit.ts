@@ -1,4 +1,4 @@
-// Day-1 exit (docs/FLEET_BRIEF.md; docs/plans/step-06.md section 9 and its reviewer decisions):
+// Day-1 exit (docs/FLEET_BRIEF.md; docs/history/plans/step-06.md section 9 and its reviewer decisions):
 // 100 transfer jobs across 4 workers, all succeeded, checked by a script that reads the bank's
 // /control/ledger: exactly 1 ledger row per job (matched by memo_key), 0 duplicates, 0 lost, every
 // job in a terminal state. Writes --out (default evidence/fleet-day1-exit/) with check.txt ending in
@@ -21,8 +21,8 @@ import { argValue, createDocker, dockerEnv, FAKE_CREDS, http, toMiB, type PsRow 
 import { dockerfilePlaywrightVersion, playwrightBaseImage } from "./lib/playwrightPin.js";
 import { credentialKeysIn, describeHits, envExampleCredentials, evidenceCredentialGate, redactContainerInspect } from "./lib/evidenceRedaction.js";
 
-// --out: where the evidence goes. Step 6's run is evidence/fleet-day1-exit/; the Step 7 re-run on the
-// oracle (D32) writes evidence/fleet-day1-exit-oracle/.
+// --out: where the evidence goes. Step 6's run is evidence/history/fleet-day1-exit/; the Step 7 re-run on the
+// oracle (D32) writes evidence/history/fleet-day1-exit-oracle/.
 const OUT = argValue("out") ?? path.join("evidence", "fleet-day1-exit");
 const API = "http://127.0.0.1:8080";
 const BANK = "http://127.0.0.1:4100";
@@ -258,7 +258,7 @@ async function main(): Promise<void> {
   // Config.Env redacted by an allowlist (D67): it held the fake ROTE_CRED_* values and the database URL since Day 1.
   await writeFile(path.join(OUT, "worker-inspect.json"), JSON.stringify(inspect.map((c) => redactContainerInspect(c)), null, 2));
   // The Playwright base is not tagged in the local store (BuildKit); its resolved digest is in
-  // evidence/step-06/docker/first-build.txt. Each inspect is non-fatal. The tag is read from the Dockerfile's
+  // evidence/history/step-06/docker/first-build.txt. Each inspect is non-fatal. The tag is read from the Dockerfile's
   // PLAYWRIGHT_VERSION (D28, Step 12c amendment), never repeated here.
   const inspectOr = (args: string[], label: string) =>
     docker(args).catch((e) => `${label}: ${(e as Error).message.split("\n")[0]}`);

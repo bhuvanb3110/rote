@@ -1,4 +1,4 @@
-// The chaos harness (docs/plans/step-07.md section 2, reviewer decision B1, docs/DECISIONS.md D33; the
+// The chaos harness (docs/history/plans/step-07.md section 2, reviewer decision B1, docs/DECISIONS.md D33; the
 // families, bank faults and settle-drain of Step 10b, D56).
 //
 //   npm run chaos -- [--seed <n>] [--jobs 100] [--workers 4] [--duration 150s] [--pause 45s]
@@ -30,7 +30,7 @@
 //      summary.json (what scripts/chaos-seeds.ts tallies); exit 1 on FAIL.
 // Workers, API and bank are stopped at the end (8 GB laptop) unless --keep-up.
 //
-// Step 13c (docs/plans/step-13c.md section 4; D70, D71), additive:
+// Step 13c (docs/history/plans/step-13c.md section 4; D70, D71), additive:
 //   --observability          Jaeger, Prometheus and Grafana come up with the fleet (Jaeger's UI answers before the
 //                            first enqueue) and stop with it. After the drain every job's trace is read back from
 //                            Jaeger and its orphan spans measured (scripts/lib/jaeger.ts): each must be explained by

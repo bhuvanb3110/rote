@@ -1,4 +1,4 @@
-// A pure model of the `jobs` table under the fleet's SQL (docs/plans/step-08.md section 7, reviewer
+// A pure model of the `jobs` table under the fleet's SQL (docs/history/plans/step-08.md section 7, reviewer
 // addition R1). Each function mirrors ONE statement's guard and effect, line for line:
 //
 //   modelDequeue            src/queue/dequeue.ts     CLAIM_TENANT_SQL + PICK_JOB_SQL + LEASE_SQL (due jobs only: not_before)

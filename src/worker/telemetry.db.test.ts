@@ -1,4 +1,4 @@
-// THE EQUIVALENCE TEST, in process (step-13.md section 7 row 3; docs/plans/step-13a.md section 4): telemetry
+// THE EQUIVALENCE TEST, in process (step-13.md section 7 row 3; docs/history/plans/step-13a.md section 4): telemetry
 // never changes behaviour. The same scripted scenarios run under four telemetry modes:
 //   off        NO_TELEMETRY (what `npm test` and every worker without OTEL_*/ROTE_METRICS_PORT runs)
 //   memory     OpenTelemetry, spans to an in-memory exporter, metrics on, /metrics served

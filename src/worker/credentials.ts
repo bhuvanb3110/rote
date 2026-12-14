@@ -1,4 +1,4 @@
-// Per-tenant bank credentials for fleet workers (docs/plans/step-06.md section 1; D23: credentials
+// Per-tenant bank credentials for fleet workers (docs/history/plans/step-06.md section 1; D23: credentials
 // are NEVER in jobs.params). They come from the environment, one variable per tenant per input the
 // capability marks redact: true:
 //

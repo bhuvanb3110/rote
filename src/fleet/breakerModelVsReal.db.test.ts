@@ -1,4 +1,4 @@
-// Model vs real (D39; docs/plans/step-14.md section 8): random command sequences run side by side on the pure breaker
+// Model vs real (D39; docs/history/plans/step-14.md section 8): random command sequences run side by side on the pure breaker
 // (src/fleet/breaker.ts) and on the real SQL (src/queue/breaker.ts, the real dequeue), against Postgres. After every
 // command the database row must equal the model's row, and at the end breaker_events must list exactly the model's
 // transitions. Commands: a signal (from the probe or a straggler, any outcome and confidence), a cooldown expiry, a

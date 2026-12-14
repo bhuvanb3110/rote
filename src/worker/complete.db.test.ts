@@ -1,4 +1,4 @@
-// The fenced completion (docs/plans/step-06.md section 3) against real Postgres.
+// The fenced completion (docs/history/plans/step-06.md section 3) against real Postgres.
 import type { Browser } from "playwright";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Capability } from "../artifact/index.js";

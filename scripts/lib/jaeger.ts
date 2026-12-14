@@ -1,4 +1,4 @@
-// Reading a chaos run's traces back from Jaeger, and measuring their orphan spans (docs/plans/step-13c.md section 4;
+// Reading a chaos run's traces back from Jaeger, and measuring their orphan spans (docs/history/plans/step-13c.md section 4;
 // step-13.md "Reviewer decisions on 13b", decision 2 as corrected; D71). Pure except `fetchJaegerTrace`.
 //
 // Jaeger's query API (`GET /api/traces/<trace id>`, the one its UI reads) returns

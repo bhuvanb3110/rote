@@ -5,7 +5,7 @@
 // per CLAUDE.md, not HTTP errors. Only a pre-replay problem (unknown id, invalid params) is an
 // HTTP error.
 //
-// Fleet (docs/plans/step-06.md section 4, D27): with `{ queue: { pool } }` the same app also offers
+// Fleet (docs/history/plans/step-06.md section 4, D27): with `{ queue: { pool } }` the same app also offers
 //   POST /capabilities/:id/invoke?mode=async   (header Idempotency-Key)  -> enqueue a job
 //   GET  /jobs/:id?tenant=<tenant>                                       -> job status
 //   GET  /healthz                                                         -> Postgres reachable

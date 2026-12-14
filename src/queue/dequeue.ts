@@ -1,5 +1,5 @@
 // Dequeue: SKIP LOCKED + lease + fencing token + per-tenant cap, in one transaction per attempt
-// (docs/plans/step-05.md section 5; docs/DECISIONS.md D18).
+// (docs/history/plans/step-05.md section 5; docs/DECISIONS.md D18).
 //
 // The per-tenant cap is a RECOUNT UNDER A TENANT ROW LOCK. A count alone is not safe: under READ
 // COMMITTED two dequeuers can each count 1 active job for a cap-2 tenant, each SKIP-LOCKED-pick a

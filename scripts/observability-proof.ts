@@ -1,4 +1,4 @@
-// The two proof screenshots of Step 13c (docs/plans/step-13c.md section 5, D72), made from a canonical chaos run:
+// The two proof screenshots of Step 13c (docs/history/plans/step-13c.md section 5, D72), made from a canonical chaos run:
 //
 //   npm run observability-proof -- [--seed <n>] [--out <dir>] [--dashboard-min-kills 4] [--dashboard-min-recoveries 3]
 //                                     [--dashboard-min-verify 1] [--accept-partial-trace] [--jobs <n>] [--duration <d>]

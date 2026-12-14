@@ -1,4 +1,4 @@
-// scripts/lib/proofPick.ts: the trace screenshot's job, picked from the run's data (docs/plans/step-13c.md section 5,
+// scripts/lib/proofPick.ts: the trace screenshot's job, picked from the run's data (docs/history/plans/step-13c.md section 5,
 // D72). Each rule rejects on its own, and the ranking.
 import { describe, expect, it } from "vitest";
 import { attemptSpanId, phaseSpanId } from "../../src/telemetry/index.js";

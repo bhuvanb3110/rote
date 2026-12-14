@@ -1,4 +1,4 @@
-// The circuit breaker demo (docs/plans/step-14.md section 7; D74, D75): break ONE tenant's transfer UI mid-run and
+// The circuit breaker demo (docs/history/plans/step-14.md section 7; D74, D75): break ONE tenant's transfer UI mid-run and
 // show that its breaker stops the damage after a few attempts while the other tenants keep running.
 //
 //   npm run breaker-demo -- --mode hard|drift [--no-breaker] [--break-at 20s] [--break-for 90s] [--screenshot]

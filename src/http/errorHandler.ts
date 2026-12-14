@@ -1,5 +1,5 @@
 // The last word on any error in the three Express apps (the api, the mock bank, the operator console):
-// docs/plans/step-12b.md item 2, docs/DECISIONS.md D62.
+// docs/history/plans/step-12b.md item 2, docs/DECISIONS.md D62.
 //
 // Why it exists: Express's default error handler logs the error -- its stack in 5.2, the whole object in
 // 5.3 -- and both can carry what a client sent. body-parser puts the raw request body on its parse errors

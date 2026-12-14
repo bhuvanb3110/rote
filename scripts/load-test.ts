@@ -1,4 +1,4 @@
-// The load test, unattended and resumable (docs/plans/step-15.md; D79):
+// The load test, unattended and resumable (docs/history/plans/step-15.md; D79):
 //
 //   npm run load-test -- --out evidence/load-test [--workers 1,2,4,6,8] [--reps 3] [--jobs 200] [--cap 8]
 //                        [--warmup-workers 4] [--warmup-jobs 40] [--drain-timeout 30m] [--rerun <run id>]

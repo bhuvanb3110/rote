@@ -1,4 +1,4 @@
-// Exponential backoff with FULL jitter (docs/plans/step-06.md section 1): the n-th wait is a uniform
+// Exponential backoff with FULL jitter (docs/history/plans/step-06.md section 1): the n-th wait is a uniform
 // random draw in [0, min(cap, base * 2^n)]. Full jitter, not "base * 2^n ± a bit", so idle workers
 // that went to sleep together don't wake and poll in lockstep. The RNG is injectable for tests.
 

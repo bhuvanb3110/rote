@@ -2,7 +2,7 @@
 // reviewer decision 1, D77). The circuit breaker opens when a (capability, tenant)'s recent runs average below
 // DEFAULT_CONFIDENCE_THRESHOLD, so a tenant whose healthy runs score low would trip it with nothing broken: tenant-c's
 // transfers scored 0 before their override ranked the strategy that resolves there first
-// (evidence/step-14/tenant-confidence/before/check.txt). This pins the score per (capability, tenant).
+// (evidence/history/step-14/tenant-confidence/before/check.txt). This pins the score per (capability, tenant).
 //
 // The artifacts and overrides are the committed files, with only the entry URL's port relaxed (the mock bank runs on
 // an ephemeral port here, as in multiTenant.test.ts). The approval is a throwaway one (approveUnattended, a temp
@@ -86,7 +86,7 @@ describe("each capability's committed override scores confidence 1 on each tenan
   }
 });
 
-// The breaker demo's faults (/control/ui-break, docs/plans/step-14.md section 7), measured here before the demo relies
+// The breaker demo's faults (/control/ui-break, docs/history/plans/step-14.md section 7), measured here before the demo relies
 // on them. Scoped to tenant-b: tenant-a is the control, and tenant-b's member-lookup must not notice.
 describe("/control/ui-break: what the breaker demo's faults do to a replay", () => {
   const control = async (route: string) => {

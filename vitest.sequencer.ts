@@ -1,7 +1,7 @@
 // The test-file order (docs/DECISIONS.md D48). vitest's BaseSequencer sorts by groupOrder, then by PROJECT
 // NAME ("Projects run sequential"), then by each file's last duration. With "browser" and "slow" sharing
 // group 1 and one pool of 3, that queued every slow file behind every browser file: the slow files ran
-// last, one after another, and the suite got about 45 s slower (evidence/step-10/slow-project/). This is
+// last, one after another, and the suite got about 45 s slower (evidence/history/step-10/slow-project/). This is
 // vitest's own comparator without the project-name step, so group 1 is one longest-first queue across both
 // projects, as it was when the slow files were in the browser project:
 //   1. groupOrder (unit-db before browser + slow)

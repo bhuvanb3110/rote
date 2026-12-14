@@ -2,7 +2,7 @@
 // invokeCapability against the mock bank, through the worker test env, or in worker child processes),
 // split in two lists (docs/DECISIONS.md D31, D48). Both run after the unit/DB files, in ONE pool of at
 // most BROWSER_TEST_WORKERS files at a time, because parallel Chromium caused
-// net::ERR_INSUFFICIENT_RESOURCES (evidence/step-06/flakes.md):
+// net::ERR_INSUFFICIENT_RESOURCES (evidence/history/step-06/flakes.md):
 //   BROWSER_TEST_FILES  the "browser" project
 //   SLOW_TEST_FILES     the "slow" project: integration files that mostly WAIT (leases expiring, a
 //                       deliberately slow bank, a 30 s outage, worker child processes). Still part of
@@ -49,6 +49,6 @@ export const BANK_PORT_TEST_FILES = [
 
 /**
  * Max concurrent browser test files, chosen by measurement (D31,
- * evidence/step-07/flake-cap/). ROTE_BROWSER_TEST_WORKERS overrides it for measuring.
+ * evidence/history/step-07/flake-cap/). ROTE_BROWSER_TEST_WORKERS overrides it for measuring.
  */
 export const BROWSER_TEST_WORKERS = 3;

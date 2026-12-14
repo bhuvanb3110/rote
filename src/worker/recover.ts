@@ -1,4 +1,4 @@
-// T6: recovery of expired leases, inside the dequeue loop (docs/plans/step-08.md section 4, seam 4).
+// T6: recovery of expired leases, inside the dequeue loop (docs/history/plans/step-08.md section 4, seam 4).
 // Every worker, on every loop iteration, before dequeue, recovers at most `max` (10) expired jobs, one
 // transaction per job, so a backlog cannot starve dequeuing:
 //

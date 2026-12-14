@@ -1,4 +1,4 @@
-// THE TRACE TEST (step-13.md section 7 row 4; docs/plans/step-13b.md section 4; D68): one job, a crash right after
+// THE TRACE TEST (step-13.md section 7 row 4; docs/history/plans/step-13b.md section 4; D68): one job, a crash right after
 // Submit, recovery by a second worker -> ONE trace, with both workers' work, the intent, the verify (already_done)
 // and the completion, every span under the right parent, and no orphan.
 //

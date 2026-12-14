@@ -1,4 +1,4 @@
-// The two ways a worker learns it no longer holds a job (docs/plans/step-08.md sections 2 and 3).
+// The two ways a worker learns it no longer holds a job (docs/history/plans/step-08.md sections 2 and 3).
 
 /**
  * The heartbeat (T2) matched 0 rows: the job was recovered (token bumped), or the lease expired

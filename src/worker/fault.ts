@@ -1,4 +1,4 @@
-// Fault injection for the crash-point matrix (docs/plans/step-07.md section 3, D34). DOUBLY GATED:
+// Fault injection for the crash-point matrix (docs/history/plans/step-07.md section 3, D34). DOUBLY GATED:
 // ROTE_FAULT=<point> is refused (the worker will not start) unless ROTE_FAULT_ENABLE=1 is also set, so
 // one stray variable can never make a real deployment kill itself. An unknown point is refused too.
 //
@@ -21,7 +21,7 @@
 //   verify-after-requeue   T7 (queued) committed                                   (verify.ts)
 //   recover-in-transaction inside T6 after the claim's writes, before COMMIT       (recover.ts)
 //
-// One STALL point (Step 10, docs/plans/step-10.md section 3; reviewer decision 4; D52): it does not kill.
+// One STALL point (Step 10, docs/history/plans/step-10.md section 3; reviewer decision 4; D52): it does not kill.
 //   stall-after-intent     right after T3 committed, the worker STOPS ITS HEARTBEAT (a frozen process runs
 //                          no timers), sleeps ROTE_FAULT_STALL_MS with no way to be woken, then returns, so
 //                          the click goes out the moment it "wakes": the zombie window's worst case, by

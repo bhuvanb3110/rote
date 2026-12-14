@@ -1,4 +1,4 @@
-// The breaker demo's judge (docs/plans/step-14.md section 7): every item, with a passing and a failing case each.
+// The breaker demo's judge (docs/history/plans/step-14.md section 7): every item, with a passing and a failing case each.
 import { describe, expect, it } from "vitest";
 import { judgeBreakerDemo, openWindows, type DemoAttempt, type DemoBreakerEvent, type DemoObservation } from "./breakerJudge.js";
 

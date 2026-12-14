@@ -1,6 +1,6 @@
-// The crash-point matrix (docs/plans/step-07.md section 3, FLEET_BRIEF amendment 3, D34): kill a worker
+// The crash-point matrix (docs/history/plans/step-07.md section 3, FLEET_BRIEF amendment 3, D34): kill a worker
 // at every step boundary of the transfer and judge each point with the ledger oracle (D32). Step 9 adds
-// the recovery-internal two-fault scenarios (docs/plans/step-08.md section 9's second table).
+// the recovery-internal two-fault scenarios (docs/history/plans/step-08.md section 9's second table).
 //
 //   npm run crash-matrix -- [--points after-submit,before-submit>verify-after-count] [--drain-timeout 90s]
 //                           [--lease-seconds 30] [--heartbeat-seconds 10] [--expect step-10]

@@ -1,5 +1,5 @@
-// T6 (recovery of expired leases) against real Postgres (docs/plans/step-08.md section 8, DB; Step 9's
-// rows from docs/plans/step-09.md): every row of the recovery table, the token bump, the dead holder's
+// T6 (recovery of expired leases) against real Postgres (docs/history/plans/step-08.md section 8, DB; Step 9's
+// rows from docs/history/plans/step-09.md): every row of the recovery table, the token bump, the dead holder's
 // attempt and phase rows, the verify cycle (dead phases, deferrals, hand-offs), the database clock, and
 // concurrent recoverers recovering -- or claiming to verify -- each job exactly once.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -326,7 +326,7 @@ describe("T6 under concurrency", () => {
     } finally {
       await Promise.all(pools.map((p) => p.end()));
     }
-  }, 60_000); // correctness under concurrency; 50 jobs x 8 pools can take > 5 s on a loaded machine (evidence/step-10/flakes.md 2)
+  }, 60_000); // correctness under concurrency; 50 jobs x 8 pools can take > 5 s on a loaded machine (evidence/history/step-10/flakes.md 2)
 
   it("8 concurrent verifiers re-claiming 16 expired verifying jobs (looping until none is left): each claimed exactly once, one open phase each", async () => {
     for (let i = 0; i < 16; i += 1) await committing();
@@ -358,7 +358,7 @@ describe("T6 under concurrency", () => {
     } finally {
       await Promise.all(pools.map((p) => p.end()));
     }
-  }, 60_000); // correctness under concurrency; 50 jobs x 8 pools can take > 5 s on a loaded machine (evidence/step-10/flakes.md 2)
+  }, 60_000); // correctness under concurrency; 50 jobs x 8 pools can take > 5 s on a loaded machine (evidence/history/step-10/flakes.md 2)
 });
 
 describe("createRecoverySweep (the worker's beforeDequeue)", () => {

@@ -1,10 +1,10 @@
-// Evidence run for the two transfer capabilities (docs/plans/step-03.md): on each of the three
+// Evidence run for the two transfer capabilities (docs/history/plans/step-03.md): on each of the three
 // tenants, replay `transfer` once and then `transfer-history-lookup` for the same memo, through
 // invokeCapability -- the path fleet workers will use (param validation, tenant override from
 // overrides/, approval read from the committed status/ files, NO approveUnattended). Then read the
 // mock bank's ledger and CHECK it by script. Everything lands in evidence/transfer-replay-<version>/
 // (the artifact version; one folder per version, so older versions' evidence stays as history --
-// evidence/transfer-replay/ is the 1.0.0 run from Step 3). When the two versions differ (Step 9: the
+// evidence/history/transfer-replay/ is the 1.0.0 run from Step 3). When the two versions differ (Step 9: the
 // lookup is 1.2.0, the transfer stays 1.1.0) the folder is evidence/transfer-history-lookup-<lookup
 // version>/, the lookup being what the run evidences.
 //

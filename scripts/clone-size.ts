@@ -4,7 +4,7 @@
 //   - the .git folder: what a clone downloads and keeps (git stores identical files once, compressed);
 //   - the checked-out files, and evidence/ on its own: what the same commit takes on disk.
 // Writes <out>/clone-size.json and <out>/summary.md, then deletes the temporary clone. Exit 1 on any error.
-// The reason the evidence diet was dropped (docs/plans/day4-roadmap.md, "Scope changes").
+// The reason the evidence diet was dropped (docs/history/plans/day4-roadmap.md, "Scope changes").
 import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";

@@ -1,4 +1,4 @@
-// The reconcile pass against real Postgres (docs/plans/step-10.md section 2; reviewer decisions 3 and 5;
+// The reconcile pass against real Postgres (docs/history/plans/step-10.md section 2; reviewer decisions 3 and 5;
 // D50, D51), with a scripted lookup (the invokeLookup seam): T4 / T7 marking, R1's selection and its
 // re-claim after a dead reconciler, R2 per decision, a stale R2, the batch's window, settled. The real
 // lookup against the real bank is in reconcileBank.db.test.ts.

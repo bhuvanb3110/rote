@@ -1,4 +1,4 @@
-// T3: the commit intent (docs/plans/step-08.md section 3). Written inside onIrreversible.before, i.e.
+// T3: the commit intent (docs/history/plans/step-08.md section 3). Written inside onIrreversible.before, i.e.
 // right before the irreversible click (seam 1, D11), as ONE transaction:
 //
 //   UPDATE jobs  running -> committing, commit_intent_at = now(), a full lease (click + settle <= 10 s)

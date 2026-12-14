@@ -1,4 +1,4 @@
-// The Telemetry contract (step-13.md section 7 row 1; docs/plans/step-13a.md section 4): the no-op and the
+// The Telemetry contract (step-13.md section 7 row 1; docs/history/plans/step-13a.md section 4): the no-op and the
 // OpenTelemetry implementation behave the same to their callers. With an exporter that THROWS, one that HANGS
 // forever, and one that REJECTS after 10 s, every call returns at once and never throws, and flush/shutdown
 // resolve within their cap and never reject. The span queue drops at its bound and counts it. The degraded
@@ -7,7 +7,7 @@
 // "Returns at once": every call is timed. The broken exporters here give up only after 5 s, so a call that waited
 // for an export would take seconds. The median must be under 1 ms and EVERY call under 1 s. Not "p99 under 5 ms":
 // the first full run measured p99s of 8 and 22 ms under the suite's parallel load, which is CPU contention, not
-// waiting (evidence/step-13a/flakes.md).
+// waiting (evidence/history/step-13a/flakes.md).
 import { performance } from "node:perf_hooks";
 import { describe, expect, it } from "vitest";
 import {

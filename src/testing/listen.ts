@@ -2,7 +2,7 @@
 // (net::ERR_UNSAFE_PORT) and Node's fetch refuses the same "bad ports" (the Fetch standard's list),
 // and the OS can hand one out: on 2026-11-11 a full run got port 2049 (NFS) for the in-process mock
 // bank, and 25 browser tests failed with ERR_UNSAFE_PORT
-// (evidence/step-07/npm-test-commit-a2-run1-FAILED-unsafe-port.txt; D31). listenOnSafePort retries
+// (evidence/history/step-07/npm-test-commit-a2-run1-FAILED-unsafe-port.txt; D31). listenOnSafePort retries
 // until the port is one both will connect to.
 import type { Server } from "node:net";
 

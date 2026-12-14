@@ -1,5 +1,5 @@
 // scripts/lib/jaeger.ts: Jaeger's trace JSON read back, the kill-window check with the clock offset, and the orphan
-// measurement chaos runs (docs/plans/step-13c.md sections 4 and 6; D71, D92).
+// measurement chaos runs (docs/history/plans/step-13c.md sections 4 and 6; D71, D92).
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

@@ -1,4 +1,4 @@
-// Chaos at scale, unattended (step-10 reviewer decision 1; docs/plans/step-10.md section 5; D56).
+// Chaos at scale, unattended (step-10 reviewer decision 1; docs/history/plans/step-10.md section 5; D56).
 //
 //   npm run chaos-seeds -- --seeds 20 --jobs 500 --out <dir> [--workers 4]
 //                          [--duration <auto: 1.6 s per job>] [--drain-timeout 15m] [--rerun <index>]

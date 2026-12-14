@@ -1,4 +1,4 @@
-// One load-test run (docs/plans/step-15.md; D79). scripts/load-test.ts runs the whole matrix with it, one child
+// One load-test run (docs/history/plans/step-15.md; D79). scripts/load-test.ts runs the whole matrix with it, one child
 // process per run; it can also be run alone:
 //
 //   npm run load-run -- --workers 4 --jobs 200 --out <dir> [--cap 8] [--drain-timeout 30m] [--warmup] [--keep-up]

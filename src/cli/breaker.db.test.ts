@@ -1,4 +1,4 @@
-// `rote breaker status|close` (docs/plans/step-14.md section 6), as a real process against a test schema, like the
+// `rote breaker status|close` (docs/history/plans/step-14.md section 6), as a real process against a test schema, like the
 // `jobs reverify` test in src/worker/verify.db.test.ts.
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";

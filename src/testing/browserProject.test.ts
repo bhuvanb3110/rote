@@ -1,6 +1,6 @@
 // Guards vitest.browser-files.ts (docs/DECISIONS.md D31, D48, D78): every test file that launches Chromium must
 // be in the capped "browser" project, the "slow" project or the "bank-port" project, never in the fully parallel
-// unit-db one, or the cap silently stops covering it and the parallel-Chromium flake (evidence/step-06/flakes.md)
+// unit-db one, or the cap silently stops covering it and the parallel-Chromium flake (evidence/history/step-06/flakes.md)
 // can return. A file "launches Chromium" if it calls chromium.launch / WebSurface.launch, uses the worker test
 // env (which launches one), replays (runReplay / invokeCapability) against the in-process mock bank, or
 // spawns worker child processes (src/testing/workerProcess.ts: each launches its own Chromium).

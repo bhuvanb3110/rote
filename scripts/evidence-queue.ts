@@ -1,4 +1,4 @@
-// Evidence run for the fleet Step 5 queue (docs/plans/step-05.md section 7), against the Postgres in
+// Evidence run for the fleet Step 5 queue (docs/history/plans/step-05.md section 7), against the Postgres in
 // docker compose -- not the test database:
 //
 //   docker compose up -d postgres

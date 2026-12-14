@@ -1,4 +1,4 @@
-// The mutation check (step-09 reviewer addition 6; docs/plans/step-10.md section 7; D54): every planted bug
+// The mutation check (step-09 reviewer addition 6; docs/history/plans/step-10.md section 7; D54): every planted bug
 // below must turn the tests that guard it red. Each mutant is a patch in scripts/mutations/. For each one:
 //   1. `git apply --check`: a patch that no longer applies FAILS the check ("update the mutant"), so the
 //      mutants cannot silently rot as the code moves;

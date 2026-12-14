@@ -1,4 +1,4 @@
-// Property tests of the breaker's pure decisions (docs/plans/step-14.md section 8; D39's pattern): random sequences of
+// Property tests of the breaker's pure decisions (docs/history/plans/step-14.md section 8; D39's pattern): random sequences of
 // signals (from the probe or a straggler, success or failure, any confidence), probe claims, cooldown expiries, lost
 // probes and operator closes, with the invariants checked after EVERY command, and a liveness check at the end. The
 // reached paths are printed (D60, src/testing/coverage.ts).

@@ -1,4 +1,4 @@
-// Evidence for Step 14's reviewer decision 1 (docs/plans/step-14.md section 2, item 2): every capability a fleet job
+// Evidence for Step 14's reviewer decision 1 (docs/history/plans/step-14.md section 2, item 2): every capability a fleet job
 // runs, on every tenant, through invokeCapability (the worker's path: param validation, the tenant override from
 // overrides/, the approval gate), with each run's confidence read from its own evidence log (the number the
 // breaker's rolling window will hold). Then the mock bank's ledger is checked by script.

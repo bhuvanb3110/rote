@@ -1,5 +1,5 @@
 // invokeCapability passes the fleet options (browser, onIrreversible, signal, evidenceBaseDir,
-// statusDir) through to runReplay (docs/plans/step-04.md, reviewer decision 5). Workers call
+// statusDir) through to runReplay (docs/history/plans/step-04.md, reviewer decision 5). Workers call
 // invokeCapability -- it resolves tenant overrides -- so this drives the same path a worker will:
 // a tenant-b transfer through a temp artifacts dir and the real tenant-b override re-pointed at the
 // ephemeral bank, checked against the bank's ledger.

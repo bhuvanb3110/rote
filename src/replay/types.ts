@@ -52,7 +52,7 @@ export type ObservedStepEnd =
   | "superseded";
 
 /**
- * What replay tells an `observe` callback (docs/plans/step-13a.md section 3; step-13.md section 4). Telemetry
+ * What replay tells an `observe` callback (docs/history/plans/step-13a.md section 3; step-13.md section 4). Telemetry
  * only: nothing about the run's params, values, URLs or page text is ever in an event.
  */
 export type ReplayObservation =

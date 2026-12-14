@@ -1,4 +1,4 @@
-// rote_recoveries_total's kind label (step-13.md "Reviewer decisions on 13b", decision 1; docs/plans/step-13c.md
+// rote_recoveries_total's kind label (step-13.md "Reviewer decisions on 13b", decision 1; docs/history/plans/step-13c.md
 // section 2): own_verify for the worker's verify of its own run (T5), recovered for every phase the recovery sweep
 // claimed (T6.4, T6.5, T6.7) and for T6.6's escalation. A fake Telemetry records the counts; no OpenTelemetry.
 import { describe, expect, it } from "vitest";

@@ -1,5 +1,5 @@
 // The text a PNG carries besides its pixels: its tEXt, zTXt and iTXt chunks (keyword + text). The proof screenshots'
-// credential gate reads them (docs/plans/step-13c.md section 5, D72): Playwright writes none, which is checked, not
+// credential gate reads them (docs/history/plans/step-13c.md section 5, D72): Playwright writes none, which is checked, not
 // assumed.
 import { inflateSync } from "node:zlib";
 

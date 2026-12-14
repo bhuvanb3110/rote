@@ -38,7 +38,7 @@ const WAIT_FOR_POLL_MS = 150;
 const DEFAULT_WAIT_FOR_TIMEOUT_MS = 5000;
 
 // Chromium under CPU load sometimes drops a Page.captureScreenshot call with this exact message
-// (docs/REPO_NOTES.md "Known flake", docs/DECISIONS.md D8). Only that message is retried; any
+// (docs/history/REPO_NOTES.md "Known flake", docs/DECISIONS.md D8). Only that message is retried; any
 // other error, or a failure on the last attempt, throws exactly as before.
 const SCREENSHOT_MAX_ATTEMPTS = 3;
 const SCREENSHOT_BACKOFF_MS = 100;

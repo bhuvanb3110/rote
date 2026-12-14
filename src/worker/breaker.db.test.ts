@@ -1,4 +1,4 @@
-// The breaker inside T4, T5 and the recovery sweep, against real Postgres (docs/plans/step-14.md section 6, the race
+// The breaker inside T4, T5 and the recovery sweep, against real Postgres (docs/history/plans/step-14.md section 6, the race
 // table; reviewer decisions 3 and 6). The pure decisions are tested in src/fleet/breaker*.test.ts; here: that the
 // signal is written in the completion's own transaction, only when the fenced write matched, with the breaker row
 // taken last, and that a probe that ends by any other path reopens the breaker.

@@ -322,7 +322,7 @@ export function renderTransferConfirm(tenant: TenantConfig, memberId: string, dr
 
 /**
  * The reference sits in its own label/value element (a table row, or hostile sibling divs) so a
- * capability's readText can return exactly the TXN id -- see docs/plans/step-03.md, build note 1.
+ * capability's readText can return exactly the TXN id -- see docs/history/plans/step-03.md, build note 1.
  */
 export function renderTransferSubmitted(tenant: TenantConfig, memberId: string, entry: LedgerEntry): string {
   return layout(

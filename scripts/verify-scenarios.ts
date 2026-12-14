@@ -1,5 +1,5 @@
-// Step 9's verify scenarios, run end to end with saved evidence (docs/plans/step-09.md, reviewer
-// additions 4 and 5), and Step 10's zombie window (docs/plans/step-10.md section 3, D52).
+// Step 9's verify scenarios, run end to end with saved evidence (docs/history/plans/step-09.md, reviewer
+// additions 4 and 5), and Step 10's zombie window (docs/history/plans/step-10.md section 3, D52).
 //
 //   npm run verify-scenarios -- --family lag    [--runs crash-lag-3000,...] [--out evidence/settle-vs-history-lag]
 //   npm run verify-scenarios -- --family outage [--outage 30s] [--jobs 4]  [--out evidence/verify-bank-outage-30s]
@@ -130,7 +130,7 @@ interface LagRun {
   path: "crash" | "t5";
   lagMs: number;
   why: string;
-  /** What docs/plans/step-09.md (reviewer addition 4) predicted, where it named this case. */
+  /** What docs/history/plans/step-09.md (reviewer addition 4) predicted, where it named this case. */
   planSaid?: string;
 }
 
@@ -529,7 +529,7 @@ async function outageFamily(): Promise<boolean> {
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// --family zombie (docs/plans/step-10.md section 3; reviewer decisions 4 and 5; D52)
+// --family zombie (docs/history/plans/step-10.md section 3; reviewer decisions 4 and 5; D52)
 
 const ZOMBIE_STALL_MS = 30_000;
 const ZOMBIE_MARGIN_SECONDS = 10;

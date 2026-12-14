@@ -1,4 +1,4 @@
-// Fleet worker entry point (docs/plans/step-06.md section 1). In Docker this is the image's CMD:
+// Fleet worker entry point (docs/history/plans/step-06.md section 1). In Docker this is the image's CMD:
 //   node dist/src/worker/main.js
 //
 // Order: Playwright version check -> bank forwarder (ROTE_BANK_FORWARD) -> wait for Postgres ->

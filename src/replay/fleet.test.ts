@@ -1,4 +1,4 @@
-// Step 4 (docs/plans/step-04.md): the optional, additive runReplay options the fleet needs, and
+// Step 4 (docs/history/plans/step-04.md): the optional, additive runReplay options the fleet needs, and
 // the rules that apply once an irreversible action has been attempted. Correctness is judged by
 // the mock bank's ledger (/control/ledger), never by what the page says.
 //
@@ -592,7 +592,7 @@ describe("signal: abort always rejects, closes the context at once, records noth
 
 describe("onStep hook (D34): additive, once per passed step, a throw rejects", () => {
   // Each runs a transfer: 30 s, like every other full transfer in this file (step-13.md reviewer decision 3 on 13b; at
-  // vitest's default 5 s two of them timed out under load, evidence/step-13b/flakes.md; the other three got 30 s with
+  // vitest's default 5 s two of them timed out under load, evidence/history/step-13b/flakes.md; the other three got 30 s with
   // reviewer decision 1 on 13c).
   it("absent: nothing changes (every other test in this file runs without it)", async () => {
     const result = await transfer({ memo: "onstep-absent" });
@@ -656,7 +656,7 @@ describe("onStep hook (D34): additive, once per passed step, a throw rejects", (
   }, 30_000);
 });
 
-// Step 13a (docs/plans/step-13a.md section 3): telemetry's view of a run. Synchronous, never awaited, and an
+// Step 13a (docs/history/plans/step-13a.md section 3): telemetry's view of a run. Synchronous, never awaited, and an
 // exception or a rejected promise from it changes nothing. Absent: every other test in this file.
 describe("observe (Step 13a): additive, synchronous, can never change a run", () => {
   type Event = Parameters<NonNullable<ReplayOptions["observe"]>>[0];
@@ -728,5 +728,5 @@ describe("observe (Step 13a): additive, synchronous, can never change a run", ()
     }
     expect((await ledger()).map((row) => row.memo).sort()).toEqual(["observe-none", "observe-rejects", "observe-throws"]);
     expect(browser.contexts()).toHaveLength(0);
-  }, 60_000); // three full transfers: vitest's 5 s default was too short under the full suite (evidence/step-13a/flakes.md)
+  }, 60_000); // three full transfers: vitest's 5 s default was too short under the full suite (evidence/history/step-13a/flakes.md)
 });

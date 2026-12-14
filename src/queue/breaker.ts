@@ -1,4 +1,4 @@
-// The circuit breaker's SQL (Step 14: docs/plans/step-14.md sections 5 and 6; D74-D76). Every statement on `breakers`
+// The circuit breaker's SQL (Step 14: docs/history/plans/step-14.md sections 5 and 6; D74-D76). Every statement on `breakers`
 // and `breaker_events` is here; every DECISION is in src/fleet/breaker.ts (pure). The SQL only locks, reads and
 // writes what those functions return (D39), and src/fleet/breakerModelVsReal.db.test.ts runs both side by side.
 //

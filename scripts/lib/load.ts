@@ -1,4 +1,4 @@
-// The load test's pure parts (docs/plans/step-15.md; D79): the run plan, one run's metrics from its job and attempt
+// The load test's pure parts (docs/history/plans/step-15.md; D79): the run plan, one run's metrics from its job and attempt
 // rows, the /proc parsers for the Docker VM, the resource statistics over a run's samples, the summary across runs,
 // and the chart. No I/O here: scripts/load-run.ts, scripts/load-test.ts and scripts/load-report.ts do that.
 import { TERMINAL_STATES } from "../../src/queue/types.js";

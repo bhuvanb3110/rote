@@ -1,4 +1,4 @@
-// The chaos harness's schedule (docs/plans/step-07.md section 2, docs/DECISIONS.md D33): decided up
+// The chaos harness's schedule (docs/history/plans/step-07.md section 2, docs/DECISIONS.md D33): decided up
 // front, entirely by a seeded PRNG, so a seed reproduces the SCHEDULE exactly (kill times, victims, the
 // pause window). It does not reproduce the interleaving of jobs with it: container start-up, Chromium
 // and bank timing vary between runs. Pure; scripts/chaos.ts executes it against Docker.

@@ -1,4 +1,4 @@
-// Orphan spans and the one window that may explain them (docs/plans/step-13c.md section 2; step-13.md "Reviewer
+// Orphan spans and the one window that may explain them (docs/history/plans/step-13c.md section 2; step-13.md "Reviewer
 // decisions on 13b", decision 2 as corrected; D68's limit; generalized in Step 17b, D92). Pure functions, no
 // OpenTelemetry.
 //

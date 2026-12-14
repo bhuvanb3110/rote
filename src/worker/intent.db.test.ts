@@ -1,5 +1,5 @@
 // T3 (the fenced commit intent) and T4 widened to `committing`, against real Postgres
-// (docs/plans/step-08.md section 8, DB).
+// (docs/history/plans/step-08.md section 8, DB).
 import net from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Capability } from "../artifact/index.js";

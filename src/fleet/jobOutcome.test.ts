@@ -1,4 +1,4 @@
-// jobOutcomeFor: one case per row of docs/plans/step-06.md section 2's table.
+// jobOutcomeFor: one case per row of docs/history/plans/step-06.md section 2's table.
 import { describe, expect, it } from "vitest";
 import type { ReplayResult } from "../artifact/index.js";
 import { jobOutcomeFor, MAX_ERROR_LENGTH, type OutcomeContext } from "./stateMachine.js";

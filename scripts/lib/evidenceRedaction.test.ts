@@ -20,7 +20,7 @@ import {
   writtenEvidenceFromNameStatus,
 } from "./evidenceRedaction.js";
 
-/** Every Env line of a worker container in evidence/step-13a/chaos-seed-412432443/worker-inspect.json (fake values). */
+/** Every Env line of a worker container in evidence/history/step-13a/chaos-seed-412432443/worker-inspect.json (fake values). */
 const WORKER_ENV = [
   "ROTE_METRICS_HOST=0.0.0.0",
   "ROTE_CRED_TENANT_B_PASSWORD=fake-pass-b",
