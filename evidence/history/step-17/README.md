@@ -25,6 +25,7 @@ Every run's full log, passing or not (`scripts/npm-test-log.ps1`, which appends 
 | `test-logs/13-test-fast-creds-gate-renames.txt` | `test:fast`, the credential gate skipping pure renames | 88 | 1010/1010 | 247 s |
 | `test-logs/14-test-fast-intent-required.txt` | `test:fast`, the trace pick requiring A's intent and preferring its Submit | 88 | 1010/1010 | 218 s |
 | `test-logs/15-test-fast-public-link-rule.txt` | `test:fast`, `check:links` failing a public doc that links a step or day path | 88 | 1012/1012 | 228 s |
+| `test-logs/16-npm-test-full.txt` | the full `npm test` (every project, Postgres up, no fleet), once before pushing | 96 | 1052/1052 | 440 s |
 
 **The one failure (run 06)** was not a flake: `src/chaos/batchCommit.test.ts` runs `chaos-seeds` in a temp folder and
 expects the tree's commit stamp. With the tidy's 11,230 renames staged, `git status --porcelain` printed more than
@@ -37,6 +38,7 @@ at the cause (a 256 MiB buffer, `scripts/lib/git.ts`), in the tidy's own commit;
   knip and its dependencies, all dev; one existing dev transitive moved (`tinyexec` 1.3.0 → 1.5.1).
 - `knip/deadcode.txt`: `npm run deadcode`, exit 1 by design: the 15 exports and 32 types D84 keeps, nothing else.
 - `knip/npm-audit.txt`: `npm audit` after the install: 0 vulnerabilities.
+- `npm-audit-final.txt`: `npm audit` on the final tree, before pushing: 0 vulnerabilities.
 
 ## The observability proof's attempts
 
