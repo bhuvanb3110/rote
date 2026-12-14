@@ -1,0 +1,81 @@
+# Step 17b: four follow-ups (plan, written first)
+
+Reads `CLAUDE.md`, `docs/history/plans/step-17.md` ("Built" and its four open questions), D71 (and its amendment),
+D83, D88, D90. Branch `chore/followups`, from `main` at `59d6dd7` (PR #12 merged; `fleet/day-1` and `plan/day4` are
+gone from the remote). Per the step's request, this plan is written first and the build follows it directly. Next free:
+D92, mutant 20.
+
+Proof level (the step's instruction): items 1 and 2 touch the chaos judge and telemetry, outside the money path; item 4
+changes comments only. So `npm run test:fast` before each code commit, the full `npm test` once before pushing,
+`typecheck`, `check:links`, `npm audit` (reported, never `audit fix`); the mutation check runs in CI. Then one standard
+chaos run with `--observability`. Evidence in `evidence/history/step-17b/`.
+
+## 1. The orphan rule, generalized (open question 1; D92)
+
+An orphan is excused only when **the worker responsible for emitting its missing parent** was killed by the chaos
+schedule within the export window after **the write that should have produced it**. Every other orphan fails the run.
+
+- `src/telemetry/orphans.ts`: the rule names that worker and write, per row (`emitterOf`):
+  - a row its holder closed itself (`success`, `already_done`...): the holder, at its closing write (D71, unchanged);
+  - a row recovery closed `crashed`: the worker that recovered it, at the recovery write (`ended_at` is set in the
+    recovery's own transaction). The recoverer is read from the row's `error`, which the recovery writes
+    (`recovered by <id>` in `recover.ts`, `re-claimed by <id>` / `(R3, <id>)` in `reconcile.ts`); a `crashed` row
+    whose text names no one is unexplained;
+  - `lease_lost`, `illegal_transition`, `handed_off`: nobody emits the holder, so no one can excuse it (the D71
+    amendment stands).
+  The orphan must still come from the row's holder (its own children), and the row must be the only one with that id.
+- `scripts/lib/jaeger.ts`: the kill is looked for on **that** worker's replica, in `[write, write + 3 s]`. The
+  explanation names which case it was.
+- **Tests.** Unit: a `crashed` row explained by a kill of its recoverer; not by a kill of the dead holder; not without
+  a kill; not when the recoverer is unnamed. On the real data: attempt 10's saved rows, events and traces
+  (`evidence/history/step-17/observability-attempt-10-…/chaos/`) give 0 unexplained under the new rule, and the same
+  files with the recovering worker's kill removed give the 13 unexplained orphans the run failed on.
+- A test that the recoverer's name really is in the row recovery writes (`recover.db.test.ts`), so the rule cannot
+  drift from the text it reads.
+- `docs/FLEET_DESIGN.md`: the two "Limits" bullets become one. REPO_NOTES.
+
+## 2. A synthesized span's replica (D83 amendment)
+
+- `StartSpanOptions.synthesizedFor: { replica }`: on a synthesized holder span (`job.attempt.recovered`, a
+  synthesized `commit.verify`, a synthesized `job.reconcile`), `replica` is the **dead** worker's replica, parsed
+  from its worker id (`<hostname>-<pid>-<4 hex>`, `src/worker/main.ts`), and the recovering process's own replica goes
+  to `emitted_by_replica`. An id that does not parse (a `ROTE_WORKER_ID` override) gives no `replica`, never the
+  wrong one. Both stay process attributes: no caller can set them through `attributes`.
+- Tests: `telemetry.test.ts` (the option), `telemetryEvents.test.ts` (each of the three synthesized spans, the
+  parser, and `job.recover` keeping the recoverer's replica), `redaction.test.ts` (the allowlist).
+- FLEET_DESIGN's `replica` paragraph.
+
+## 3. Pruning the two old crash matrices (open question 2)
+
+`npm run crash-matrix:prune` (D88: every failing scenario's PNGs, plus one canonical passing scenario's) on
+`evidence/history/step-14/crash-matrix/` and `evidence/proof/telemetry-failure/crash-matrix-telemetry-dead/`. The
+counts (before, deleted, kept) go in each folder's `screenshots-pruned.txt` and the step's evidence README.
+
+## 4. Pre-tidy paths in code comments (open question 3)
+
+`scripts/comment-paths.ts` (pure parts in `scripts/lib/commentPaths.ts`, tested) rewrites each path in a comment
+through `docs/history/MOVES.md` (the most specific row wins, `scripts/lib/tidy.ts`'s `mapPath`).
+- TypeScript/JavaScript: comments are found with the TypeScript parser (every token's leading trivia), so a string,
+  a template or a regex is never touched. **Proof, per file, or the script writes nothing:** the token stream
+  (kind and text of every token) is identical before and after, and `transpileModule` with `removeComments` emits
+  identical output.
+- YAML, the Dockerfile and the PowerShell scripts: only full-line `#` comments are rewritten; the proof is that every
+  changed line is such a comment before and after, and each YAML file parses to the same value.
+- **Not rewritten:** `db/migrations/*.sql` (forward-only, never edited once applied), `scripts/tidy.ts` and its test
+  (their old paths are the move table itself), string literals anywhere (test data, examples).
+- The counts (comments, paths, files; the ones left and why) go in the evidence. A D90 amendment.
+
+## Commits (planned order)
+
+1. This plan (`check:links`).
+2. The orphan rule and its tests (`test:fast`).
+3. The synthesized replica and its tests (`test:fast`).
+4. Evidence: the two crash matrices pruned.
+5. The comment-path script and its test (`test:fast`).
+6. The comment rewrite itself, with the script's proof output (`test:fast`, `typecheck`).
+7. Docs: DECISIONS (D92, the D83 and D90 amendments), FLEET_DESIGN, REPO_NOTES, the evidence README
+   (`check:links`).
+8. The full `npm test` once, `typecheck`, `npm audit`, `check:links`; the chaos run with `--observability`; push.
+
+Then the PR into `main` ("chore: follow-ups: orphan rule, synthesized replica, pruning, comment paths"), its four
+required checks reported. Not merged.
