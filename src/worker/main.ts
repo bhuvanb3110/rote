@@ -120,7 +120,9 @@ async function main(): Promise<void> {
 
   // Telemetry (Day 3): built before anything else can fail, so even a startup failure is a normal exit. Nothing
   // here touches the network; the metrics port is bound in the background (one warning if it can't be).
-  const { settings: telemetrySettings, warnings: telemetryWarnings } = telemetrySettingsFromEnv(process.env, { serviceName: "rote-worker", instanceId: workerId });
+  // replica: the container's hostname on every span (D83), so a restarted process on the same replica (a new
+  // worker id) reads differently from another replica.
+  const { settings: telemetrySettings, warnings: telemetryWarnings } = telemetrySettingsFromEnv(process.env, { serviceName: "rote-worker", instanceId: workerId, replica: os.hostname() });
   for (const warning of telemetryWarnings) log.warn({ workerId }, `telemetry: ${warning}`);
   const telemetry = createTelemetry(telemetrySettings, { log });
   const metricsHandler = telemetry.metricsHandler();

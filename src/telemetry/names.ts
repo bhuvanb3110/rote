@@ -147,6 +147,14 @@ export const SPAN_ATTRIBUTES = {
 
 export type SpanName = keyof typeof SPAN_ATTRIBUTES;
 
+/**
+ * Attributes the telemetry instance itself puts on EVERY span it starts, from its own configuration, never from a
+ * caller (allowedAttributes drops them like any other unlisted key). `replica`: the emitting process's replica, the
+ * container's hostname (13c reviewer decision 7, D83), so a reader can tell "another process on the same replica"
+ * (same replica, another service.instance.id) from "another replica". Set by the worker only.
+ */
+export const PROCESS_SPAN_ATTRIBUTES = ["replica"] as const;
+
 /** Span events (step-13.md section 4): names only, never attributes. */
 export const SPAN_EVENTS = ["lease.lost", "illegal_transition", "screenshot.retry", "breaker.probe", "breaker.opened", "breaker.closed"] as const;
 
