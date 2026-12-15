@@ -118,7 +118,8 @@ npm run chaos -- --observability --keep-up    # 100 transfers, seeded kills and 
 ```
 
 The chaos run takes a few minutes and ends with `RESULT: PASS` or `RESULT: FAIL`; its report is written to
-`evidence/chaos/<time>-seed-<n>/check.txt`. While the stack is still up, open:
+`evidence/runs/chaos/<time>-seed-<n>/check.txt` (git-ignored, like every run's default output). While the stack is
+still up, open:
 
 - Grafana: <http://127.0.0.1:3000> (the "rote fleet" dashboard is the home page; no login)
 - Jaeger: <http://127.0.0.1:16686> (service `rote-api`; one trace per job)

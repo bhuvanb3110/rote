@@ -1,4 +1,4 @@
-# Step 17b: four follow-ups (D92; amendments to D71, D83, D88, D90, D91)
+# Step 17b: four follow-ups and a review round (D92, D93; amendments to D71, D83, D88, D90, D91)
 
 The plan: [`docs/history/plans/step-17b.md`](../../../docs/history/plans/step-17b.md). Branch `chore/followups`, from
 `main` at `59d6dd7`.
@@ -60,18 +60,8 @@ one orphan trace had no synthesized span), and Jaeger's in-memory store stops wi
 | `evidence/history/step-14/crash-matrix/` | 23/23 passed; canonical `after-submit` | 594 | 574 | 20 |
 | `evidence/proof/telemetry-failure/crash-matrix-telemetry-dead/` | 23/23 passed; canonical `after-submit` | 594 | 574 | 20 |
 
-Each folder's `screenshots-pruned.txt` gives the counts per scenario; 6.5 MiB became 0.2 MiB in each. **Not pruned
-(not part of the request):** seven matrices from before the rule still hold 3,284 PNGs.
-
-| Folder | PNGs |
-| --- | ---: |
-| `evidence/history/crash-matrix/before-day2/` | 111 |
-| `evidence/history/crash-matrix/step-08/` | 243 |
-| `evidence/history/crash-matrix/step-09/` | 554 |
-| `evidence/history/crash-matrix/step-10a/` | 594 |
-| `evidence/history/crash-matrix/step-10b-final-5-2/` | 594 |
-| `evidence/history/step-12/crash-matrix/` | 594 |
-| `evidence/proof/crash-matrix-30s-10s/` | 594 |
+Each folder's `screenshots-pruned.txt` gives the counts per scenario; 6.5 MiB became 0.2 MiB in each. The seven
+matrices from before the rule were left for the reviewer, who answered yes: see section 5.
 
 ## 4. Pre-tidy paths in code comments (D90 amendment)
 
@@ -92,3 +82,63 @@ Each folder's `screenshots-pruned.txt` gives the counts per scenario; 6.5 MiB be
 
 Step 17's "~135 comments" counted only some path forms. This count is every path MOVES.md maps, found by the
 script.
+
+The 12 "live" lines are gone since section 6: each stated an old default, and now states the new one. A dry run on
+`2cd789d` rewrites 0 and keeps no live line.
+
+# Review round: both open questions answered yes
+
+The reviewer approved PR #13 and asked for both in this PR.
+
+## 5. The seven pre-rule crash matrices, pruned (D88 amendment)
+
+`npm run crash-matrix:prune` on each (commit `7316e94`). Only `.png` files were deleted; every `run.jsonl`, log and
+JSON file is kept. No doc linked a PNG in any of them (searched first; `check:links` OK).
+
+| Folder | Scenarios | PNGs before | Deleted | Kept |
+| --- | --- | ---: | ---: | ---: |
+| `evidence/history/crash-matrix/before-day2/` | 1/16 passed (15 `LOST`, the bug Day 2 fixed); canonical `after-complete` | 111 | 0 | 111 |
+| `evidence/history/crash-matrix/step-08/` | 16/16; canonical `after-submit` | 243 | 233 | 10 |
+| `evidence/history/crash-matrix/step-09/` | 23/23; canonical `after-submit` | 554 | 534 | 20 |
+| `evidence/history/crash-matrix/step-10a/` | 23/23; canonical `after-submit` | 594 | 574 | 20 |
+| `evidence/history/crash-matrix/step-10b-final-5-2/` | 23/23; canonical `after-submit` | 594 | 574 | 20 |
+| `evidence/history/step-12/crash-matrix/` | 23/23; canonical `after-submit` | 594 | 574 | 20 |
+| `evidence/proof/crash-matrix-30s-10s/` | 23/23; its canonical `after-submit` run kept | 594 | 574 | 20 |
+| **Total** | | **3,284** | **3,063** | **221** |
+
+With sections 3 and 5, and the matrices pruned by hand in 12c, 13b and 13c, every committed matrix now follows the rule
+(each `matrix.md` checked).
+
+## 6. Every default output under a git-ignored `evidence/runs/<script>/` (D93)
+
+`src/evidence/runs.ts`'s `defaultRunDir` builds every default, and `.gitignore` ignores `evidence/runs/` (commit
+`2cd789d`).
+- **What moved:**
+  - the `--out` defaults of `chaos`, `crash-matrix`, `breaker-demo`, `evidence-day1-exit`, `mutation-check`,
+    `observability-proof` and `verify-scenarios`;
+  - the fixed outputs of `evidence-queue`, `evidence-tenant-confidence` and `evidence-transfer-replay`;
+  - the CLI recorder: `evidence/<runId>/` became `evidence/runs/cli/<runId>/`.
+- **Examples:** those in the `chaos-seeds` and `load-test` messages, the usage lines, and the two `.ps1` usage
+  examples.
+- **Docs:** the README Quickstart's report path (`evidence/runs/chaos/<time>-seed-<n>/check.txt`), and
+  `docs/OPERATING.md` ("Where runs write", the chaos default). `docs/CAPABILITIES.md` names where discovery writes.
+- **Tested** in `src/evidence/runs.test.ts`:
+  - `git check-ignore` agrees on `runs/`, and not on `proof/` or `history/`;
+  - a guard fails on any non-test `path.join` / `path.resolve` that builds a folder under `evidence/` outside
+    `defaultRunDir`.
+    - Applied to the code before the change (`7316e94`), its pattern finds 11 lines: the 10 defaults, plus one
+      trailing comment in `comment-paths.ts` that quoted one. After the change it finds 0.
+    - It cannot see a bare `"evidence"` string, which is what the CLI recorder returned; that default now comes from
+      `defaultRunDir("cli")` too.
+
+**Test runs of the review round.**
+
+| Log | Command | Files | Tests | Wall |
+| --- | --- | ---: | --- | ---: |
+| `test-logs/07-test-fast-runs-defaults.txt` | `test:fast`, before `2cd789d` | 90 | **1 failed**, 1045 passed | 226 s |
+| `test-logs/08-test-fast-runs-defaults-rerun.txt` | `test:fast` again, before `2cd789d` | 90 | 1046/1046 | 249 s |
+
+**A flake, reported.** Log 07's one failure was `src/catalog/apiMetrics.db.test.ts`, "a gauge query held by a
+lock…". One API request during the blocked scrape took 1,028 ms against its bound of 288 ms (baseline 38 ms).
+Nothing in this change touches the API or its metrics. The file then passed 3 of 3 alone, and the full `test:fast`
+rerun (log 08) passed.

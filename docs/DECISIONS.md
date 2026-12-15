@@ -3973,9 +3973,26 @@ must fail closed the same way replay does.
 `npm run crash-matrix:prune` on `evidence/history/step-14/crash-matrix/` and
 `evidence/proof/telemetry-failure/crash-matrix-telemetry-dead/`: both 23/23, so each keeps the canonical
 `after-submit` scenario's 20 PNGs; 574 deleted from each, 1,148 in all (6.5 MiB to 0.2 MiB each). Each folder's
-`screenshots-pruned.txt` lists the counts per scenario. Seven matrices from before the rule (Steps 7–12) still hold
+`screenshots-pruned.txt` lists the counts per scenario. Seven matrices from before the rule (Steps 7–12) still held
 all theirs: 111 to 594 each, 3,284 in all, `evidence/proof/crash-matrix-30s-10s/` (594) among them. They were not
-part of the request; whether to prune them is a question for the reviewer.
+part of the request; whether to prune them was a question for the reviewer.
+
+**Amendment (Step 17b review round, 2026-12-14): the seven pruned too, on the reviewer's answer.** Counts are PNGs
+before → kept:
+
+| Matrix | Before | Kept |
+| --- | --- | --- |
+| `evidence/history/crash-matrix/before-day2/` | 111 | 111 (15 of 16 failing, all kept; `after-complete` canonical) |
+| `evidence/history/crash-matrix/step-08/` | 243 | 10 |
+| `evidence/history/crash-matrix/step-09/` | 554 | 20 |
+| `evidence/history/crash-matrix/step-10a/` | 594 | 20 |
+| `evidence/history/crash-matrix/step-10b-final-5-2/` | 594 | 20 |
+| `evidence/history/step-12/crash-matrix/` | 594 | 20 |
+| `evidence/proof/crash-matrix-30s-10s/` | 594 | 20 (its canonical `after-submit` run, as the reviewer asked) |
+
+3,063 deleted, 221 kept. No doc linked a PNG in any of them. Checked over every committed `matrix.md`: each matrix now
+holds only its failing scenarios' and one canonical run's PNGs. The four `ci-linux-*` runs hold none; 12c, 13b and 13c
+were pruned by hand at the time (`crash-matrix-pruned.txt` beside them).
 
 ## D89: knip is a pinned devDependency, run by `npm run deadcode`; not a CI gate
 
@@ -4161,5 +4178,46 @@ was *issued* 155 ms after the recovery write; 751 ms is when chaos logged the ev
 **Why.** A telemetry-only orphan must never fail a correct run, and an orphan nobody can explain must always fail
 one. The responsible worker is a fact the rows hold, and the kill is a fact `events.jsonl` holds; the rule asks for
 both.
+
+**Date.** 2026-12-14
+
+## D93: Every run's default output goes under a git-ignored `evidence/runs/<script>/`
+
+(Step 17b's review round; `docs/history/plans/step-17b.md` item 6; the reviewer's answer to the step's open
+question 2.)
+
+**Decision.**
+- `src/evidence/runs.ts`: `defaultRunDir(script, ...parts)` = `evidence/runs/<script>/...`, the one place a default
+  output folder is built. `.gitignore` ignores `evidence/runs/`.
+- What moved, each to `evidence/runs/<the script's file name>/`, keeping its old leaf name:
+  - the `--out` defaults of `chaos`, `crash-matrix`, `breaker-demo`, `evidence-day1-exit`, `mutation-check`,
+    `observability-proof` and `verify-scenarios`;
+  - the fixed outputs of `evidence-queue`, `evidence-tenant-confidence` and `evidence-transfer-replay`;
+  - the CLI's evidence recorder (`discover`, `replay`, `catalog invoke`, `operator`): `evidence/<runId>/` became
+    `evidence/runs/cli/<runId>/`. Under vitest it still writes to the OS temp folder.
+- The examples in the "`--out` is required" messages (`chaos-seeds`, `load-test`) and the usage lines point into
+  `evidence/runs/` too. `comment-paths`' `LIVE` list (D90 amendment) is empty, since no live comment names a
+  pre-tidy folder any more.
+- Committed evidence is moved deliberately: into `evidence/proof/` when the README or FLEET_DESIGN cites it, into
+  `evidence/history/<step>/` otherwise.
+- **Guarded** by `src/evidence/runs.test.ts`: `git check-ignore` agrees on `runs/` (and not on `proof/` or
+  `history/`), and no non-test file under `scripts/` or `src/` builds a folder under `evidence/` with
+  `path.join` / `path.resolve` except through `defaultRunDir`.
+
+**Alternatives considered.**
+- **Defaults into `evidence/history/`** (the question as first asked): a routine run would still create untracked
+  files in a stranger's clone, and a commit would have to leave them out by hand.
+- **No defaults at all** (`--out` required everywhere, as `chaos-seeds` and `load-test` do): the README Quickstart
+  would need one more argument. A run that is only being looked at needs no name.
+- **Leaving the CLI recorder at `evidence/`:** it is the most routine run of all, and it wrote straight into the top
+  of `evidence/`, beside `proof/` and `history/`.
+
+**Why.** The reviewer's answer: routine runs never recreate old top-level folders or clutter a clone, and committed
+evidence is moved on purpose.
+
+**Limit.** The committed capability artifacts still cite discovery transcripts at their pre-tidy
+`evidence://evidence/<runId>/` paths. An artifact's content is bound to its approval digest, so they are left as they
+are. A new discovery's transcript reference will name `evidence/runs/cli/<runId>/`, a folder that is not committed
+until it is moved.
 
 **Date.** 2026-12-14

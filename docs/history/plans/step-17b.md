@@ -146,3 +146,17 @@ section records it.
 
 **Proof:** `test:fast` before each code commit, the full `npm test` once, `check:links`; push, then the four
 required checks.
+
+### Built (2026-12-14)
+
+As planned. Where the build left it:
+- **More than the three scripts named in the question.** Ten scripts plus the CLI recorder had a default or fixed
+  output under the top of `evidence/`.
+- **The `.ps1` usage examples moved too** (`-Log evidence/step-07/...`): following one would recreate an old folder.
+  `comment-paths`' `LIVE` list is now empty.
+- **One stale record path in a message** (`evidence-day1-exit`: Step 6's digest record) now names its post-tidy place.
+- **A flake, reported:** `apiMetrics.db.test.ts`'s blocked-scrape timing failed once under `test:fast` (1,028 ms
+  against 288 ms), then passed 3 of 3 alone and on the full rerun.
+- **Not done:** `evidence/README.md` (the evidence index) is unchanged. The edit adding a line about `runs/` was
+  declined during the build; `docs/OPERATING.md`'s "Where runs write" carries it.
+- Counts and logs: `evidence/history/step-17b/README.md`, sections 5 and 6. Next free: D94, mutant 20.

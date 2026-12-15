@@ -141,11 +141,22 @@ npm run breaker-demo -- --mode hard|drift [--no-breaker] [--screenshot] --out <d
 npm run load-test -- --out <dir>                      # throughput at 1, 2, 4, 6 and 8 workers, 3 runs each
 ```
 
+**Where runs write.** A run given no `--out` writes under `evidence/runs/<script>/` (for example
+`evidence/runs/chaos/<time>-seed-<n>/`, `evidence/runs/verify-scenarios/settle-vs-history-lag/`,
+`evidence/runs/mutation-check/`). The CLI's own runs (`discover`, `replay`, `catalog invoke`, `operator`) write under
+`evidence/runs/cli/<runId>/`. Git ignores `evidence/runs/`, so routine runs never show up as changes. `chaos-seeds`
+and `load-test` have no default; their "`--out` is required" messages suggest a folder under `evidence/runs/` too.
+Evidence a document will cite is committed on purpose:
+- runs the README or [FLEET_DESIGN](FLEET_DESIGN.md) cite go into [`evidence/proof/`](../evidence/proof/);
+- a step's other runs go into [`evidence/history/`](../evidence/history/).
+
+CI's evidence credential gate then scans every evidence file the branch adds or changes.
+
 - **Chaos** ([`scripts/chaos.ts`](../scripts/chaos.ts)) builds and starts the stack, resets the queue and the bank's
   ledger, enqueues the jobs through the API, then runs the seeded schedule: a worker killed every 5–15 s and
   restarted, and one 45 s freeze. The harness is the supervisor: Compose never restarts a worker, so every restart is
   logged. It drains until every job is settled, then runs the oracle and the family's judge. Evidence goes to
-  `evidence/chaos/<time>-seed-<n>/` by default; the run stops the stack at the end unless `--keep-up`.
+  `evidence/runs/chaos/<time>-seed-<n>/` by default; the run stops the stack at the end unless `--keep-up`.
   - `--bank-fault` adds the bank down for 30 s and slow for 60 s; `--bank-fault --no-kills` keeps only the bank
     faults.
   - `--observability` brings Jaeger, Prometheus and Grafana up with the run, reads every job's trace back from Jaeger

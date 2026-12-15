@@ -107,8 +107,8 @@ Recorded as found; each names its planned fix or the step that owns it.
 
 ## Fleet Step 17b: four follow-ups (2026-12-14)
 
-Branch `chore/followups`. The plan: `docs/history/plans/step-17b.md`. D92; amendments to D71, D83, D88, D90 and D91.
-No mutant (the mutation check's 19 stand). Next free: D93, mutant 20.
+Branch `chore/followups`. The plan: `docs/history/plans/step-17b.md`. D92 and D93; amendments to D71, D83, D88, D90
+and D91. No mutant (the mutation check's 19 stand). Next free: D94, mutant 20.
 - **The orphan rule** (D92): an orphan passes only when the worker that should have emitted its missing parent was
   killed within 3 s after the write that should have produced it.
   - For a row its holder closed, that is the holder; for a row a recovery closed `crashed`, the recovering worker,
@@ -118,13 +118,22 @@ No mutant (the mutation check's 19 stand). Next free: D93, mutant 20.
 - **A synthesized span's `replica`** is the dead worker's (`replicaOfWorkerId`, from `<hostname>-<pid>-<4 hex>`); the
   recoverer's own is `emitted_by_replica` (D83 amendment). **Changing the worker id's shape** (`src/worker/main.ts`)
   breaks the parse; `telemetryEvents.test.ts` holds the shape.
-- **Step 14's and 13a's crash matrices are pruned** (D88 amendment), 594 to 20 each. Seven matrices from before the
-  rule (`evidence/history/crash-matrix/{before-day2,step-08,step-09,step-10a,step-10b-final-5-2}/`,
-  `evidence/history/step-12/crash-matrix/`, `evidence/proof/crash-matrix-30s-10s/`) still hold 3,284 PNGs: open.
+- **Every committed crash matrix follows the screenshot rule** (D88 amendments). Step 14's and 13a's went from 594 to
+  20 each. The seven from before the rule (`evidence/history/crash-matrix/{before-day2,step-08,step-09,step-10a,
+  step-10b-final-5-2}/`, `evidence/history/step-12/crash-matrix/`, `evidence/proof/crash-matrix-30s-10s/`) went from
+  3,284 to 221 (review round).
+- **Default outputs go under `evidence/runs/<script>/`, git-ignored** (D93, `src/evidence/runs.ts`). That covers
+  every script's `--out` default, the fixed outputs, and the CLI recorder (`evidence/runs/cli/<runId>/`).
+  - **A new script** builds its default with `defaultRunDir`. `runs.test.ts` fails on a `path.join("evidence", …)`
+    anywhere else in `scripts/` or `src/`.
+  - **To commit a run,** move it into `evidence/proof/` or `evidence/history/`; nothing under `runs/` is ever
+    tracked.
+  - **The flake seen once** (review round, `test-logs/07`): `apiMetrics.db.test.ts`'s blocked-scrape test, a request
+    at 1,028 ms against a 288 ms bound under `test:fast`'s full load. It passed 3 of 3 alone and on the full rerun.
 - **Code comments cite the new paths** (D90 amendment, `scripts/comment-paths.ts`). Only `db/migrations/` (never
-  edited), the tidy's own files, string literals, and 12 lines that state a live default or a usage line still show
-  pre-tidy paths. A new path move: rerun the script (dry run first; `--write` proves the comment-free emit is
-  unchanged), and add any line that states a live default to its `LIVE` list.
+  edited), the tidy's own files and string literals still show pre-tidy paths. The 12 "live" lines are gone with D93,
+  and the `LIVE` list is empty. A new path move: rerun the script (dry run first; `--write` proves the comment-free
+  emit is unchanged), and add any line that states a live default to its `LIVE` list.
 - **TypeScript 7 has no JS API** (`typescript` 7.0.2 ships only `tsc`): a script that needs to parse TypeScript cannot
   `import "typescript"`. `oxc-parser` and `esbuild` are installed only as transitive dependencies (of knip, tsx and
   vite).
