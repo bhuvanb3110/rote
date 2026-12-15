@@ -2,7 +2,7 @@
 # appends "exit=<code> wall_seconds=<s>". cmd.exe does the redirection so the log is the exact UTF-8
 # that vitest wrote (PowerShell 5.1's own redirection re-encodes it as UTF-16).
 #
-# Usage: powershell -File scripts/npm-test-log.ps1 -Log evidence/step-07/<name>.txt
+# Usage: powershell -File scripts/npm-test-log.ps1 -Log evidence/runs/npm-test-log/<name>.txt   (git-ignored: D93)
 #        powershell -File scripts/npm-test-log.ps1 -Log <file> -Script test:fast   (any npm script; default "test")
 param([Parameter(Mandatory = $true)][string]$Log, [string]$Script = "test")
 if ($Script -notmatch '^[A-Za-z0-9:_-]+$') { throw "-Script must be an npm script name, got '$Script'" }

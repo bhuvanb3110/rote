@@ -12,11 +12,6 @@ it runs unattended. A fleet of workers then replays that artifact deterministica
 time. Irreversible actions, such as a money transfer, run crash-safely: a worker can die at any moment, and before
 anything is retried the fleet reads the bank's own history to learn whether the transfer already happened.
 
-**Resume summary:** Built rote, a crash-safe automation fleet for bank back-office web apps with no API (TypeScript,
-Playwright, Postgres, Docker, OpenTelemetry): an LLM records each task once and workers replay it with no model calls;
-across [10,000 chaos-tested transfers with 1,582 worker kills](evidence/proof/chaos-20-seeds/tally.md) it made 0
-duplicate and 0 lost transfers, and its tests catch [19/19 planted bugs](evidence/proof/mutation-check/report.md).
-
 ## Results
 
 Every number is read from a committed, script-written run. Correctness is judged only by the mock bank's own ledger.
@@ -25,11 +20,11 @@ Every number is read from a committed, script-written run. Correctness is judged
 | --- | --- | --- |
 | Chaos: 20 seeded runs × 500 transfers on 4 workers, a worker killed every 5–15 s, plus one 45 s freeze per run | 10,000 transfers, 1,582 kills: **0 duplicate transfers, 0 lost jobs**. 1 job went to a person by design (it hit the 5-death crash cap); the ledger shows no money moved for it | [tally](evidence/proof/chaos-20-seeds/tally.md), [write-up](evidence/proof/chaos-20-seeds/README.md), [independent recount](evidence/proof/chaos-20-seeds-recount/recount.txt) |
 | Crash-point matrix: a worker killed at each of 16 points in a transfer, plus 7 two-fault recovery scenarios | **23/23**, exactly 1 ledger row each, at production timing (30 s lease, 10 s heartbeat) and at 5 s / 2 s | [production timing](evidence/proof/crash-matrix-30s-10s/README.md), [the shipped code](evidence/proof/crash-matrix-5s-2s/matrix.md) |
-| Mutation check: known bugs planted one at a time, including screenshots taken without their credential mask (in replay and in discovery) | **19/19** caught by the tests | [report](evidence/proof/mutation-check/report.md) |
+| Mutation check: known bugs planted one at a time, including screenshots taken without their credential mask | **19/19** caught by the tests | [report](evidence/proof/mutation-check/report.md) |
 | Circuit breaker: one bank's Transfer button renamed for 74 s, 4 workers, 200 transfers over three banks | A broken locator stopped after **6 failed attempts and 0 failed jobs**, against **75 failed attempts and 16 failed jobs** without the breaker. The other banks kept running; 0 duplicates, 0 lost in both | [with the breaker](evidence/proof/breaker/demo-hard/check.txt), [without](evidence/proof/breaker/demo-hard-no-breaker/check.txt) |
 | A fresh clone, running the Quickstart below verbatim (at commit `b64d75c`) | PASS: every command exit 0; the chaos run 100/100 ok, 0 duplicates, 0 lost, 0 orphan spans; Grafana and Jaeger show the run | [log](evidence/proof/clean-clone-check/README.md) |
 | Telemetry does not change outcomes | Jaeger and Prometheus stopped mid-run: 100/100 ok, 0 duplicates. Crash matrix with every export failing: 23/23 | [chaos](evidence/proof/telemetry-failure/chaos-telemetry-stopped-seed-2079684057/check.txt), [matrix](evidence/proof/telemetry-failure/crash-matrix-telemetry-dead/matrix.md) |
-| Load test: 200 transfers per run, no faults, 3 runs each at 1, 2, 4, 6 and 8 workers on one 4-core laptop | Median **33.4 → 74.7 → 79.2 jobs/min** at 1 → 4 → 8 workers: 2.2× at 4 workers, then flat, because the laptop's CPU runs out (the bank, Postgres and the queue stay far from their limits). 0 duplicates, 0 lost in all 16 runs. 4 workers is the operating point on this laptop; beyond that, add CPU or machines | [summary](evidence/proof/load-test/summary.md), [analysis](docs/FLEET_DESIGN.md#how-fast-it-goes-the-load-test) |
+| Load test: 200 transfers per run, no faults, 3 runs each at 1, 2, 4, 6 and 8 workers on one 4-core laptop | Median **33.4 → 74.7 → 79.2 jobs/min** at 1 → 4 → 8 workers: flat past 4 because the laptop's CPU runs out. 0 duplicates, 0 lost in all 16 runs | [summary](evidence/proof/load-test/summary.md), [analysis](docs/FLEET_DESIGN.md#how-fast-it-goes-the-load-test) |
 
 ![Throughput against workers: the median flattens near 80 jobs/min from 4 workers on, far below ideal scaling](evidence/proof/load-test/throughput.svg)
 
@@ -92,7 +87,7 @@ stateDiagram-v2
 
 ## What it looks like
 
-![Grafana "rote fleet" dashboard during chaos run seed 1174209424, taken after 7 kills, at least 4 recovered crashes and 1 verify decision(s): workers alive dips below 4 at each kill and restart, and the crash budget and recoveries panels rise.](evidence/proof/observability/dashboard-during-chaos.png)
+![Grafana rote fleet dashboard during chaos run seed 1174209424, after 7 kills, at least 4 recovered crashes and one verify decision: workers alive dips at each kill and restart, and the crash budget and recoveries panels rise.](evidence/proof/observability/dashboard-during-chaos.png)
 
 The Grafana dashboard during a chaos run, after 7 kills: workers alive dips at each kill and restart, the crash
 budget rises, and a recovery is counted. The must-be-zero counters read 0.
@@ -118,7 +113,8 @@ npm run chaos -- --observability --keep-up    # 100 transfers, seeded kills and 
 ```
 
 The chaos run takes a few minutes and ends with `RESULT: PASS` or `RESULT: FAIL`; its report is written to
-`evidence/chaos/<time>-seed-<n>/check.txt`. While the stack is still up, open:
+`evidence/runs/chaos/<time>-seed-<n>/check.txt` (git-ignored, like every run's default output). While the stack is
+still up, open:
 
 - Grafana: <http://127.0.0.1:3000> (the "rote fleet" dashboard is the home page; no login)
 - Jaeger: <http://127.0.0.1:16686> (service `rote-api`; one trace per job)
@@ -126,7 +122,7 @@ The chaos run takes a few minutes and ends with `RESULT: PASS` or `RESULT: FAIL`
 `docker compose down` stops everything. Tests, the crash matrix, the mutation check and every other command are in
 [docs/OPERATING.md](docs/OPERATING.md).
 
-## Honest limits
+## Limits
 
 - **A mock bank, not a real one.** It has fake data and an in-memory ledger. Real back-office apps will differ in
   their history pages, session rules and failure modes.

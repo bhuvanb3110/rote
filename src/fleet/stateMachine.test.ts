@@ -1,5 +1,5 @@
 // recoveryAction (T6), completionAllowed (T4's guard), classifyLookup and verifyDecision (Step 9): one
-// case per row of docs/plans/step-08.md sections 3, 4 and 5, plus step-09 reviewer decision 5 (the
+// case per row of docs/history/plans/step-08.md sections 3, 4 and 5, plus step-09 reviewer decision 5 (the
 // deferral); Step 10: the requeue backoff (D49). jobOutcomeFor's rows are in jobOutcome.test.ts.
 import { describe, expect, it } from "vitest";
 import type { ReplayResult } from "../artifact/index.js";

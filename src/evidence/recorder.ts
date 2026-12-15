@@ -4,14 +4,16 @@
 import { mkdir, appendFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { defaultRunDir } from "./runs.js";
 
 /**
  * Vitest always sets process.env.VITEST, regardless of config -- used here so test runs
  * physically cannot write into the committed evidence/ folder, without every test file needing
- * to remember to pass evidenceBaseDir itself.
+ * to remember to pass evidenceBaseDir itself. Outside tests, the CLI's runs (discover, replay,
+ * catalog invoke, operator) go to the git-ignored evidence/runs/cli/<runId>/ (D93).
  */
 export function defaultEvidenceBaseDir(): string {
-  return process.env.VITEST ? path.join(os.tmpdir(), "rote-evidence-test") : "evidence";
+  return process.env.VITEST ? path.join(os.tmpdir(), "rote-evidence-test") : defaultRunDir("cli");
 }
 
 export interface RunLogEntry {

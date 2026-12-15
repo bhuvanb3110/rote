@@ -1,4 +1,4 @@
-// Where the worker's Day-3 metrics are counted (docs/plans/step-13a.md section 3; step-13.md section 5), in one
+// Where the worker's Day-3 metrics are counted (docs/history/plans/step-13a.md section 3; step-13.md section 5), in one
 // place so each call site is one line. Every function here only CALLS telemetry (never awaited, never throws:
 // the Telemetry contract) and returns nothing: no decision reads anything from it (rule 8).
 //
@@ -11,7 +11,7 @@
 //                         recordTerminal
 //   recordReconcileClaim  a reconcile claim that closed a dead reconciler: worker_crashes_total{kind="reconciler"}
 //
-// Step 13b (docs/plans/step-13b.md, D68, D69): the job's spans, one trace per job across attempts and workers.
+// Step 13b (docs/history/plans/step-13b.md, D68, D69): the job's spans, one trace per job across attempts and workers.
 //   AttemptSpans    job.dequeue, browser.acquire, commit.intent, job.complete (T4) under job.attempt, then job.attempt
 //                   itself: its deterministic id when THIS worker's T4 / T5 closed the attempt row, a fresh id otherwise
 //                   (Step 14: job.dequeue carries a probe claim, job.attempt the breaker transition its write caused)
@@ -20,6 +20,8 @@
 //   recordReconcileClaimSpans  a dead reconciler's job.reconcile, synthesized by the claim that closed it
 // Every span is emitted AFTER the write it describes committed, with explicit start / end times, by plain calls that
 // are never awaited; with traces off nothing here runs at all. Attributes pass names.ts's allowlist on top.
+// A synthesized holder's `replica` is the DEAD worker's (parsed from its worker id), and the recovering process's own
+// is `emitted_by_replica` (D83's amendment, Step 17b); job.recover is the recoverer's own span and keeps its replica.
 import type { LookupReading, VerifyDecision } from "../fleet/stateMachine.js";
 import { describeTransition, type BreakerTransition } from "../fleet/breaker.js";
 import type { JobRow } from "../queue/index.js";
@@ -89,6 +91,17 @@ interface Emit {
   end?: number;
   attributes: SpanAttributes;
   events?: string[];
+  /** A holder synthesized for this DEAD worker (its worker id): the span's `replica` is that worker's (D83 amendment). */
+  synthesizedFor?: string;
+}
+
+/**
+ * The replica (container hostname) a worker id was minted on: `<hostname>-<pid>-<4 hex>` (src/worker/main.ts). Null
+ * for an id of another shape (a ROTE_WORKER_ID override, a test's "w-1"): unknown, never guessed.
+ */
+export function replicaOfWorkerId(workerId: string): string | null {
+  const m = /^(.+)-\d+-[0-9a-f]{4}$/.exec(workerId);
+  return m ? m[1]! : null;
 }
 
 /** One finished span, start and end given. */
@@ -100,6 +113,7 @@ function emit(telemetry: Telemetry, name: SpanName, e: Emit): void {
     spanId: e.spanId,
     startTime: e.start,
     attributes: e.attributes,
+    ...(e.synthesizedFor === undefined ? {} : { synthesizedFor: { replica: replicaOfWorkerId(e.synthesizedFor) } }),
   });
   for (const event of e.events ?? []) span.addEvent(event);
   span.end(Math.max(e.start, e.end ?? Date.now()));
@@ -331,6 +345,7 @@ export function recordRecoverySpans(telemetry: Telemetry, r: RecoveredJob, worke
         start: Math.min(time(a.startedAt) ?? end, end),
         end,
         attributes: { attempt: a.attempt, worker_id: a.workerId, fencing_token: r.previousToken, commit_intent: a.commitIntent, transition: r.action.label, synthesized: true },
+        synthesizedFor: a.workerId,
       }),
     );
   }
@@ -343,6 +358,7 @@ export function recordRecoverySpans(telemetry: Telemetry, r: RecoveredJob, worke
         start: Math.min(time(p.startedAt) ?? end, end),
         end,
         attributes: { phase: PHASE_LABEL[p.reason] ?? "other", result: "crashed", worker_id: p.workerId, fencing_token: r.previousToken, synthesized: true },
+        synthesizedFor: p.workerId,
       }),
     );
   }
@@ -371,6 +387,7 @@ export function recordReconcileClaimSpans(
         fencing_token: claim.previousToken!,
         synthesized: true,
       },
+      synthesizedFor: p.workerId,
     }),
   );
 }

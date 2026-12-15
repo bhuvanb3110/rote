@@ -1,5 +1,5 @@
-// What each crash point must end in, per Day-2 step (docs/plans/step-08.md section 9; Step 9 in
-// docs/plans/step-09.md). The crash-point matrix (scripts/crash-matrix.ts) passes a point only if the
+// What each crash point must end in, per Day-2 step (docs/history/plans/step-08.md section 9; Step 9 in
+// docs/history/plans/step-09.md). The crash-point matrix (scripts/crash-matrix.ts) passes a point only if the
 // fault fired there (both faults, for a two-fault scenario), the oracle says what it should, AND the
 // final job matches this expectation: "oracle ok" alone is not enough after Day 2 (a needs_human job
 // with 0 rows passes the oracle but is the wrong answer once verify exists).

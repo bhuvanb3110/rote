@@ -1,4 +1,4 @@
-// The one seam all fleet telemetry goes through (step-13.md section 2 rule 1, docs/plans/step-13a.md section 3).
+// The one seam all fleet telemetry goes through (step-13.md section 2 rule 1, docs/history/plans/step-13a.md section 3).
 // Like WorkerMetrics/NO_METRICS: the default is a no-op, and the OpenTelemetry implementation (otel.ts) is chosen
 // at startup by configuration (config.ts).
 //
@@ -51,6 +51,12 @@ export interface StartSpanOptions {
   attributes?: SpanAttributes;
   /** Epoch ms; default now. */
   startTime?: number;
+  /**
+   * A synthesized span (D68): the holder a recovery emits for a DEAD worker (D83's amendment, Step 17b). Its `replica`
+   * is then the dead worker's (`replica`; null or not a plain identifier: no `replica` at all, never a wrong one), and
+   * this process's own replica goes to `emitted_by_replica`. Absent: an ordinary span; `replica` is this process's.
+   */
+  synthesizedFor?: { replica: string | null };
 }
 
 export type MetricsHandler = (req: IncomingMessage, res: ServerResponse) => void;

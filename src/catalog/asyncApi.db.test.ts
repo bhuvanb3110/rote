@@ -1,4 +1,4 @@
-// The async API (docs/plans/step-06.md section 4, reviewer decisions B4, B5, B7) over real Postgres:
+// The async API (docs/history/plans/step-06.md section 4, reviewer decisions B4, B5, B7) over real Postgres:
 // 201 / 200 / 409 / 400 / 404 / 422 / 503, GET /jobs/:id shape and tenant scoping, and no credential
 // value in any response or stored row. Uses the committed artifacts/ and status/ (transfer is
 // approved for its current version and content).

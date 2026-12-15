@@ -1,4 +1,4 @@
-// The redacting error handler (docs/plans/step-12b.md item 2, D62). A fake credential travels in a malformed
+// The redacting error handler (docs/history/plans/step-12b.md item 2, D62). A fake credential travels in a malformed
 // body, a header and a cookie, and must appear in no log line and no response, from any of the three apps.
 //
 // Two things keep this test honest:

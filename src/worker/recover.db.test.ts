@@ -1,5 +1,5 @@
-// T6 (recovery of expired leases) against real Postgres (docs/plans/step-08.md section 8, DB; Step 9's
-// rows from docs/plans/step-09.md): every row of the recovery table, the token bump, the dead holder's
+// T6 (recovery of expired leases) against real Postgres (docs/history/plans/step-08.md section 8, DB; Step 9's
+// rows from docs/history/plans/step-09.md): every row of the recovery table, the token bump, the dead holder's
 // attempt and phase rows, the verify cycle (dead phases, deferrals, hand-offs), the database clock, and
 // concurrent recoverers recovering -- or claiming to verify -- each job exactly once.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -9,6 +9,7 @@ import { createTestSchema, resetQueueTables, testDatabaseUrl, type TestSchema } 
 import { writeCommitIntent } from "./intent.js";
 import { CLAIM_EXPIRED_SQL, CLAIM_TO_VERIFY_SQL, createRecoverySweep, recoverExpired, recoverOne, RECOVER_JOB_SQL } from "./recover.js";
 import { readVerifyCycle } from "./verifySql.js";
+import { recovererOf } from "../telemetry/orphans.js";
 
 const CAP = {
   id: "cap",
@@ -81,6 +82,7 @@ describe("T6: one row per line of the recovery table", () => {
     expect(a).toMatchObject({ outcome: "crashed", fencing_token: 1 });
     expect(a.ended_at).toBeInstanceOf(Date);
     expect(a.error).toBe("lease expired in running; recovered by rescuer (T6.1 requeue)");
+    expect(recovererOf(a.error), "the orphan rule reads the recoverer from this text (D92)").toBe("rescuer");
     const again = await dequeue(pool, { workerId: "w2", leaseSeconds: LEASE });
     expect(again).toMatchObject({ id: job.id, attempt: 2, crashes: 1, fencing_token: 3 }); // dequeue bumps it again
   });
@@ -134,7 +136,9 @@ describe("T6: one row per line of the recovery table", () => {
     const remaining = (await pool.query("SELECT EXTRACT(EPOCH FROM lease_expires_at - now())::float8 AS s FROM jobs WHERE id = $1", [job.id])).rows[0].s;
     expect(remaining).toBeGreaterThan(LEASE - 2);
     expect(after.commit_intent_at).toBeInstanceOf(Date); // kept: evidence that an intent was written
-    expect((await attemptRows(job.id))[0]).toMatchObject({ outcome: "crashed" });
+    const [dead] = await attemptRows(job.id);
+    expect(dead).toMatchObject({ outcome: "crashed" });
+    expect(recovererOf(dead.error), "the orphan rule reads the recoverer from this text (D92)").toBe("rescuer");
     expect(await phases(job.id)).toEqual([
       expect.objectContaining({ fencing_token: 2, worker_id: "rescuer", reason: "lease_expired_in_committing", prior_status: null, decision: null, ended_at: null }),
     ]);
@@ -155,6 +159,7 @@ describe("T6: one row per line of the recovery table", () => {
       [3, "v2", "lease_expired_in_verifying", null],
     ]);
     expect(p[0].error).toBe("lease expired in verifying; recovered by v2 (T6.5 verify)");
+    expect(recovererOf(p[0].error), "the orphan rule reads the recoverer from this text (D92)").toBe("v2");
   });
 
   it("the death that reaches the crash cap after the intent -> T6.6 escalate: needs_human / crash_limit (D58); 3 dead verifiers alone no longer escalate", async () => {
@@ -321,7 +326,7 @@ describe("T6 under concurrency", () => {
     } finally {
       await Promise.all(pools.map((p) => p.end()));
     }
-  }, 60_000); // correctness under concurrency; 50 jobs x 8 pools can take > 5 s on a loaded machine (evidence/step-10/flakes.md 2)
+  }, 60_000); // correctness under concurrency; 50 jobs x 8 pools can take > 5 s on a loaded machine (evidence/history/step-10/flakes.md 2)
 
   it("8 concurrent verifiers re-claiming 16 expired verifying jobs (looping until none is left): each claimed exactly once, one open phase each", async () => {
     for (let i = 0; i < 16; i += 1) await committing();
@@ -353,7 +358,7 @@ describe("T6 under concurrency", () => {
     } finally {
       await Promise.all(pools.map((p) => p.end()));
     }
-  }, 60_000); // correctness under concurrency; 50 jobs x 8 pools can take > 5 s on a loaded machine (evidence/step-10/flakes.md 2)
+  }, 60_000); // correctness under concurrency; 50 jobs x 8 pools can take > 5 s on a loaded machine (evidence/history/step-10/flakes.md 2)
 });
 
 describe("createRecoverySweep (the worker's beforeDequeue)", () => {

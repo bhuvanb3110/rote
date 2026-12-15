@@ -1,5 +1,5 @@
 // The heartbeat class (T2's caller) with fake timers and a fake extend(): no Postgres, no browser
-// (docs/plans/step-08.md section 8, unit). The SQL itself is tested in heartbeat.db.test.ts.
+// (docs/history/plans/step-08.md section 8, unit). The SQL itself is tested in heartbeat.db.test.ts.
 import { describe, expect, it } from "vitest";
 import type { Queryable } from "../queue/index.js";
 import { Heartbeat, validateLeaseTiming, type HeartbeatTimers, type LeaseArgs } from "./heartbeat.js";

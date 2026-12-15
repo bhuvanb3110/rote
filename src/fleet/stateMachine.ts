@@ -1,4 +1,4 @@
-// The fleet's state machine as pure functions (docs/plans/step-08.md section 7). Every decision about
+// The fleet's state machine as pure functions (docs/history/plans/step-08.md section 7). Every decision about
 // a job's next state is made HERE; the SQL in src/worker/ (T2 heartbeat, T3 commit intent, T4
 // completion, T6 recovery) executes it and repeats its guards, and nothing decides in SQL alone. The
 // worker code, the unit tests, the pure-model property tests and the model-vs-real test all use these
@@ -15,7 +15,7 @@
 //   ownAttempts       the job's own attempts: its leases minus its deaths before the intent (Step 10b, D57,
 //                     D58: two budgets)
 //   classifyLookup    what one history lookup said: a count, the bank unavailable, transient, unreadable
-//   verifyDecision    what a verify phase concludes from its lookups (Step 9, docs/plans/step-08.md
+//   verifyDecision    what a verify phase concludes from its lookups (Step 9, docs/history/plans/step-08.md
 //                     section 5, plus step-09 reviewer decisions 4-5: deferral)
 //   reconcileDecision what the reconcile pass concludes from its one lookup (Step 10, D50), and
 //                     jobSettled: terminal with no automatic reconcile still to run (GET /jobs/:id `settled`)
@@ -23,7 +23,7 @@
 //                     the workers' pass at the cap, abandon its reconcile (R3) (Step 10b, D59)
 //   reconcileStatus   none / pending / reconciled / flagged / abandoned (GET /jobs/:id `reconcile`, D59)
 //
-// jobOutcomeFor (docs/plans/step-06.md section 2, reviewer decisions 2-3), tested row by row. The
+// jobOutcomeFor (docs/history/plans/step-06.md section 2, reviewer decisions 2-3), tested row by row. The
 // load-bearing rules:
 //   - a business outcome is final, never retried (D21);
 //   - anything that MAY have committed (commitUncertain, or a throw after the commit intent was -- or
@@ -94,7 +94,7 @@ export interface JobOutcome {
 export const MAX_ERROR_LENGTH = 2000;
 
 // ---------------------------------------------------------------------------------------------------
-// The two budgets (Step 10b: docs/plans/step-10.md, the reviewer decisions during 10b; D57, D58).
+// The two budgets (Step 10b: docs/history/plans/step-10.md, the reviewer decisions during 10b; D57, D58).
 //
 //   attempts  the job's OWN failures (max_attempts, default 3): a run that failed before its intent (T4),
 //             or an attempt that reached its intent and was verified not committed (T7 resubmitted /
@@ -245,7 +245,7 @@ export function jobOutcomeFor(end: RunEnd, ctx: OutcomeContext): JobOutcome {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// T4 (completion) state guard, Step 8 (docs/plans/step-08.md section 3).
+// T4 (completion) state guard, Step 8 (docs/history/plans/step-08.md section 3).
 //
 // A live owner is in `running` (before its commit intent) or `committing` (after it). From `running`
 // any final state, or a requeue, may be written. From `committing` only `succeeded` (the bank
@@ -263,7 +263,7 @@ export function completionAllowed(from: JobState, to: CompletionTarget): boolean
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Requeue backoff (Step 10: docs/plans/step-10.md section 1; reviewer decision 2, option B; D49).
+// Requeue backoff (Step 10: docs/history/plans/step-10.md section 1; reviewer decision 2, option B; D49).
 //
 // A failure BEFORE the commit intent is requeued by T4 (jobOutcomeFor's "queued"). Without a backoff the
 // next worker picks it up at once, so during a 30 s bank outage every attempt fails in about a second
@@ -320,7 +320,7 @@ export function minRequeueScheduleSeconds(maxAttempts: number, config: RequeueBa
 }
 
 // ---------------------------------------------------------------------------------------------------
-// T6 (recovery of an expired lease): Step 8 (docs/plans/step-08.md section 4), Step 9 (verify).
+// T6 (recovery of an expired lease): Step 8 (docs/history/plans/step-08.md section 4), Step 9 (verify).
 //
 // Every action bumps the fencing token, so "the token changed" always means "the old holder is
 // fenced" (reviewer decision 3), and closes the dead holder's attempt row (and, for a verifier, its
@@ -530,7 +530,7 @@ export function recoveryAction(row: RecoveryRow): RecoveryAction {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Verify (Step 9: docs/plans/step-08.md section 5; step-09 reviewer decisions 4 and 5).
+// Verify (Step 9: docs/history/plans/step-08.md section 5; step-09 reviewer decisions 4 and 5).
 //
 // One verify PHASE = one holder of the job in `verifying`: lookup #1; if it counts 0, wait the settle
 // period and lookup #2; decide; write the decision (T7) or defer (T8). The lookup is the read-only
@@ -657,7 +657,7 @@ export type VerifyDecision =
 const fmt = (readings: readonly LookupReading[]) => JSON.stringify(lookupsColumn(readings));
 
 /**
- * One row per line of docs/plans/step-08.md section 5's table, plus the deferral (reviewer decision 5):
+ * One row per line of docs/history/plans/step-08.md section 5's table, plus the deferral (reviewer decision 5):
  *
  *   lookups          prior_status        decision               job
  *   [1] / [0, 1]     any                 already_done           succeeded / already_done, confirmationRef = firstMatchRef
@@ -753,10 +753,10 @@ export function alreadyDoneResult(d: Extract<VerifyDecision, { decision: "alread
 export const REVERIFIABLE_OUTCOMES = ["commit_uncertain", "unreadable", "verify_unavailable", "verify_exhausted", "crash_limit"] as const;
 
 // ---------------------------------------------------------------------------------------------------
-// The reconcile pass (Step 10: docs/plans/step-10.md section 2; reviewer decisions 3 and 5; D50; widened by
+// The reconcile pass (Step 10: docs/history/plans/step-10.md section 2; reviewer decisions 3 and 5; D50; widened by
 // the reviewer decisions on 10a, decision 2: D55).
 //
-// Verify + resubmit reopens the zombie window (docs/plans/step-08.md section 6): a worker frozen after its
+// Verify + resubmit reopens the zombie window (docs/history/plans/step-08.md section 6): a worker frozen after its
 // intent can click after another worker verified [0, 0] and decided, and the bank has no lease to check.
 // The window is not closed; it is made LOUD. A job can carry such a late click when a verify once read
 // [0, 0] on it -- the decision `resubmitted`, `exhausted` or `not_committed_final` (RECONCILE_TRIGGERS) --

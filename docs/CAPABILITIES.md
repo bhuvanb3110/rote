@@ -69,7 +69,8 @@ PowerShell, escape the inner quotes of `--params` as shown; in Bash, drop the ba
 npx tsx src/cli/index.ts discover
 ```
 
-It writes `artifacts/member-lookup.json` and an evidence run under `evidence/`.
+It writes `artifacts/member-lookup.json` and an evidence run under `evidence/runs/cli/` (git-ignored; replay's runs
+go there too).
 
 **2. Replay it** (no API key):
 

@@ -1,5 +1,5 @@
 // T2 (the heartbeat statement) and the lease_lost attempt marking against real Postgres
-// (docs/plans/step-08.md section 8, DB). Leases are expired on the DATABASE clock
+// (docs/history/plans/step-08.md section 8, DB). Leases are expired on the DATABASE clock
 // (`lease_expires_at = now() - interval '1 s'`), never by a worker's clock (D22).
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Capability } from "../artifact/index.js";

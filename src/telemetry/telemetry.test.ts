@@ -1,4 +1,4 @@
-// The Telemetry contract (step-13.md section 7 row 1; docs/plans/step-13a.md section 4): the no-op and the
+// The Telemetry contract (step-13.md section 7 row 1; docs/history/plans/step-13a.md section 4): the no-op and the
 // OpenTelemetry implementation behave the same to their callers. With an exporter that THROWS, one that HANGS
 // forever, and one that REJECTS after 10 s, every call returns at once and never throws, and flush/shutdown
 // resolve within their cap and never reject. The span queue drops at its bound and counts it. The degraded
@@ -7,7 +7,7 @@
 // "Returns at once": every call is timed. The broken exporters here give up only after 5 s, so a call that waited
 // for an export would take seconds. The median must be under 1 ms and EVERY call under 1 s. Not "p99 under 5 ms":
 // the first full run measured p99s of 8 and 22 ms under the suite's parallel load, which is CPU contention, not
-// waiting (evidence/step-13a/flakes.md).
+// waiting (evidence/history/step-13a/flakes.md).
 import { performance } from "node:perf_hooks";
 import { describe, expect, it } from "vitest";
 import {
@@ -320,6 +320,30 @@ describe("spans", () => {
       expect(u.finishedSpans()[0]!.attributes, String(replica)).toEqual({ attempt: 1 });
       await u.shutdown(100);
     }
+  });
+
+  it("a synthesized span (synthesizedFor): `replica` is the dead worker's, the process's own is `emitted_by_replica`; an unknown one is omitted, never guessed", async () => {
+    const t = new OtelTelemetry({ serviceName: "rote-worker", instanceId: "w-1", replica: "fb4e3c8f3192", traces: { kind: "memory" }, metrics: false });
+    t.startSpan("job.attempt.recovered", { traceId: TRACE, rootSpanId: ROOT, attributes: { attempt: 1 }, synthesizedFor: { replica: "766e328ebc03" } }).end();
+    t.startSpan("job.attempt.recovered", { traceId: TRACE, rootSpanId: ROOT, attributes: { attempt: 2 }, synthesizedFor: { replica: null } }).end();
+    t.startSpan("job.attempt.recovered", { traceId: TRACE, rootSpanId: ROOT, attributes: { attempt: 3 }, synthesizedFor: { replica: "has spaces" } }).end();
+    // A caller can set neither through `attributes`.
+    t.startSpan("job.recover", { traceId: TRACE, rootSpanId: ROOT, attributes: { crashes: 1, replica: "spoofed", emitted_by_replica: "spoofed" } }).end();
+    await t.flush(1000);
+    expect(t.finishedSpans().map((s) => s.attributes)).toEqual([
+      { attempt: 1, replica: "766e328ebc03", emitted_by_replica: "fb4e3c8f3192" },
+      { attempt: 2, emitted_by_replica: "fb4e3c8f3192" },
+      { attempt: 3, emitted_by_replica: "fb4e3c8f3192" },
+      { crashes: 1, replica: "fb4e3c8f3192" },
+    ]);
+    await t.shutdown(100);
+
+    // A process with no replica configured (the API, a test): the dead worker's replica only.
+    const u = new OtelTelemetry({ serviceName: "rote-worker", traces: { kind: "memory" }, metrics: false });
+    u.startSpan("job.attempt.recovered", { traceId: TRACE, rootSpanId: ROOT, attributes: { attempt: 1 }, synthesizedFor: { replica: "766e328ebc03" } }).end();
+    await u.flush(1000);
+    expect(u.finishedSpans()[0]!.attributes).toEqual({ attempt: 1, replica: "766e328ebc03" });
+    await u.shutdown(100);
   });
 
   it("the worker's settings carry the replica to the telemetry it creates", () => {

@@ -1,4 +1,4 @@
-// The reconcile pass (Step 10: docs/plans/step-10.md section 2; reviewer decisions 3 and 5; D50, D51; every
+// The reconcile pass (Step 10: docs/history/plans/step-10.md section 2; reviewer decisions 3 and 5; D50, D51; every
 // terminal state since the reviewer decisions on 10a, decision 2: D55). Verify + resubmit reopens the zombie
 // window: a worker frozen after its intent can click after another worker verified [0, 0] and decided. The
 // window is not closed; it is made LOUD. A TERMINAL job (succeeded, failed, business_outcome) on which a

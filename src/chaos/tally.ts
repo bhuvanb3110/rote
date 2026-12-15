@@ -1,4 +1,4 @@
-// Chaos at scale (step-10 reviewer decisions 1 and 8; docs/plans/step-10.md section 5; D56): what one chaos
+// Chaos at scale (step-10 reviewer decisions 1 and 8; docs/history/plans/step-10.md section 5; D56): what one chaos
 // run reports about itself (SeedSummary, written by scripts/chaos.ts as summary.json), the recovery kinds
 // counted from its job_attempts / job_verifications rows, and the batch tally that scripts/chaos-seeds.ts
 // rebuilds after every seed. Pure: no I/O.

@@ -1,4 +1,4 @@
-// The load test's report files (docs/plans/step-15.md; D79), from a matrix folder alone: <out>/plan.json and every
+// The load test's report files (docs/history/plans/step-15.md; D79), from a matrix folder alone: <out>/plan.json and every
 // <out>/<run>/run.json -> <out>/summary.json, <out>/summary.md and <out>/throughput.svg. Used by scripts/load-test.ts
 // after every run (so a partial summary always exists) and by scripts/load-report.ts on its own.
 import { readFile, writeFile } from "node:fs/promises";

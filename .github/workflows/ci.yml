@@ -1,4 +1,4 @@
-# CI (docs/plans/step-07.md section 4, reviewer decisions B2/B3, docs/DECISIONS.md D35).
+# CI (docs/history/plans/step-07.md section 4, reviewer decisions B2/B3, docs/DECISIONS.md D35).
 #   test        Node 26 (what the worker image ships since Playwright 1.65, step-13.md reviewer decision 9),
 #               postgres:17 service, Playwright Chromium from the lockfile, typecheck, the full npm test; the full
 #               log is uploaded on every run, pass or fail. The job keeps its name: branch protection requires it.
@@ -54,7 +54,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          # The image's Node (mcr.microsoft.com/playwright:v1.65.1-noble ships v26; evidence/step-12c). Node 22, the
+          # The image's Node (mcr.microsoft.com/playwright:v1.65.1-noble ships v26; evidence/history/step-12c). Node 22, the
           # engines minimum, is covered by unit-node22.
           node-version: 26
           cache: npm

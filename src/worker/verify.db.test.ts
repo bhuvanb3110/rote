@@ -1,4 +1,4 @@
-// The verify phase end to end (docs/plans/step-09.md section 3, integration; reviewer decisions 4-5): a
+// The verify phase end to end (docs/history/plans/step-09.md section 3, integration; reviewer decisions 4-5): a
 // real worker, the in-process mock bank, Chromium and Postgres. Each test ends by checking the bank's
 // own ledger (the oracle), not just the job rows.
 //

@@ -1,4 +1,4 @@
-// The reconcile pass against real Postgres (docs/plans/step-10.md section 2; reviewer decisions 3 and 5;
+// The reconcile pass against real Postgres (docs/history/plans/step-10.md section 2; reviewer decisions 3 and 5;
 // D50, D51), with a scripted lookup (the invokeLookup seam): T4 / T7 marking, R1's selection and its
 // re-claim after a dead reconciler, R2 per decision, a stale R2, the batch's window, settled. The real
 // lookup against the real bank is in reconcileBank.db.test.ts.
@@ -23,6 +23,7 @@ import {
 } from "./reconcile.js";
 import type { VerifyContext } from "./verify.js";
 import { completeIntoVerify, writeVerifyResult } from "./verifySql.js";
+import { recovererOf } from "../telemetry/orphans.js";
 
 const CAP = {
   id: "cap",
@@ -274,6 +275,7 @@ describe("R1 (the claim) and R2 (the result)", () => {
       ["dead", "crashed"],
       ["alive", null],
     ]);
+    expect(recovererOf((await phases(j.id)).at(-2)!.error), "the orphan rule reads the recoverer from this text (D92)").toBe("alive");
     const decision = { decision: "reconciled" as const, to: "succeeded" as const, outcome: null, matches: 1 as const, firstMatchRef: "TXN-000002", error: null };
     const late = await writeReconcileResult(pool, { jobId: j.id, fencingToken: dead.fencingToken, workerId: "dead", decision, lookups: [1], evidenceRefs: ["e"], patch: {} });
     expect(late).toMatchObject({ recorded: false, reason: "lease_lost" });
@@ -336,6 +338,7 @@ describe("a reconciler's deaths (D59): counted apart from the job's crash budget
     const reconcilePhases = (await phases(j.id)).filter((p) => p.reason === "reconcile");
     expect(reconcilePhases.map((p) => [p.worker_id, p.decision])).toEqual([1, 2, 3, 4, 5].map((i) => [`dead-${i}`, "crashed"]));
     expect(reconcilePhases.at(-1)!.error).toMatch(/the pass abandoned the job's reconcile \(R3, alive\)/);
+    expect(recovererOf(reconcilePhases.at(-1)!.error), "the orphan rule reads the recoverer from this text (D92)").toBe("alive");
     // The pass never claims it again, however long it waits.
     await makeDue(j.id);
     expect(await claimReconcile(pool, { workerId: "alive", leaseSeconds: LEASE })).toBeNull();

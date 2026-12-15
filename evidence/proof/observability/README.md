@@ -49,4 +49,6 @@ few hundred milliseconds, inside the 500 ms span-export delay. This job is the o
 Eleven earlier runs of the script are kept as they finished, with what each taught the script:
 [the step's evidence index](../../history/step-17/README.md#the-observability-proofs-attempts). Every chaos run
 among them passed except attempt 10's. Its ledger was 300/300 ok, but it failed on 13 unexplained orphan spans: the
-worker that recovered a job was killed 751 ms after it wrote the recovery, before its span export left.
+worker that recovered a job was killed 751 ms after it wrote the recovery, before its span export left. (The kill
+was issued 155 ms after that write; 751 ms is when it was logged.) The orphan rule now excuses exactly this case, by
+that kill of the recovering worker; judged again, all of attempt 10's orphans are explained (D92).

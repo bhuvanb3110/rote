@@ -1,4 +1,4 @@
-// The committed observability configuration (docs/plans/step-13c.md section 3, D70): docker-compose.yml's three
+// The committed observability configuration (docs/history/plans/step-13c.md section 3, D70): docker-compose.yml's three
 // services, observability/jaeger, observability/prometheus and observability/grafana. Read as text (no YAML parser is
 // added for a test), checked against the metric catalogue in src/telemetry/names.ts so a renamed metric breaks the
 // dashboard's test, not the demo.

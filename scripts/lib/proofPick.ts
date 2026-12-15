@@ -1,4 +1,4 @@
-// The trace screenshot's job, picked from the canonical chaos run's own data, never by hand (docs/plans/step-13c.md
+// The trace screenshot's job, picked from the canonical chaos run's own data, never by hand (docs/history/plans/step-13c.md
 // section 5; step-13.md "Reviewer decisions on 13b", decision 2 as corrected; D72). Pure: the rows come from the
 // run's evidence files, the spans from Jaeger.
 //

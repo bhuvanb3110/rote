@@ -105,6 +105,41 @@ Recorded as found; each names its planned fix or the step that owns it.
    up to 8 workers. A worker's gap between jobs is 9–28 ms at p50, about 0.5 % of a job. (This was with the cap at
    8, not the default 2; the gap is the poll plus the dequeue either way.)
 
+## Fleet Step 17b: four follow-ups (2026-12-14)
+
+Branch `chore/followups`. The plan: `docs/history/plans/step-17b.md`. D92 and D93; amendments to D71, D83, D88, D90
+and D91. No mutant (the mutation check's 19 stand). Next free: D94, mutant 20.
+- **The orphan rule** (D92): an orphan passes only when the worker that should have emitted its missing parent was
+  killed within 3 s after the write that should have produced it.
+  - For a row its holder closed, that is the holder; for a row a recovery closed `crashed`, the recovering worker,
+    read from the row's `error` (`recovererOf`: `recovered by <id> (`, `re-claimed by <id>`, `(R3, <id>)`).
+  - **Changing those texts in `recover.ts` / `reconcile.ts`** breaks the rule: `recover.db.test.ts` and
+    `reconcile.db.test.ts` assert `recovererOf` on the rows, so the tests will say so.
+- **A synthesized span's `replica`** is the dead worker's (`replicaOfWorkerId`, from `<hostname>-<pid>-<4 hex>`); the
+  recoverer's own is `emitted_by_replica` (D83 amendment). **Changing the worker id's shape** (`src/worker/main.ts`)
+  breaks the parse; `telemetryEvents.test.ts` holds the shape.
+- **Every committed crash matrix follows the screenshot rule** (D88 amendments). Step 14's and 13a's went from 594 to
+  20 each. The seven from before the rule (`evidence/history/crash-matrix/{before-day2,step-08,step-09,step-10a,
+  step-10b-final-5-2}/`, `evidence/history/step-12/crash-matrix/`, `evidence/proof/crash-matrix-30s-10s/`) went from
+  3,284 to 221 (review round).
+- **Default outputs go under `evidence/runs/<script>/`, git-ignored** (D93, `src/evidence/runs.ts`). That covers
+  every script's `--out` default, the fixed outputs, and the CLI recorder (`evidence/runs/cli/<runId>/`).
+  - **A new script** builds its default with `defaultRunDir`. `runs.test.ts` fails on a `path.join("evidence", …)`
+    anywhere else in `scripts/` or `src/`.
+  - **To commit a run,** move it into `evidence/proof/` or `evidence/history/`; nothing under `runs/` is ever
+    tracked.
+  - **The flake seen once** (review round, `test-logs/07`): `apiMetrics.db.test.ts`'s blocked-scrape test, a request
+    at 1,028 ms against a 288 ms bound. The run had the 4-worker fleet up beside it, unnoticed. It passed 3 of 3
+    alone and in every later run; logs 09–10, with only Postgres up, are the proof. **Check `docker compose ps`
+    before a suite run.**
+- **Code comments cite the new paths** (D90 amendment, `scripts/comment-paths.ts`). Only `db/migrations/` (never
+  edited), the tidy's own files and string literals still show pre-tidy paths. The 12 "live" lines are gone with D93,
+  and the `LIVE` list is empty. A new path move: rerun the script (dry run first; `--write` proves the comment-free
+  emit is unchanged), and add any line that states a live default to its `LIVE` list.
+- **TypeScript 7 has no JS API** (`typescript` 7.0.2 ships only `tsc`): a script that needs to parse TypeScript cannot
+  `import "typescript"`. `oxc-parser` and `esbuild` are installed only as transitive dependencies (of knip, tsx and
+  vite).
+
 ## Fleet Step 17: final polish, the repo tidy (2026-12-14)
 
 Branch `feat/day4-17-polish`. The plan: `docs/history/plans/step-17.md`. D87–D91; mutant 19. Next free: D92, mutant 20.
@@ -117,7 +152,7 @@ Branch `feat/day4-17-polish`. The plan: `docs/history/plans/step-17.md`. D87–D
   public doc (README, REPORT, FLEET_DESIGN, OPERATING, CAPABILITIES) that links a path with a step or day name in it.
 - **The crash matrix prunes its own screenshots** (D88): failing scenarios plus `after-submit`. Use
   `--keep-all-screenshots` for a debugging run, never for committed evidence. `npm run crash-matrix:prune -- <dir>`
-  for an older run. Step 14's matrix (`evidence/history/step-14/crash-matrix/`) still holds 594: an open question.
+  for an older run. (Step 14's and 13a's matrices were pruned in Step 17b; seven from before the rule were not.)
 - **Discovery masks its credentials** (D87); a test drives it with a scripted model (`DiscoveryOptions.client`), so
   discovery is now tested without an API key.
 - **`npm run deadcode`** (knip 6.52.0, D89) exits 1 on purpose: it lists the 15 exports and 32 types D84 keeps.
@@ -131,8 +166,9 @@ Branch `feat/day4-17-polish`. The plan: `docs/history/plans/step-17.md`. D87–D
 - **The credential gate skips pure renames** (`check:evidence-creds`, git mode): the tidy moved 37 pre-D67
   `worker-inspect.json` files holding the public fakes, and the gate had read every rename as new evidence. A
   rename with a content change is still read.
-- **An open finding** (D91, FLEET_DESIGN "Limits"): a recovering worker killed inside its own export window loses the
-  holder span it just synthesized, and D71's orphan rule fails the run (attempt 10: 13 orphans, ledger 300/300 ok).
+- **A finding, answered in Step 17b (D92)** (D91, FLEET_DESIGN "Limits"): a recovering worker killed inside its own
+  export window loses the holder span it just synthesized; D71's rule failed the run (attempt 10: 13 orphans, ledger
+  300/300 ok). The generalized rule explains it by that worker's kill.
 
 ## Fleet Step 16: hardening (2026-12-13/14)
 
@@ -291,9 +327,10 @@ same day). The plan: `docs/plans/step-13c.md`. D70–D72, plus amendments to D35
   `/api/services` is gone.
 - **`rote_recoveries_total{result, kind}`** (D64 amendment): `kind` is `own_verify` (T5) or `recovered` (T6.4, T6.5,
   T6.7, T6.6). **A new transition that records a recovery** must pass its phase label to `recordVerifyDecision`.
-- **Orphan spans** (D68 amendment, D71): `src/telemetry/orphans.ts` is the rule. `chaos --observability` measures
+- **Orphan spans** (D68 amendment, D71, D92): `src/telemetry/orphans.ts` is the rule. `chaos --observability` measures
   every run and fails on an unexplained orphan. **Adding a write that closes an attempt or phase row** (see 13b's note
-  below) also needs `closedByHolder`'s lists checked, or a legitimate close will read as unexplained.
+  below) also needs `closedByHolder`'s lists checked, or a legitimate close will read as unexplained. **A new write
+  that closes a row `crashed`** must name its worker in `error` in a form `recovererOf` reads (see Step 17b).
 - **`chaos` flags** (additive): `--observability` and `--stop-telemetry-at <d>`. Every run now also reports the
   whole-stack memory and checks `OOMKilled` on every container.
 - **`npm run observability-proof -- --seed <n>`** makes the two README screenshots from a chaos run. It needs no

@@ -1,4 +1,4 @@
-// The verify transactions (Step 9: docs/plans/step-08.md section 5; step-09 reviewer decisions 4-5;
+// The verify transactions (Step 9: docs/history/plans/step-08.md section 5; step-09 reviewer decisions 4-5;
 // D43-D46). The decisions are made by the pure functions in src/fleet/stateMachine.ts
 // (jobOutcomeFor -> T5, verifyDecision -> T7/T8, recoveryAction -> T6.4-T6.7); these statements execute
 // them and repeat their guards, exactly like T2-T4 and T6 (D39). src/fleet/model.ts mirrors each one.

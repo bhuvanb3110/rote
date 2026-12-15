@@ -1,7 +1,7 @@
 // Rewrites a load-test folder's summary.json, summary.md and throughput.svg from its run folders alone
 // (scripts/lib/loadReport.ts). scripts/load-test.ts does this after every run; this is for a re-render.
 //
-//   npm run load-report -- --out evidence/load-test
+//   npm run load-report -- --out evidence/runs/load-test/<name>
 import path from "node:path";
 import { argValue } from "./lib/compose.js";
 import { writeReport } from "./lib/loadReport.js";

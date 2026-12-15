@@ -1,4 +1,4 @@
-// Fleet telemetry (Day 3, docs/plans/step-13a.md): the one seam. Everything outside src/telemetry/ imports from
+// Fleet telemetry (Day 3, docs/history/plans/step-13a.md): the one seam. Everything outside src/telemetry/ imports from
 // here, never from @opentelemetry/* (step-13.md section 2 rule 1).
 export * from "./names.js";
 export * from "./types.js";

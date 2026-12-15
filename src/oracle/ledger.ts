@@ -1,4 +1,4 @@
-// The ledger oracle (docs/plans/step-07.md section 1, docs/DECISIONS.md D32): judges a fleet run ONLY
+// The ledger oracle (docs/history/plans/step-07.md section 1, docs/DECISIONS.md D32): judges a fleet run ONLY
 // by the bank's own ledger, matched to jobs by memo_key (D5). Pure: no I/O. Every harness (the Day-1
 // exit, chaos, the crash-point matrix, the Day-3 load test) calls this one function, so "0 duplicates,
 // 0 lost" means the same thing everywhere.

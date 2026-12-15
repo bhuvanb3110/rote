@@ -1,5 +1,5 @@
-// Property tests of the fleet's state machine (docs/plans/step-08.md section 7, reviewer addition R2;
-// Step 9 forms per docs/plans/step-09.md), fast-check over a pure simulation: ONE transfer job, a bank
+// Property tests of the fleet's state machine (docs/history/plans/step-08.md section 7, reviewer addition R2;
+// Step 9 forms per docs/history/plans/step-09.md), fast-check over a pure simulation: ONE transfer job, a bank
 // ledger whose history shows a row only `lag` seconds after it was written (step-09 reviewer decision 4)
 // and that can be down (its 503: decision 5), three workers that crash, restart, freeze (docker pause)
 // and wake, and the database clock. Every job transition goes through src/fleet/model.ts (which mirrors
@@ -16,7 +16,7 @@
 // live runs and verify phases finish, the clock passes every lease and backoff, clean workers loop until
 // the job is terminal), and the invariants are checked on every single transition.
 //
-// Step 9 reopens the zombie window (docs/plans/step-08.md section 6): verify + resubmit means a worker
+// Step 9 reopens the zombie window (docs/history/plans/step-08.md section 6): verify + resubmit means a worker
 // frozen after its intent can click after another worker resubmitted. And a history lag longer than the
 // settle period makes [0, 0] wrong. So:
 //   property 1  no duplicate unless a worker clicked with a lease that was no longer valid (the zombie)
@@ -172,7 +172,7 @@ const eventArb = eventOf(BASE_WEIGHTS);
 const eventsArb = fc.array(eventArb, { maxLength: 60, size: "max" });
 const stormArb = fc.array(eventOf(STORM_WEIGHTS), { maxLength: 100, size: "max" });
 /**
- * The zombie window (docs/plans/step-08.md section 6) as a template with random noise between its
+ * The zombie window (docs/history/plans/step-08.md section 6) as a template with random noise between its
  * steps: w0 freezes after its intent, w1 verifies [0, 0] and resubmits, w2 transfers, w0 wakes and
  * clicks first. Random search alone almost never lines these up; the noise keeps it a search (a crash
  * or a tick in the wrong place defuses it, which is half the point).
@@ -1335,7 +1335,7 @@ describe("deterministic: the two budgets (Step 10b, D57) -- the bank-fault+kills
     expect(job(world).phases.map((p) => p.decision)).toEqual(["resubmitted"]);
   });
 
-  /** Chaos seed 2080386450's job 1ba81fdf (evidence/chaos/day2-exit/README.md): its worker dies after the intent, then `verifiers` verifiers die mid-verify. */
+  /** Chaos seed 2080386450's job 1ba81fdf (evidence/history/chaos/day2-exit/README.md): its worker dies after the intent, then `verifiers` verifiers die mid-verify. */
   const killedVerifiers = (verifiers: number): Ev[] => [
     { k: "dequeue", w: 0 },
     { k: "intent", w: 0 },
@@ -1834,7 +1834,7 @@ describe("deterministic scenarios (docs/plans/step-08.md section 6; step-09 revi
 
 // ------------------------------------------------------------------------- requeue backoff (D49)
 //
-// Step 10 (docs/plans/step-10.md section 1, reviewer decision 2): retries back off. A separate, smaller
+// Step 10 (docs/history/plans/step-10.md section 1, reviewer decision 2): retries back off. A separate, smaller
 // simulation, because the property is about time, not interleavings: ONE job (3 attempts), 1-3 workers
 // that poll as eagerly as possible (every worker after every clock step: the worst case for retry
 // pressure), and ONE bank outage [start, start + D). A run is instantaneous at its dequeue: while the

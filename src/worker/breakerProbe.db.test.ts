@@ -1,4 +1,4 @@
-// The probe's worker SIGKILLed after Submit (docs/plans/step-14.md section 6, the race table; reviewer decision 6),
+// The probe's worker SIGKILLed after Submit (docs/history/plans/step-14.md section 6, the race table; reviewer decision 6),
 // with REAL worker processes (src/testing/workerProcess.ts, D53), the in-process mock bank and the ledger oracle (D32).
 //
 // The (transfer, tenant-a) breaker starts open and already cooled. A fault worker dequeues the first job, which claims

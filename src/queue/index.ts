@@ -1,4 +1,4 @@
-// The fleet's Postgres job queue (docs/plans/step-05.md): driver helpers, migrations, enqueue with
+// The fleet's Postgres job queue (docs/history/plans/step-05.md): driver helpers, migrations, enqueue with
 // a per-tenant Idempotency-Key, and the SKIP LOCKED dequeue with lease, fencing token and per-tenant
 // cap. testDb.ts is test-only and deliberately not re-exported.
 export * from "./db.js";

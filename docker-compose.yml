@@ -28,7 +28,7 @@ x-worker-credentials: &worker-credentials
 
 services:
   postgres:
-    # Pinned major (docs/plans/step-05.md §1): a major upgrade changes the on-disk format and the
+    # Pinned major (docs/history/plans/step-05.md §1): a major upgrade changes the on-disk format and the
     # named volume would refuse to start. Pinned by digest too (D82): the multi-arch index every run so far
     # used (PG_VERSION 17.11, pushed 2026-11-05). The same pin is in the CI workflows; check:playwright-pin
     # fails if any of them differ. The tag has moved since; adopting a newer image is its own reviewed step.
@@ -151,10 +151,10 @@ services:
       retries: 6
       start_period: 20s
 
-  # --- Observability (Step 13c, docs/plans/step-13c.md section 3, D70) ---------------------------------------------
+  # --- Observability (Step 13c, docs/history/plans/step-13c.md section 3, D70) ---------------------------------------------
   # Each image is pinned by version AND digest (the multi-arch index), under D61's 7-day cooling-off applied to image
   # tags: the tag was last pushed on or before the step's date minus 7 days. Memory limits for the 8 GB laptop (Docker
-  # VM ~3.8 GiB), measured in evidence/step-13c/. None of them is a dependency of any fleet service.
+  # VM ~3.8 GiB), measured in evidence/history/step-13c/. None of them is a dependency of any fleet service.
 
   # Traces: OTLP/HTTP in on :4318 (Compose network only), the UI and API on 127.0.0.1:16686. In-memory store: a
   # restart (or `docker compose stop jaeger`) loses every trace.

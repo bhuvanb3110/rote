@@ -1,4 +1,4 @@
-// One verify PHASE (Step 9: docs/plans/step-08.md section 5; step-09 reviewer decisions 1, 4, 5; D43).
+// One verify PHASE (Step 9: docs/history/plans/step-08.md section 5; step-09 reviewer decisions 1, 4, 5; D43).
 // Run by the worker that holds a `verifying` job: its own run ended commit-uncertain (T5), or its
 // recovery sweep claimed the job (T6.4 a dead worker's commit, T6.5 a dead verifier's job, T6.7 a
 // deferred or handed-off verify).
@@ -26,7 +26,7 @@
 // RULE (step-09 reviewer decision 4): the settle period must exceed the bank's history visibility
 // delay. A row the bank shows later than the second lookup is invisible to both, and [0, 0] would
 // resubmit a transfer that happened. That is deployment configuration; the reconcile pass (D50) is the
-// backstop that makes such a duplicate loud (evidence/settle-vs-history-lag/).
+// backstop that makes such a duplicate loud (evidence/proof/settle-vs-history-lag/).
 import type { Browser } from "playwright";
 import type { Step } from "../artifact/index.js";
 import { invokeCapability } from "../catalog/invoke.js";

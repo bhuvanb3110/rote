@@ -1,4 +1,4 @@
-// Every metric and span name the fleet emits, in one place (docs/plans/step-13a.md section 3; step-13.md
+// Every metric and span name the fleet emits, in one place (docs/history/plans/step-13a.md section 3; step-13.md
 // sections 4 and 5; reviewer decision 4: every metric is prefixed `rote_`). The metric table in docs/FLEET_DESIGN.md
 // ("Telemetry") maps each one to the brief's name, from `brief` below.
 //
@@ -109,7 +109,7 @@ export type TelemetryErrorKind ="span_export" | "span_dropped" | "gauge_query" |
 // --- Spans -----------------------------------------------------------------------------------------------
 // The attribute ALLOWLIST per span name (step-13.md section 2 rule 10, section 4's table). Anything else a
 // caller offers is dropped before the span sees it: params, credentials, memo text, URLs and error messages
-// are never copied in. 13a emitted capability.step only; 13b adds the rest of section 4 (docs/plans/step-13b.md
+// are never copied in. 13a emitted capability.step only; 13b adds the rest of section 4 (docs/history/plans/step-13b.md
 // section 3). No span carries a param, an amount, a member id, a credential, the client's raw Idempotency-Key, a URL
 // or an error message. The memo appears once, as commit.intent's memo_key (reviewer decision 3: raw), and the
 // client's key only as its "sha256:" prefix (jobTrace.ts idempotencyKeyDigest).
@@ -152,8 +152,10 @@ export type SpanName = keyof typeof SPAN_ATTRIBUTES;
  * caller (allowedAttributes drops them like any other unlisted key). `replica`: the emitting process's replica, the
  * container's hostname (13c reviewer decision 7, D83), so a reader can tell "another process on the same replica"
  * (same replica, another service.instance.id) from "another replica". Set by the worker only.
+ * On a synthesized span (StartSpanOptions.synthesizedFor, Step 17b), `replica` is the DEAD worker's replica, the one the
+ * span describes, and `emitted_by_replica` the recovering process's own.
  */
-export const PROCESS_SPAN_ATTRIBUTES = ["replica"] as const;
+export const PROCESS_SPAN_ATTRIBUTES = ["replica", "emitted_by_replica"] as const;
 
 /** Span events (step-13.md section 4): names only, never attributes. */
 export const SPAN_EVENTS = ["lease.lost", "illegal_transition", "screenshot.retry", "breaker.probe", "breaker.opened", "breaker.closed"] as const;

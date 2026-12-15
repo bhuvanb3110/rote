@@ -1,4 +1,4 @@
-# One image for the fleet's worker, API and mock bank (docs/plans/step-06.md section 5, D28).
+# One image for the fleet's worker, API and mock bank (docs/history/plans/step-06.md section 5, D28).
 #
 # Pinned to the repo's Playwright version: the browsers baked into the base image match the npm
 # package only when the versions are equal. The worker re-checks this at startup against

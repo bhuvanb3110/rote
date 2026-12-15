@@ -1,6 +1,6 @@
-// The crash-point matrix (docs/plans/step-07.md section 3, FLEET_BRIEF amendment 3, D34): kill a worker
+// The crash-point matrix (docs/history/plans/step-07.md section 3, FLEET_BRIEF amendment 3, D34): kill a worker
 // at every step boundary of the transfer and judge each point with the ledger oracle (D32). Step 9 adds
-// the recovery-internal two-fault scenarios (docs/plans/step-08.md section 9's second table).
+// the recovery-internal two-fault scenarios (docs/history/plans/step-08.md section 9's second table).
 //
 //   npm run crash-matrix -- [--points after-submit,before-submit>verify-after-count] [--drain-timeout 90s]
 //                           [--lease-seconds 30] [--heartbeat-seconds 10] [--expect step-10]
@@ -50,6 +50,7 @@ import { findCapability } from "../src/catalog/registry.js";
 import { checkLedger, fetchLedger, readJobs } from "../src/oracle/index.js";
 import { jobSettled } from "../src/fleet/stateMachine.js";
 import { enqueue } from "../src/queue/index.js";
+import { defaultRunDir } from "../src/evidence/runs.js";
 import { createTestSchema } from "../src/queue/testDb.js";
 import { EXPECTATION_PHASES, scenariosFor, judgePoint, type CrashScenario, type ExpectationPhase } from "../src/chaos/crashExpected.js";
 import { argValue, parseDuration } from "./lib/compose.js";
@@ -77,7 +78,7 @@ const scenarios: CrashScenario[] = argValue("points")
   : ALL;
 const FAULT_WORKER_TIMEOUT_MS = 120_000 + LEASE_SECONDS * 1000;
 const started = new Date();
-const OUT = argValue("out") ?? path.join("evidence", "crash-matrix", started.toISOString().replace(/[:.]/g, "-"));
+const OUT = argValue("out") ?? defaultRunDir("crash-matrix", started.toISOString().replace(/[:.]/g, "-"));
 
 interface Row {
   point: string;

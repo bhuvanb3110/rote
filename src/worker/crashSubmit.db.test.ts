@@ -1,5 +1,5 @@
 // Crash right BEFORE and right AFTER Submit, in `npm test` (the brief's deliverable: "integration tests for
-// crash-before and crash-after Submit"; docs/plans/step-10.md section 6; D53). Real worker CHILD PROCESSES
+// crash-before and crash-after Submit"; docs/history/plans/step-10.md section 6; D53). Real worker CHILD PROCESSES
 // (src/testing/workerProcess.ts), the in-process mock bank on :4100, a Postgres test schema, then the
 // ledger oracle (D32). A fault worker SIGKILLs itself at the point: a real signal on Linux (CI), Windows'
 // TerminateProcess locally (exit code 1). A clean worker then recovers the job when its lease expires
@@ -138,7 +138,7 @@ type Run = Awaited<ReturnType<typeof crashThenRecover>>;
 /**
  * The four modes of one point, ONE AFTER ANOTHER (one bank, four schemas; the ledger reset once, before them).
  * Not at once: four worker processes each launching Chromium, on top of the suite's three browser files, overloaded
- * the 8 GB laptop (two other files' teardowns timed out in the first full run, evidence/step-13a/flakes.md). One
+ * the 8 GB laptop (two other files' teardowns timed out in the first full run, evidence/history/step-13a/flakes.md). One
  * worker process at a time is what this file ran before Step 13a.
  */
 async function allModes(point: "before-submit" | "after-submit"): Promise<Record<Mode, Run>> {

@@ -1,6 +1,6 @@
 // Prints a vitest JSON report (`--reporter=json --outputFile.json=<file>`) as a per-file timeline: when
 // each test file started and ended relative to the first one, how long it ran, and which vitest project
-// it belongs to. Used to measure the `slow` project change (docs/plans/step-10.md section 6, reviewer
+// it belongs to. Used to measure the `slow` project change (docs/history/plans/step-10.md section 6, reviewer
 // decision 6; docs/DECISIONS.md D48) before and after.
 //
 //   npx tsx scripts/test-timeline.ts <report.json> [<report.json> ...]

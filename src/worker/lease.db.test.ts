@@ -1,4 +1,4 @@
-// Day 2 leases end to end (docs/plans/step-08.md section 8, integration): a real worker, the in-process
+// Day 2 leases end to end (docs/history/plans/step-08.md section 8, integration): a real worker, the in-process
 // mock bank, Chromium and Postgres. The heartbeat aborts a run whose job was taken away; the fenced
 // commit intent stops a Submit by a worker that no longer holds a live lease; the next worker's loop
 // recovers a dead worker's job.

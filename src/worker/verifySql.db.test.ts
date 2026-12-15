@@ -1,4 +1,4 @@
-// The verify transactions against real Postgres (docs/plans/step-09.md section 3, DB): T5 into verify,
+// The verify transactions against real Postgres (docs/history/plans/step-09.md section 3, DB): T5 into verify,
 // T7 per decision, T8 (deferral, step-09 reviewer decision 5), the cycle read (VERIFY_CYCLE_SQL), the
 // reverify hand-off, and the fence on each (a stale verifier writes nothing; D41's lease_lost vs
 // illegal_transition).

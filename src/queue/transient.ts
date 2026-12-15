@@ -1,4 +1,4 @@
-// Transient vs fatal database errors (docs/plans/step-06.md section 6). A transient error means
+// Transient vs fatal database errors (docs/history/plans/step-06.md section 6). A transient error means
 // "Postgres is briefly unreachable or restarting": the worker logs it, backs off and tries again,
 // and never exits on it. Anything else (a constraint violation, a syntax error, a schema mismatch)
 // is a bug: the worker exits loudly instead of looping on it.

@@ -1,4 +1,4 @@
-// Running ONE leased job (docs/plans/step-06.md section 1, "Running a job"). Workers enter replay
+// Running ONE leased job (docs/history/plans/step-06.md section 1, "Running a job"). Workers enter replay
 // only through invokeCapability (D13: extend replay, never fork it), with:
 //   - params = the job's business params + this tenant's credentials for every redact input + the
 //     job's memo_key as the memo of an irreversible capability (D5, D23);

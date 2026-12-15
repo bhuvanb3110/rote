@@ -1,5 +1,7 @@
 // scripts/lib/jaeger.ts: Jaeger's trace JSON read back, the kill-window check with the clock offset, and the orphan
-// measurement chaos runs (docs/plans/step-13c.md sections 4 and 6; D71).
+// measurement chaos runs (docs/history/plans/step-13c.md sections 4 and 6; D71, D92).
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { attemptSpanId, phaseSpanId } from "../../src/telemetry/jobTrace.js";
 import { clockOffset, countLogLinesAfter, killInWindow, measureOrphans, parseJaegerTraces, type KillEventLike } from "./jaeger.js";
@@ -118,7 +120,7 @@ describe("measureOrphans", () => {
     [2, "worker-host-b"],
   ]);
   const job = { id: "j1", trace_id: TRACE, root_span_id: ROOT };
-  const attempt = (o: Partial<{ fencing_token: number; worker_id: string; ended_at: string | null; outcome: string | null }>) => ({
+  const attempt = (o: Partial<{ fencing_token: number; worker_id: string; ended_at: string | null; outcome: string | null; error: string | null }>) => ({
     job_id: "j1",
     fencing_token: 1,
     worker_id: A,
@@ -161,7 +163,7 @@ describe("measureOrphans", () => {
     const spans = parseJaegerTraces(raw([{ id: ROOT, name: "job", proc: "p1" }, { id: "00000000000000aa", name: "job.dequeue", parent: holder, proc: "p2" }]));
     const r = measureOrphans({ ...base, attempts: [attempt({})], spansByJob: new Map([["j1", spans]]), events: [] });
     expect(r).toMatchObject({ count: 1, explained: 0, unexplained: 1 });
-    expect(r.findings[0]!.explanation).toMatch(/no kill of that worker's replica/);
+    expect(r.findings[0]!.explanation).toMatch(/no kill of worker-host-a-1-77's replica/);
     expect(r.problems).toEqual(["1 unexplained orphan span(s) (jobs j1)"]);
   });
 
@@ -187,6 +189,39 @@ describe("measureOrphans", () => {
     expect(r).toMatchObject({ explained: 1, unexplained: 0 });
   });
 
+  // D92: the recovery's window. A's attempt was closed `crashed` by B's recovery, which synthesizes A's holder right
+  // after its transaction; B killed inside that window loses it, and A's exported children are orphans.
+  const killB = { kind: "kill", replica: 2, container: "rote-worker-2", issuedAt: "2026-12-09T10:00:10.700Z", returnedAt: "2026-12-09T10:00:11.300Z" };
+  const recovered = (error: string | null) => attempt({ outcome: "crashed", error });
+  const childrenOfA = () => {
+    const holder = attemptSpanId(TRACE, 1);
+    return parseJaegerTraces(raw([{ id: ROOT, name: "job", proc: "p1" }, { id: "00000000000000aa", name: "commit.intent", parent: holder, proc: "p2" }, { id: "00000000000000ab", name: "capability.step", parent: holder, proc: "p2" }]));
+  };
+
+  it("the recovery window (D92): a `crashed` row, its recoverer B killed within the window after the recovery write -> explained", () => {
+    const r = measureOrphans({ ...base, attempts: [recovered("lease expired in committing; recovered by worker-host-b-1-12 (T6.4 verify)")], spansByJob: new Map([["j1", childrenOfA()]]), events: [killB] });
+    expect(r).toMatchObject({ count: 2, explained: 2, unexplained: 0, problems: [] });
+    expect(r.findings[0]!.explanation).toMatch(
+      /^recovery window: attempt token 1 of worker-host-a-1-77, closed crashed at .* by the recovery of worker-host-b-1-12, which synthesizes the holder; killed by the kill of rote-worker-2/,
+    );
+  });
+
+  it("the same shape fails without the recoverer's kill: none at all, only the DEAD holder's, or B's too late", () => {
+    const row = recovered("lease expired in committing; recovered by worker-host-b-1-12 (T6.4 verify)");
+    const late = { ...killB, issuedAt: "2026-12-09T10:00:13.200Z", returnedAt: "2026-12-09T10:00:13.900Z" };
+    for (const [what, events] of [["no kill", []], ["the dead holder's kill only", [killA]], ["B killed 3.2 s after", [late]]] as const) {
+      const r = measureOrphans({ ...base, attempts: [row], spansByJob: new Map([["j1", childrenOfA()]]), events });
+      expect(r, what).toMatchObject({ count: 2, explained: 0, unexplained: 2, problems: ["2 unexplained orphan span(s) (jobs j1)"] });
+      expect(r.findings[0]!.explanation, what).toMatch(/no kill of worker-host-b-1-12's replica overlaps/);
+    }
+  });
+
+  it("a `crashed` row that names no recoverer is unexplained, whoever was killed", () => {
+    const r = measureOrphans({ ...base, attempts: [recovered(null)], spansByJob: new Map([["j1", childrenOfA()]]), events: [killA, killB] });
+    expect(r).toMatchObject({ explained: 0, unexplained: 2 });
+    expect(r.findings[0]!.explanation).toBe("attempt token 1 was closed crashed by a recovery that names no recoverer");
+  });
+
   it("a missing root shows up (rootsMissing) and its children are unexplained; a missing trace fails", () => {
     const holder = attemptSpanId(TRACE, 1);
     const spans = parseJaegerTraces(raw([{ id: holder, name: "job.attempt", parent: ROOT, proc: "p2" }]));
@@ -196,6 +231,78 @@ describe("measureOrphans", () => {
     const none = measureOrphans({ ...base, attempts: [attempt({})], spansByJob: new Map(), events: [] });
     expect(none.tracesMissing).toEqual(["j1"]);
     expect(none.problems).toEqual(["1 job(s) with no trace in Jaeger (j1)"]);
+  });
+});
+
+// The real run (D92): Step 17's observability attempt 10 failed on 13 orphans while its ledger read 300/300 ok. Its saved
+// rows, events and orphan traces, judged again: the generalized rule excuses them by the recovering worker's kill, and
+// the same files without that kill fail on the 13 the run failed on (and on the 15 that same kill explained before).
+describe("measureOrphans on Step 17's attempt 10 (the recovering worker killed in its own export window)", () => {
+  const DIR = path.join("evidence", "history", "step-17", "observability-attempt-10-orphans-recovering-worker-killed", "chaos");
+  const read = (f: string) => readFileSync(path.join(DIR, f), "utf8");
+  const JOB = "a88b7e71-312c-4858-b3f3-f9f02a235d1b";
+  // From the run's check.txt: "replicas: rote-worker-1=0f715756d9df, ..." and "Database clock - host clock: 0.5 ms (+/- 1 ms)".
+  const hosts = new Map([
+    [1, "0f715756d9df"],
+    [2, "fb4e3c8f3192"],
+    [3, "06b9c4843677"],
+    [4, "766e328ebc03"],
+  ]);
+  const traces = JSON.parse(read("orphan-traces.json")) as Record<string, unknown>;
+  const jobs = (JSON.parse(read("jobs.json")) as Array<{ id: string; trace_id: string; root_span_id: string | null }>).filter((j) => j.id in traces);
+  const events = read("events.jsonl")
+    .split("\n")
+    .filter((l) => l.trim() !== "")
+    .map((l) => JSON.parse(l) as KillEventLike);
+  // The kill of rote-worker-2 (fb4e3c8f3192-7-cd5c, the recoverer): issued 155 ms after its recovery write at
+  // 11:20:03.993Z, returned at 11:20:04.739Z (the event's `at`, 11:20:04.744Z, is when chaos logged it).
+  const isRecovererKill = (e: KillEventLike) => e.kind === "kill" && e.replica === 2 && e.issuedAt === "2026-12-14T11:20:04.148Z";
+  const judge = (evs: readonly KillEventLike[]) =>
+    measureOrphans({
+      jobs,
+      attempts: JSON.parse(read("attempts.json")) as Parameters<typeof measureOrphans>[0]["attempts"],
+      phases: JSON.parse(read("verifications.json")) as Parameters<typeof measureOrphans>[0]["phases"],
+      spansByJob: new Map(Object.entries(traces).map(([id, t]) => [id, parseJaegerTraces(t)])),
+      events: evs,
+      hostnameOfReplica: hosts,
+      offsetMs: 0.5,
+      toleranceMs: 1,
+      windowMs: 3000,
+    });
+  const runFailedOn = (JSON.parse(read("orphans.json")) as { findings: Array<{ spanId: string; explained: boolean }> }).findings.filter((f) => !f.explained).map((f) => f.spanId);
+
+  it("the saved run is what this test assumes: 5 orphan traces, exactly one kill of the recoverer, 13 orphans the run failed on", () => {
+    expect(jobs).toHaveLength(5);
+    expect(events.filter(isRecovererKill)).toHaveLength(1);
+    expect(runFailedOn).toHaveLength(13);
+  });
+
+  it("EXCUSED: all 70 orphans explained, the 13 on job a88b7e71 by the kill of the worker that recovered it", () => {
+    const r = judge(events);
+    expect(r).toMatchObject({ count: 70, explained: 70, unexplained: 0, problems: [] });
+    const recovery = r.findings.filter((f) => f.jobId === JOB);
+    expect(recovery.map((f) => f.spanId).sort()).toEqual([...runFailedOn].sort());
+    for (const f of recovery) {
+      expect(f.explanation).toMatch(
+        /^recovery window: attempt token 3 of 766e328ebc03-7-3bb2, closed crashed at 2026-12-14T11:20:03\.993Z by the recovery of fb4e3c8f3192-7-cd5c, which synthesizes the holder; killed by the kill of rote-worker-2 issued 2026-12-14T11:20:04\.148Z, returned 2026-12-14T11:20:04\.739Z$/,
+      );
+    }
+  });
+
+  it("FAILS without that kill: the same 13 orphans unexplained, plus the 15 that kill already explained under D71", () => {
+    // The same kill also took the recoverer's own job 717a0aa8, 15 ms after its `success` write (11:20:03.978Z): the
+    // run explained those 15 orphans by it (the after-complete window). Without the kill, both fail.
+    const originallyByThatKill = (JSON.parse(read("orphans.json")) as { findings: Array<{ jobId: string; spanId: string; explanation: string }> }).findings
+      .filter((f) => f.explanation.includes("issued 2026-12-14T11:20:04.148Z"))
+      .map((f) => f.spanId);
+    expect(originallyByThatKill).toHaveLength(15);
+    const r = judge(events.filter((e) => !isRecovererKill(e)));
+    expect(r).toMatchObject({ count: 70, explained: 42, unexplained: 28 });
+    const failed = r.findings.filter((f) => !f.explained);
+    expect(failed.filter((f) => f.jobId === JOB).map((f) => f.spanId).sort()).toEqual([...runFailedOn].sort());
+    expect(failed.filter((f) => f.jobId !== JOB).map((f) => f.spanId).sort()).toEqual([...originallyByThatKill].sort());
+    for (const f of failed) expect(f.explanation).toMatch(/no kill of fb4e3c8f3192-7-cd5c's replica overlaps/);
+    expect(r.problems).toEqual([`28 unexplained orphan span(s) (jobs ${JOB}, 717a0aa8-a07c-456f-8fe3-db497c302fae)`]);
   });
 });
 

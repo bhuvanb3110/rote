@@ -54,7 +54,7 @@ export function verdictsFromMatrixMd(md: string): Array<{ name: string; passed: 
   return rows;
 }
 
-/** The report written next to matrix.md (12c's format, evidence/step-12c/crash-matrix-pruned.txt). */
+/** The report written next to matrix.md (12c's format, evidence/history/step-12c/crash-matrix-pruned.txt). */
 export function pruneReport(scenarios: readonly ScenarioShots[], plan: PrunePlan): string {
   const width = Math.max(...scenarios.map((s) => scenarioDirName(s.name).length)) + 4;
   const failing = scenarios.filter((s) => !s.passed).length;

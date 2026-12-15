@@ -6,9 +6,9 @@
 //            of at most BROWSER_TEST_WORKERS files at a time (vitest gives a group one maxWorkers), in one
 //            longest-first queue across both projects (vitest.sequencer.ts; vitest's default would run
 //            the slow files after every browser file). Parallel Chromium instances on one host caused
-//            net::ERR_INSUFFICIENT_RESOURCES (evidence/step-06/flakes.md). Running the slow files in
+//            net::ERR_INSUFFICIENT_RESOURCES (evidence/history/step-06/flakes.md). Running the slow files in
 //            group 0 instead, to overlap their waiting with the unit/DB CPU work, was measured and
-//            rejected (D48, evidence/step-10/slow-project/): no wall-time gain, and one of three runs
+//            rejected (D48, evidence/history/step-10/slow-project/): no wall-time gain, and one of three runs
 //            failed under load.
 //   group 2  "bank-port" (BANK_PORT_TEST_FILES, D78): the files that start the mock bank on the fixed :4100,
 //            ONE file at a time (maxWorkers 1), after group 1. Only one process can hold the port; two of

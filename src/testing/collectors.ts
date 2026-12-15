@@ -1,4 +1,4 @@
-// Stand-in OTLP collectors for the telemetry tests (docs/plans/step-13a.md section 4; step-13.md section 7 row 3):
+// Stand-in OTLP collectors for the telemetry tests (docs/history/plans/step-13a.md section 4; step-13.md section 7 row 3):
 //   closedPort()         a port nothing listens on (bound once, then closed): every export is refused at once
 //   blackHole()          a TCP server that ACCEPTS every connection and never sends a byte: every export hangs
 //                        until the exporter's own timeout

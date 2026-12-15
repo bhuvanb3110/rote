@@ -1,5 +1,5 @@
 // Real worker CHILD PROCESSES for tests and harnesses (moved from scripts/lib/harness.ts in Step 10,
-// docs/plans/step-10.md section 6; D53): `node --import tsx src/worker/main.ts`, pointed at a Postgres
+// docs/history/plans/step-10.md section 6; D53): `node --import tsx src/worker/main.ts`, pointed at a Postgres
 // test schema, with the mock bank on :4100 in THIS process (so its knobs and ledger are the caller's). A
 // fault worker (ROTE_FAULT=<point>, ROTE_FAULT_ENABLE=1) SIGKILLs itself for real at its point (D34): a
 // real signal on Linux (CI), TerminateProcess on Windows (exit code 1). Every worker runs the same code

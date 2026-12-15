@@ -1,4 +1,4 @@
-// Evidence for Step 14's reviewer decision 1 (docs/plans/step-14.md section 2, item 2): every capability a fleet job
+// Evidence for Step 14's reviewer decision 1 (docs/history/plans/step-14.md section 2, item 2): every capability a fleet job
 // runs, on every tenant, through invokeCapability (the worker's path: param validation, the tenant override from
 // overrides/, the approval gate), with each run's confidence read from its own evidence log (the number the
 // breaker's rolling window will hold). Then the mock bank's ledger is checked by script.
@@ -14,7 +14,8 @@
 // --expect-confident: also require every run's confidence >= DEFAULT_CONFIDENCE_THRESHOLD (the bar the breaker
 // shares with auto-promotion). Without it, confidence is reported, not judged (the "before" run records the finding).
 //
-// Writes evidence/tenant-confidence/<label>/ (Step 14's runs: evidence/history/step-14/tenant-confidence/): approval.txt, results.json, ledger.json, check.txt, output.txt
+// Writes evidence/runs/evidence-tenant-confidence/<label>/ (git-ignored: D93; Step 14's runs:
+// evidence/history/step-14/tenant-confidence/): approval.txt, results.json, ledger.json, check.txt, output.txt
 // and runs/<n>-<capability>-<tenant>/ (each run's own log and screenshots). Needs port 4100 free. Exits 1 if any check
 // fails.
 import { createServer } from "node:http";
@@ -26,6 +27,7 @@ import { TENANTS } from "../mock-app/tenants.js";
 import { DEFAULT_ENTRY_URL, findCapability, invokeCapability } from "../src/catalog/index.js";
 import { checkApproval, DEFAULT_CONFIDENCE_THRESHOLD, readRunConfidence } from "../src/confidence/index.js";
 import { resolveTenant } from "../src/tenant/index.js";
+import { defaultRunDir } from "../src/evidence/runs.js";
 import type { ReplayResult } from "../src/artifact/index.js";
 
 const PORT = 4100;
@@ -70,7 +72,7 @@ function log(line: string): void {
 
 async function main(): Promise<void> {
   if (!LABEL || !/^[a-z0-9-]+$/.test(LABEL)) throw new Error("--label <name> is required (lower-case letters, digits, dashes)");
-  const out = path.join("evidence", "tenant-confidence", LABEL);
+  const out = defaultRunDir("evidence-tenant-confidence", LABEL);
   const runsDir = path.join(out, "runs");
   const capabilities = await Promise.all(CAPABILITIES.map(async (id) => [id, await findCapability(id)] as const));
   for (const [id, cap] of capabilities) if (!cap) throw new Error(`capability ${id} not found`);

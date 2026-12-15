@@ -1,4 +1,4 @@
-// The circuit breaker demo (docs/plans/step-14.md section 7; D74, D75): break ONE tenant's transfer UI mid-run and
+// The circuit breaker demo (docs/history/plans/step-14.md section 7; D74, D75): break ONE tenant's transfer UI mid-run and
 // show that its breaker stops the damage after a few attempts while the other tenants keep running.
 //
 //   npm run breaker-demo -- --mode hard|drift [--no-breaker] [--break-at 20s] [--break-for 90s] [--screenshot]
@@ -15,7 +15,7 @@
 //      Grafana dashboard is captured once the probe has failed (the breaker open again), Prometheus given a scrape.
 //   5. Drain until every job is settled, then the ledger oracle on the transfer jobs (member-lookup moves no money:
 //      any ledger row of its making is an ORPHAN), then the pure judge (src/chaos/breakerJudge.ts).
-//   6. Evidence in --out (default evidence/breaker-demo-<mode>[-no-breaker]); the credential gate; exit 1 on
+//   6. Evidence in --out (default evidence/runs/breaker-demo/<mode>[-no-breaker], git-ignored: D93); the credential gate; exit 1 on
 //      FAIL. The stack is stopped at the end (8 GB laptop) unless --keep-up.
 import "dotenv/config";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -23,6 +23,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 import { judgeBreakerDemo, type DemoAttempt, type DemoBreakerEvent, type DemoJob } from "../src/chaos/breakerJudge.js";
 import { breakerConfigFromEnv, DEFAULT_BREAKER_CONFIG } from "../src/fleet/breaker.js";
+import { defaultRunDir } from "../src/evidence/runs.js";
 import { jobSettled } from "../src/fleet/stateMachine.js";
 import { checkLedger, fetchLedger, readJobs } from "../src/oracle/index.js";
 import { ACTIVE_STATES, createPool, databaseUrlFromEnv, redactDatabaseUrl } from "../src/queue/index.js";
@@ -59,7 +60,7 @@ const BREAK_FOR_MS = parseDuration(argValue("break-for") ?? "90s");
 const PROBE_WAIT_MS = 6 * 60_000;
 const DRAIN_TIMEOUT_MS = parseDuration(argValue("drain-timeout") ?? "10m");
 const KEEP_UP = argFlag("keep-up");
-const OUT = argValue("out") ?? path.join("evidence", `breaker-demo-${MODE}${NO_BREAKER ? "-no-breaker" : ""}`);
+const OUT = argValue("out") ?? defaultRunDir("breaker-demo", `${MODE}${NO_BREAKER ? "-no-breaker" : ""}`);
 const OBSERVABILITY = ["jaeger", "prometheus", "grafana"];
 const STOP_AT_END = ["worker", "api", "bank", ...(SCREENSHOT ? OBSERVABILITY : [])];
 

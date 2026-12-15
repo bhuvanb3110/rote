@@ -1,5 +1,5 @@
 // The browsers baked into the Playwright image match the npm package only when the versions are
-// equal (docs/plans/step-06.md section 5). The image sets PLAYWRIGHT_VERSION; the worker refuses to
+// equal (docs/history/plans/step-06.md section 5). The image sets PLAYWRIGHT_VERSION; the worker refuses to
 // start on a mismatch instead of failing later with a cryptic "Executable doesn't exist".
 import { createRequire } from "node:module";
 

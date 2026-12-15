@@ -1,4 +1,4 @@
-// The breaker's pure decisions (docs/plans/step-14.md section 4): every row of the signals table and the transitions
+// The breaker's pure decisions (docs/history/plans/step-14.md section 4): every row of the signals table and the transitions
 // table, the window, minSamples, the settings and their environment names.
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIDENCE_THRESHOLD } from "../confidence/store.js";

@@ -1,4 +1,4 @@
-// The job's spans across attempts and workers (docs/plans/step-13b.md sections 2-4, D68, D69), against real Postgres,
+// The job's spans across attempts and workers (docs/history/plans/step-13b.md sections 2-4, D68, D69), against real Postgres,
 // with NO browser: workers with a scripted runJob and a scripted lookup (the invokeLookup seam), each with its own
 // in-memory exporter, so the mutation check's CI job (Postgres, no Chromium) can run it. The real-browser version,
 // rooted at the API, is the trace test (trace.db.test.ts).

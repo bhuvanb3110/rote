@@ -1,4 +1,4 @@
-// The mutation check (step-09 reviewer addition 6; docs/plans/step-10.md section 7; D54): every planted bug
+// The mutation check (step-09 reviewer addition 6; docs/history/plans/step-10.md section 7; D54): every planted bug
 // below must turn the tests that guard it red. Each mutant is a patch in scripts/mutations/. For each one:
 //   1. `git apply --check`: a patch that no longer applies FAILS the check ("update the mutant"), so the
 //      mutants cannot silently rot as the code moves;
@@ -9,7 +9,7 @@
 // Writes <out>/report.md and <out>/check.txt (RESULT: PASS only if every mutant was caught and reverted
 // cleanly) and one JSON report per mutant. Exit 1 on FAIL.
 //
-//   npm run mutation-check [-- --only 01,07] [--out evidence/mutation-check]
+//   npm run mutation-check [-- --only 01,07] [--out <dir>]   (default evidence/runs/mutation-check/, git-ignored: D93)
 //
 // The model-vs-real test needs Postgres (docker compose up -d postgres; CI: a postgres:17 service). No
 // browser is needed. Never run it with uncommitted changes in the mutated files.
@@ -18,6 +18,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { defaultRunDir } from "../src/evidence/runs.js";
 
 const run = promisify(execFile);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -225,7 +226,7 @@ async function checkMutant(m: Mutant, out: string): Promise<Row> {
 }
 
 async function main(): Promise<void> {
-  const out = path.resolve(ROOT, argValue("out") ?? path.join("evidence", "mutation-check"));
+  const out = path.resolve(ROOT, argValue("out") ?? defaultRunDir("mutation-check"));
   const only = argValue("only")?.split(",");
   const mutants = only ? MUTANTS.filter((m) => only.includes(m.id)) : MUTANTS;
   await rm(out, { recursive: true, force: true });

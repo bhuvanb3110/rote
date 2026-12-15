@@ -1,4 +1,4 @@
-// The reconcile pass with the REAL lookup against the REAL (in-process) bank (docs/plans/step-10.md
+// The reconcile pass with the REAL lookup against the REAL (in-process) bank (docs/history/plans/step-10.md
 // section 2, integration; D50, D51): a real worker, Chromium and Postgres, judged by the bank's own ledger.
 // A job is taken to "succeeded after a resubmit" (attempt 1's intent, a verified [0, 0], then attempt 2 run
 // for real by a worker), then:

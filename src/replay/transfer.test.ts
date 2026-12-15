@@ -1,4 +1,4 @@
-// Replay tests for the two hand-authored transfer capabilities (docs/plans/step-03.md), on all
+// Replay tests for the two hand-authored transfer capabilities (docs/history/plans/step-03.md), on all
 // three tenants. Correctness is judged by the mock bank's ledger (/control/ledger), never by what
 // the page says. Every runReplay launches its own Chromium today (Step 4 adds browser reuse), so
 // scenarios are merged where that keeps them readable, to launch as few browsers as possible.

@@ -1,5 +1,5 @@
-// T4: recording a job's outcome, FENCED (docs/plans/step-06.md section 3; widened in
-// docs/plans/step-08.md section 3). One transaction:
+// T4: recording a job's outcome, FENCED (docs/history/plans/step-06.md section 3; widened in
+// docs/history/plans/step-08.md section 3). One transaction:
 //   1. UPDATE jobs ... WHERE id AND fencing_token AND lease_owner AND the state guard
 //   2. UPDATE job_attempts for this (job, fencing_token): ended_at, outcome, commit_uncertain, error
 // If (1) matches 0 rows this worker no longer holds the job (its lease expired and recovery moved it

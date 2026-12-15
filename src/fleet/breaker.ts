@@ -1,4 +1,4 @@
-// The circuit breaker, as pure functions (Step 14: docs/plans/step-14.md section 4; docs/DECISIONS.md D74). No SQL and
+// The circuit breaker, as pure functions (Step 14: docs/history/plans/step-14.md section 4; docs/DECISIONS.md D74). No SQL and
 // no clock: like every fleet decision (D39), the SQL only locks, reads and writes what these functions return, and a
 // model-vs-real test runs the same commands against both.
 //
