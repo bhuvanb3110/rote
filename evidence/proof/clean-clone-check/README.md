@@ -48,6 +48,7 @@ Node v25.9.0, npm 11.0.0, git 2.54.0, Docker 29.9.3, Compose v5.7.0.
 
 [`chaos-run/`](chaos-run/) is copied unchanged (checked with `diff -r`) from the clone's
 `evidence/chaos/2026-12-14T12-10-24-121Z-seed-512036322/`. [`chaos-run/check.txt`](chaos-run/check.txt) holds the report.
+After this run the default report path moved to `evidence/runs/chaos/` (D93); nothing was re-run.
 
 - **Stamp:** code `b64d75c`. Standard family, seed 512036322 (drawn by the run), 100 jobs, 4 workers, 150 s.
 - **Faults:** 16 kills with restarts; worker 4 frozen from 85.8 s to 130.8 s.
