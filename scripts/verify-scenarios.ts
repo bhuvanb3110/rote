@@ -1,9 +1,11 @@
 // Step 9's verify scenarios, run end to end with saved evidence (docs/history/plans/step-09.md, reviewer
 // additions 4 and 5), and Step 10's zombie window (docs/history/plans/step-10.md section 3, D52).
 //
-//   npm run verify-scenarios -- --family lag    [--runs crash-lag-3000,...] [--out evidence/settle-vs-history-lag]
-//   npm run verify-scenarios -- --family outage [--outage 30s] [--jobs 4]  [--out evidence/verify-bank-outage-30s]
-//   npm run verify-scenarios -- --family zombie [--out evidence/zombie-window-limit]
+//   npm run verify-scenarios -- --family lag    [--runs crash-lag-3000,...] [--out <dir>]
+//   npm run verify-scenarios -- --family outage [--outage 30s] [--jobs 4]  [--out <dir>]
+//   npm run verify-scenarios -- --family zombie [--out <dir>]
+//   (default --out evidence/runs/verify-scenarios/{settle-vs-history-lag,verify-bank-outage-30s,zombie-window-limit},
+//   git-ignored: D93)
 //
 // Step 10 (D50): every family drains until its jobs are SETTLED (terminal, and the reconcile pass done if
 // one was due), and the judges expect it: a [0, 0] duplicate in the lag family is flagged needs_human /
@@ -51,6 +53,7 @@ import { resetLedger } from "../mock-app/data.js";
 import { findCapability } from "../src/catalog/registry.js";
 import { checkLedger, fetchLedger, readJobs, type LedgerRow } from "../src/oracle/index.js";
 import { enqueue } from "../src/queue/index.js";
+import { defaultRunDir } from "../src/evidence/runs.js";
 import { createTestSchema, type TestSchema } from "../src/queue/testDb.js";
 import { jobSettled } from "../src/fleet/stateMachine.js";
 import { argValue, parseDuration } from "./lib/compose.js";
@@ -65,7 +68,7 @@ const SETTLE_MS = 5000;
 const TOLERANCE_MS = 250;
 const FAULT_TIMEOUT_MS = 120_000;
 const started = new Date();
-const OUT = argValue("out") ?? path.join("evidence", FAMILY === "lag" ? "settle-vs-history-lag" : FAMILY === "outage" ? "verify-bank-outage-30s" : "zombie-window-limit");
+const OUT = argValue("out") ?? defaultRunDir("verify-scenarios", FAMILY === "lag" ? "settle-vs-history-lag" : FAMILY === "outage" ? "verify-bank-outage-30s" : "zombie-window-limit");
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** The worker environment of a run: the matrix's timing, the settle default made explicit. */

@@ -26,7 +26,7 @@
 //      restarted (REPO_NOTES "disagrees" 8);
 //   5. drain until every job is SETTLED (terminal, and its reconcile done if one was due: D50, D55) or
 //      --drain-timeout passes, then the ledger oracle (D32) and the family judge;
-//   6. evidence in --out (default evidence/chaos/<UTC timestamp>[-<family>]-seed-<n>/), including
+//   6. evidence in --out (default evidence/runs/chaos/<UTC timestamp>[-<family>]-seed-<n>/, git-ignored: D93), including
 //      summary.json (what scripts/chaos-seeds.ts tallies); exit 1 on FAIL.
 // Workers, API and bank are stopped at the end (8 GB laptop) unless --keep-up.
 //
@@ -61,6 +61,7 @@ import { recoveryKinds, type SeedSummary } from "../src/chaos/tally.js";
 import { jobSettled } from "../src/fleet/stateMachine.js";
 import { checkLedger, fetchLedger, readJobs } from "../src/oracle/index.js";
 import { createPool, databaseUrlFromEnv, redactDatabaseUrl } from "../src/queue/index.js";
+import { defaultRunDir } from "../src/evidence/runs.js";
 import { argFlag, argValue, createDocker, dockerEnv, FAKE_CREDS, http, parseDuration, toMiB } from "./lib/compose.js";
 import { gitCommitStamp } from "./lib/git.js";
 import { clockOffset, countLogLinesAfter, fetchJaegerTrace, measureOrphans, type JaegerSpan, type KillEventLike, type OrphanReport } from "./lib/jaeger.js";
@@ -91,7 +92,7 @@ const config: ChaosConfig = {
 const DRAIN_TIMEOUT_MS = argValue("drain-timeout") ? parseDuration(argValue("drain-timeout")!) : 10 * 60_000;
 const started = new Date();
 const OUT =
-  argValue("out") ?? path.join("evidence", "chaos", `${started.toISOString().replace(/[:.]/g, "-")}${family === "standard" ? "" : `-${family}`}-seed-${seed}`);
+  argValue("out") ?? defaultRunDir("chaos", `${started.toISOString().replace(/[:.]/g, "-")}${family === "standard" ? "" : `-${family}`}-seed-${seed}`);
 const KEEP_UP = argFlag("keep-up");
 const GZIP_LOGS = argFlag("gzip-logs");
 const OBSERVABILITY = argFlag("observability");

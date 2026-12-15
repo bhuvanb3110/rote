@@ -2,11 +2,12 @@
 // tenants, replay `transfer` once and then `transfer-history-lookup` for the same memo, through
 // invokeCapability -- the path fleet workers will use (param validation, tenant override from
 // overrides/, approval read from the committed status/ files, NO approveUnattended). Then read the
-// mock bank's ledger and CHECK it by script. Everything lands in evidence/transfer-replay-<version>/
-// (the artifact version; one folder per version, so older versions' evidence stays as history --
-// evidence/history/transfer-replay/ is the 1.0.0 run from Step 3). When the two versions differ (Step 9: the
-// lookup is 1.2.0, the transfer stays 1.1.0) the folder is evidence/transfer-history-lookup-<lookup
-// version>/, the lookup being what the run evidences.
+// mock bank's ledger and CHECK it by script. Everything lands in
+// evidence/runs/evidence-transfer-replay/transfer-replay-<version>/ (git-ignored: D93; the artifact version, one
+// folder per version -- evidence/history/transfer-replay/ is the 1.0.0 run from Step 3). When the two versions
+// differ (Step 9: the lookup is 1.2.0, the transfer stays 1.1.0) the folder is
+// evidence/runs/evidence-transfer-replay/transfer-history-lookup-<lookup version>/, the lookup being what the run
+// evidences.
 //
 //   npm run evidence:transfer                   (needs port 4100 free: the overrides point at it)
 //   npm run evidence:transfer -- --pre-approval
@@ -33,6 +34,7 @@ import app from "../mock-app/app.js";
 import { TENANTS } from "../mock-app/tenants.js";
 import { findCapability, invokeCapability } from "../src/catalog/index.js";
 import { checkApproval } from "../src/confidence/index.js";
+import { defaultRunDir } from "../src/evidence/runs.js";
 import type { ReplayResult } from "../src/artifact/index.js";
 
 const PORT = 4100;
@@ -58,7 +60,7 @@ function log(line: string): void {
   console.log(line);
 }
 
-/** Moves the run's evidence folder from evidence/<runId>/ to evidence/transfer-replay/runs/<label>/. */
+/** Moves the run's evidence folder from the CLI recorder's evidence/runs/cli/<runId>/ to <OUT>/runs/<label>/. */
 async function collect(result: ReplayResult, label: string): Promise<ReplayResult> {
   const ref = result.status === "needs_human" ? result.contextRef : result.evidenceRef;
   const runDir = path.dirname(ref.replace("evidence://", ""));
@@ -73,7 +75,7 @@ async function main(): Promise<void> {
   const lookupCap = await findCapability("transfer-history-lookup");
   if (!transferCap || !lookupCap) throw new Error("transfer / transfer-history-lookup artifacts not found");
   const sameVersion = transferCap.version === lookupCap.version;
-  OUT = path.join("evidence", sameVersion ? `transfer-replay-${transferCap.version}` : `transfer-history-lookup-${lookupCap.version}`);
+  OUT = defaultRunDir("evidence-transfer-replay", sameVersion ? `transfer-replay-${transferCap.version}` : `transfer-history-lookup-${lookupCap.version}`);
   RUNS = path.join(OUT, "runs");
   const lookupHasRef = lookupCap.outputs.some((o) => o.name === "firstMatchRef");
 

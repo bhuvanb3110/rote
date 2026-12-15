@@ -1,6 +1,6 @@
 // The load test, unattended and resumable (docs/history/plans/step-15.md; D79):
 //
-//   npm run load-test -- --out evidence/load-test [--workers 1,2,4,6,8] [--reps 3] [--jobs 200] [--cap 8]
+//   npm run load-test -- --out evidence/runs/load-test/<name> [--workers 1,2,4,6,8] [--reps 3] [--jobs 200] [--cap 8]
 //                        [--warmup-workers 4] [--warmup-jobs 40] [--drain-timeout 30m] [--rerun <run id>]
 //
 // Like chaos-seeds (D56):
@@ -41,7 +41,7 @@ const fail = (msg: string): never => {
 };
 
 const outArg = argValue("out");
-if (!outArg || outArg.startsWith("--")) fail("--out <dir> is required (e.g. --out evidence/load-test); there is no default folder");
+if (!outArg || outArg.startsWith("--")) fail("--out <dir> is required (e.g. --out evidence/runs/load-test/<name>, git-ignored: D93); there is no default folder");
 const OUT = path.resolve(ROOT, outArg!);
 const OUT_REL = path.relative(ROOT, OUT).split(path.sep).join("/");
 const { docker } = createDocker(dockerEnv(1));

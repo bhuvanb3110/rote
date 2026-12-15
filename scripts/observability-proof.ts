@@ -2,7 +2,8 @@
 //
 //   npm run observability-proof -- [--seed <n>] [--out <dir>] [--dashboard-min-kills 4] [--dashboard-min-recoveries 3]
 //                                     [--dashboard-min-verify 1] [--accept-partial-trace] [--jobs <n>] [--duration <d>]
-//   (default --out evidence/observability-proof-seed-<n>; the README's pictures: evidence/proof/observability/)
+//   (default --out evidence/runs/observability-proof/seed-<n>, git-ignored: D93; the README's pictures:
+//   evidence/proof/observability/)
 //
 //   1. Jaeger, Prometheus and Grafana removed with their anonymous volumes and brought up empty (checked); the chaos run
 //      (`scripts/chaos.ts --observability --keep-up`) as a child, with --jobs and --duration passed through when given
@@ -42,6 +43,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium, type Page } from "playwright";
 import { drawSeed } from "../src/chaos/schedule.js";
+import { defaultRunDir } from "../src/evidence/runs.js";
 import { argValue, createDocker, dockerEnv, FAKE_CREDS } from "./lib/compose.js";
 import { describeHits, envExampleCredentials, evidenceCredentialGate } from "./lib/evidenceRedaction.js";
 import { fetchJaegerTrace, type JaegerSpan } from "./lib/jaeger.js";
@@ -58,7 +60,7 @@ const TRACE_VIEWPORT = { width: 1600, height: 2400 };
 
 const seed = argValue("seed") !== undefined ? Number(argValue("seed")) : drawSeed();
 if (!Number.isInteger(seed) || seed < 0) throw new Error("--seed must be a non-negative integer");
-const OUT = argValue("out") ?? path.join("evidence", `observability-proof-seed-${seed}`);
+const OUT = argValue("out") ?? defaultRunDir("observability-proof", `seed-${seed}`);
 const MIN_KILLS = Number(argValue("dashboard-min-kills") ?? 4);
 const MIN_RECOVERIES = Number(argValue("dashboard-min-recoveries") ?? 3);
 const MIN_VERIFY = Number(argValue("dashboard-min-verify") ?? 1);

@@ -32,20 +32,10 @@ const REPORT = reportArg === -1 ? null : process.argv[reportArg + 1];
 
 /**
  * Comment lines whose old paths describe what the code does TODAY, not where a record was: kept (reviewed by hand in
- * Step 17b; the report lists each as "live"). An `--out` default the code still builds, a usage line that names it,
- * a function's own behaviour.
+ * Step 17b; the report lists each as "live"). Empty since D93: no default output or usage example names a pre-tidy
+ * folder any more (they are all under evidence/runs/). An entry: file -> substrings of the lines to keep.
  */
-const LIVE: Record<string, LiveLines> = {
-  "scripts/chaos.ts": ["(default evidence/chaos/"], // the --out default: path.join("evidence", "chaos", ...)
-  "scripts/evidence-day1-exit.ts": ["(default evidence/fleet-day1-exit/)", "[-- --out evidence/fleet-day1-exit-oracle]"], // OUT's default; the usage line
-  "scripts/evidence-transfer-replay.ts": ["Moves the run's evidence folder from evidence/<runId>/"], // collect()'s own behaviour
-  "scripts/load-report.ts": ["npm run load-report -- --out evidence/load-test"], // usage; load-test.ts's message gives the same example
-  "scripts/load-test.ts": ["npm run load-test -- --out evidence/load-test"], // usage, as its --out error message
-  "scripts/mutation-check.ts": ["[--out evidence/mutation-check]"], // usage = the --out default
-  "scripts/verify-scenarios.ts": ["[--out evidence/"], // usage = the three --out defaults (OUT)
-  "scripts/npm-test-log.ps1": ["# Usage:"], // a usage example
-  "scripts/measure-test-run.ps1": ["# Usage:"], // a usage example
-};
+const LIVE: Record<string, LiveLines> = {};
 
 const EXCLUDED = new Set(["scripts/tidy.ts", "scripts/lib/tidy.ts", "scripts/lib/tidy.test.ts", "scripts/comment-paths.ts", "scripts/lib/commentPaths.ts", "scripts/lib/commentPaths.test.ts"]);
 const isTs = (f: string) => /\.(ts|mts|cts|tsx|js|mjs|cjs)$/.test(f);

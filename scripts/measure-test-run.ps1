@@ -3,7 +3,7 @@
 # ms-playwright), sampled every 500 ms. Used to choose the browser project's maxWorkers by
 # measurement (docs/DECISIONS.md D31). Windows PowerShell 5.1.
 #
-# Usage: powershell -File scripts/measure-test-run.ps1 -Log evidence/step-07/flake-cap/<name>.txt [-VitestArgs "--project browser"]
+# Usage: powershell -File scripts/measure-test-run.ps1 -Log evidence/runs/measure-test-run/<name>.txt [-VitestArgs "--project browser"]
 param(
   [Parameter(Mandatory = $true)][string]$Log,
   [string]$VitestArgs = ""

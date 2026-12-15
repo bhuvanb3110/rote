@@ -50,6 +50,7 @@ import { findCapability } from "../src/catalog/registry.js";
 import { checkLedger, fetchLedger, readJobs } from "../src/oracle/index.js";
 import { jobSettled } from "../src/fleet/stateMachine.js";
 import { enqueue } from "../src/queue/index.js";
+import { defaultRunDir } from "../src/evidence/runs.js";
 import { createTestSchema } from "../src/queue/testDb.js";
 import { EXPECTATION_PHASES, scenariosFor, judgePoint, type CrashScenario, type ExpectationPhase } from "../src/chaos/crashExpected.js";
 import { argValue, parseDuration } from "./lib/compose.js";
@@ -77,7 +78,7 @@ const scenarios: CrashScenario[] = argValue("points")
   : ALL;
 const FAULT_WORKER_TIMEOUT_MS = 120_000 + LEASE_SECONDS * 1000;
 const started = new Date();
-const OUT = argValue("out") ?? path.join("evidence", "crash-matrix", started.toISOString().replace(/[:.]/g, "-"));
+const OUT = argValue("out") ?? defaultRunDir("crash-matrix", started.toISOString().replace(/[:.]/g, "-"));
 
 interface Row {
   point: string;

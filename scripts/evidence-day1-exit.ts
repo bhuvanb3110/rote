@@ -1,12 +1,12 @@
 // Day-1 exit (docs/FLEET_BRIEF.md; docs/history/plans/step-06.md section 9 and its reviewer decisions):
 // 100 transfer jobs across 4 workers, all succeeded, checked by a script that reads the bank's
 // /control/ledger: exactly 1 ledger row per job (matched by memo_key), 0 duplicates, 0 lost, every
-// job in a terminal state. Writes --out (default evidence/fleet-day1-exit/) with check.txt ending in
+// job in a terminal state. Writes --out (default evidence/runs/evidence-day1-exit/, git-ignored: D93) with check.txt ending in
 // RESULT: PASS or RESULT: FAIL, and exits 1 on FAIL. No tuning: whatever happens is recorded. Since
 // Step 7 the ledger verdicts come from the shared oracle (src/oracle, D32) and Docker helpers from
 // scripts/lib/compose.ts.
 //
-//   npm run evidence:day1 [-- --out evidence/fleet-day1-exit-oracle]   (Docker Desktop running)
+//   npm run evidence:day1 [-- --out <dir>]   (Docker Desktop running)
 //
 // Steps: stack up (postgres, bank, api) -> reset the dev queue tables and the bank ledger -> 4 workers
 // up -> POST 100 async jobs (tenants a/b/c round-robin) -> POST the same 100 again (idempotency) ->
@@ -17,13 +17,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { checkLedger, fetchLedger, readJobs, type LedgerRow } from "../src/oracle/index.js";
 import { createPool, databaseUrlFromEnv, redactDatabaseUrl } from "../src/queue/index.js";
+import { defaultRunDir } from "../src/evidence/runs.js";
 import { argValue, createDocker, dockerEnv, FAKE_CREDS, http, toMiB, type PsRow } from "./lib/compose.js";
 import { dockerfilePlaywrightVersion, playwrightBaseImage } from "./lib/playwrightPin.js";
 import { credentialKeysIn, describeHits, envExampleCredentials, evidenceCredentialGate, redactContainerInspect } from "./lib/evidenceRedaction.js";
 
 // --out: where the evidence goes. Step 6's run is evidence/history/fleet-day1-exit/; the Step 7 re-run on the
 // oracle (D32) writes evidence/history/fleet-day1-exit-oracle/.
-const OUT = argValue("out") ?? path.join("evidence", "fleet-day1-exit");
+const OUT = argValue("out") ?? defaultRunDir("evidence-day1-exit");
 const API = "http://127.0.0.1:8080";
 const BANK = "http://127.0.0.1:4100";
 const JOBS = 100;
@@ -265,7 +266,7 @@ async function main(): Promise<void> {
   const baseImage = playwrightBaseImage(dockerfilePlaywrightVersion(await readFile("Dockerfile", "utf8")));
   const images = [
     await inspectOr(["image", "inspect", "rote-fleet:local", "--format", "rote-fleet:local id={{.Id}} size={{.Size}} created={{.Created}}"], "rote-fleet:local"),
-    await inspectOr(["image", "inspect", baseImage, "--format", "base {{index .RepoDigests 0}}"], `base ${baseImage} (digest in evidence/step-06/docker/first-build.txt)`),
+    await inspectOr(["image", "inspect", baseImage, "--format", "base {{index .RepoDigests 0}}"], `base ${baseImage} (digest in evidence/history/step-06/docker/first-build.txt)`),
     await inspectOr(["image", "inspect", "postgres:17", "--format", "postgres {{index .RepoDigests 0}}"], "postgres"),
   ];
   await writeFile(path.join(OUT, "images.txt"), images.map((s) => s.trim()).join("\n") + "\n");

@@ -22,7 +22,7 @@ export interface FinishedSeedCommit {
 export function requireOut(value: string | undefined): string {
   if (value === undefined || value.trim() === "" || value.startsWith("--")) {
     throw new Error(
-      "--out <dir> is required: name the batch's folder, e.g. --out evidence/chaos/day2-exit-final. There is no default, so a batch can " +
+      "--out <dir> is required: name the batch's folder, e.g. --out evidence/runs/chaos-seeds/<name> (git-ignored, D93). There is no default, so a batch can " +
         "never fall into an older run's folder (each folder holds one commit's seeds).",
     );
   }
