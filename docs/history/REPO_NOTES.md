@@ -129,7 +129,9 @@ and D91. No mutant (the mutation check's 19 stand). Next free: D94, mutant 20.
   - **To commit a run,** move it into `evidence/proof/` or `evidence/history/`; nothing under `runs/` is ever
     tracked.
   - **The flake seen once** (review round, `test-logs/07`): `apiMetrics.db.test.ts`'s blocked-scrape test, a request
-    at 1,028 ms against a 288 ms bound under `test:fast`'s full load. It passed 3 of 3 alone and on the full rerun.
+    at 1,028 ms against a 288 ms bound. The run had the 4-worker fleet up beside it, unnoticed. It passed 3 of 3
+    alone and in every later run; logs 09–10, with only Postgres up, are the proof. **Check `docker compose ps`
+    before a suite run.**
 - **Code comments cite the new paths** (D90 amendment, `scripts/comment-paths.ts`). Only `db/migrations/` (never
   edited), the tidy's own files and string literals still show pre-tidy paths. The 12 "live" lines are gone with D93,
   and the `LIVE` list is empty. A new path move: rerun the script (dry run first; `--write` proves the comment-free

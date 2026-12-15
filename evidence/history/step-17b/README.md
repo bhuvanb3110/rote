@@ -137,8 +137,15 @@ With sections 3 and 5, and the matrices pruned by hand in 12c, 13b and 13c, ever
 | --- | --- | ---: | --- | ---: |
 | `test-logs/07-test-fast-runs-defaults.txt` | `test:fast`, before `2cd789d` | 90 | **1 failed**, 1045 passed | 226 s |
 | `test-logs/08-test-fast-runs-defaults-rerun.txt` | `test:fast` again, before `2cd789d` | 90 | 1046/1046 | 249 s |
+| `test-logs/09-test-fast-fleet-stopped.txt` | `test:fast` from scratch, only Postgres up, on `c1ff373` | 90 | 1046/1046 | 252 s |
+| `test-logs/10-npm-test-full.txt` | the full `npm test`, once before pushing, only Postgres up, on `c1ff373` | 98 | 1086/1086 | 508 s |
+
+**Logs 07 and 08 do not count as proof.** The whole Compose stack (4 workers, API, bank, Jaeger, Prometheus, Grafana)
+had been started at 19:19 local time, before both, and was not checked. OPERATING says never to run the suite with the
+fleet up on this 8 GB laptop. It was then stopped (everything but Postgres; `docker compose stop`, data kept). Logs
+09 and 10 are the proof, run from scratch on the final code.
 
 **A flake, reported.** Log 07's one failure was `src/catalog/apiMetrics.db.test.ts`, "a gauge query held by a
 lock…". One API request during the blocked scrape took 1,028 ms against its bound of 288 ms (baseline 38 ms).
-Nothing in this change touches the API or its metrics. The file then passed 3 of 3 alone, and the full `test:fast`
-rerun (log 08) passed.
+Nothing in this change touches the API or its metrics. The 4-worker fleet running beside it is the likely cause. The
+file passed 3 of 3 alone, and every later run passed.

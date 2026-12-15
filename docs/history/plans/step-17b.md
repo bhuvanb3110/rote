@@ -156,7 +156,9 @@ As planned. Where the build left it:
   `comment-paths`' `LIVE` list is now empty.
 - **One stale record path in a message** (`evidence-day1-exit`: Step 6's digest record) now names its post-tidy place.
 - **A flake, reported:** `apiMetrics.db.test.ts`'s blocked-scrape timing failed once under `test:fast` (1,028 ms
-  against 288 ms), then passed 3 of 3 alone and on the full rerun.
+  against 288 ms), then passed 3 of 3 alone and on every later run. That run, and the next, had the whole Compose
+  stack up beside them (started at 19:19, not checked first). So the proof was rerun from scratch with only Postgres
+  up: `test:fast` 1046/1046, the full `npm test` 1086/1086 (logs 09 and 10).
 - **Not done:** `evidence/README.md` (the evidence index) is unchanged. The edit adding a line about `runs/` was
   declined during the build; `docs/OPERATING.md`'s "Where runs write" carries it.
 - Counts and logs: `evidence/history/step-17b/README.md`, sections 5 and 6. Next free: D94, mutant 20.
